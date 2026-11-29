@@ -13,7 +13,9 @@ the outcome. This specification defines what the executor receives, runs, and
 reports. Each implementation chooses how callers invoke the executor.
 
 Query results are undefined if the input records fail validation against their
-declared specs. To check the records first, run their SHACL shapes.
+declared specs, except for the specific cases covered in the table below. To
+check the records first, run their SHACL shapes.
+
 For a slot declared `siteRef: Ref`:
 
 - `siteRef: @hq` supplies a Ref to the record named `hq`.
@@ -22,7 +24,7 @@ For a slot declared `siteRef: Ref`:
 | Stage | What it does |
 | --- | --- |
 | [Input Validation](#input-validation) (SHACL) | Check the starting record and the path. Stop with an error if either check fails. |
-| [Result Selection](#result-selection) (SPARQL) | Follow the path, returning distinct IRIs for records matching `of`. Order is unspecified. |
+| [Result Selection](#result-selection) (SPARQL) | Follow the path and return each record IRI matching `of` once. A Ref to a missing record ends that branch. Order is unspecified. |
 | [Result Validation](#result-validation) (SHACL, optional) | Check each returned record against `of`. Keep the record and report any failures. |
 
 ```text
@@ -45,8 +47,11 @@ Result Validation (SHACL, when requested)
 [Query Slot Mapping](QuerySlots.md#shacl-validation) describes schema paths.
 
 Use the RDF export's [resolved library versions](Foundations.md#concrete-library-versions).
-Report a [translation error](Overview.md#conformance) if the Query's behavior
-cannot be preserved.
+Report a [translation error](Overview.md#conformance) for unsupported Query constructs.
+For traversal to behave the same in Xeto and RDF, each field the Query follows
+must be absent or contain Refs or MultiRefs. The
+[pascal example](QueryInputValidation.md) shows what happens when a followed
+field contains a Unit.
 
 # Execution Request
 

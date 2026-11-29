@@ -38,7 +38,9 @@ such as `ex:NamedLocation.dis`.
 
 ## Intersection Validation
 
-The member shapes define the constraints inherited by an intersection:
+The targeted shapes for `Named` and `Located` each use the
+[lookup-record check](Mappings.md#reusable-field-shapes) to apply their
+field shape. These are the two field shapes:
 
 ```turtle
 ex:Named-fields a sh:NodeShape ;
@@ -58,8 +60,9 @@ ex:Located-fields a sh:NodeShape ;
   ] .
 ```
 
-Because `NamedLocation` is a subtype of both `Named` and `Located`, its
-instances must satisfy both shapes.
+A `NamedLocation` lookup record matches the class targets for `Named` and
+`Located`. The record must satisfy both field shapes, so the record needs
+a string `dis` and a string `geoCity`.
 
 # Unions
 

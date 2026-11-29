@@ -233,10 +233,8 @@ validation. The missing type declaration alone does not cause failure.
 
 ## Instance Data
 
-Each nested dictionary becomes a blank node. Its fields describe the value
-stored in the enclosing slot. For example, when an `address: Address` value
-omits `spec`, the exporter uses `Address` for the RDF class and field
-properties. Only a stored `spec` field produces a `sys:spec` triple.
+Each nested dictionary becomes a blank node. A typed Xeto declaration supplies
+a stored `spec` Ref for each address:
 
 ```xeto
 @person1: Person {
@@ -251,15 +249,35 @@ properties. Only a stored `spec` field produces a `sys:spec` triple.
 
 ```turtle
 ex:person1 a xetoRdf:Record, ex:Person ;
+  sys:spec ex:Person ;
   ex:Person.address [
     a ex:Address ;
+    sys:spec ex:Address ;
     ex:Address.city "Richmond"^^xsd:string
   ] ;
   ex:Person.postalAddress [
     a ex:PostalAddress ;
+    sys:spec ex:PostalAddress ;
     ex:Address.city "Richmond"^^xsd:string
   ] .
 ```
+
+The inline address below omits `spec`. The `address: Address` slot above
+supplies the type, so the exporter uses `ex:Address` as the RDF class and
+`ex:Address.city` as the property for `city`.
+
+```trio
+address: {city:"Richmond"}
+```
+
+```turtle
+ex:person1 ex:Person.address [
+  a ex:Address ;
+  ex:Address.city "Richmond"^^xsd:string
+] .
+```
+
+Only a stored `spec` produces a `sys:spec` triple.
 
 When the dictionary contains a Ref-valued `id`, the blank node carries that
 IRI as `xetoRdf:sourceId`. An absent `id` produces no triple. A malformed
@@ -306,11 +324,13 @@ collection, so the exporter also describes the lookup record once at its IRI.
 ```turtle
 ex:person1 ex:Person.address [
   a ex:Address ;
+  sys:spec ex:Address ;
   xetoRdf:sourceId ex:address1 ;
   ex:Address.city "Richmond"^^xsd:string
 ] .
 
 ex:address1 a xetoRdf:Record, ex:Address ;
+  sys:spec ex:Address ;
   ex:Address.city "Richmond"^^xsd:string .
 ```
 

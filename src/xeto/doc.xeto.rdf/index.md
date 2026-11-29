@@ -10,7 +10,7 @@
 - [Scalars](Scalars.md): standard and custom scalar datatypes and enums
 - [Object Slots](ObjectSlots.md): core types, unconstrained objects, and nested Dicts
 - [Markers and Choices](MarkersAndChoices.md): marker presence and Choice selection
-- [References](References.md): Ref and MultiRef constraints and reference metadata
+- [References](References.md): Ref and MultiRef constraints
 - [Lists](Lists.md): ordered collections and item constraints
 - [Units and Quantities](UnitsAndQuantities.md): QUDT correspondence and value mappings
 - [Type Composition](TypeComposition.md): intersections, unions, globals, sealed specs, and mixins

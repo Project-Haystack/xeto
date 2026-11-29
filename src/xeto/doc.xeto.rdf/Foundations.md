@@ -103,17 +103,20 @@ Each Turtle output document represents one RDF graph. An exporter may write
 selected items to separate files or place their RDF statements together in one
 file. Combining them does not change their IRIs or mapping rules.
 
-The same IRI identifies both a Xeto spec's RDF class and its SHACL shape. For
-example:
+A spec's RDF class and its class-targeted SHACL shape share the same IRI.
 
 ```turtle
 base:Person a rdfs:Class, sh:NodeShape ;
-  sh:targetClass base:Person .
+  sh:targetClass base:Person ;
+  sh:or (
+    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:node base:Person-fields ]
+  ) .
 ```
 
-This says that `base:Person` is a class and that the constraints attached to
-it validate instances of that class. The exporter does not create a second IRI
-such as `base:PersonShape`.
+The targeted shape applies `base:Person-fields` to Person lookup records.
+An enclosing slot can apply the same field shape to an inline Person.
+See [Reusable Field Shapes](Mappings.md#reusable-field-shapes).
 
 SHACL calls this an **open shape**: it validates the predicates named by the
 shape and ignores other predicates on the same instance. This matches Xeto
@@ -173,6 +176,14 @@ That statement means exactly the same as:
 The prefix name `lib:` is only an abbreviation. Calling it `example:` instead
 would not change the full IRIs or the meaning of the statement.
 
+An exporter must report an error if a library would bind an existing Turtle
+prefix to a different namespace. This applies to the library being exported
+and its active dependencies.
+
+- A library named `sh` conflicts with the SHACL prefix `sh:`.
+- A library named `example.sh` has its own prefix and can be exported.
+- The `sys` library can use `sys:` because it supplies that namespace.
+
 When Xeto code uses a fully qualified name such as `lib.name::Equip`, the
 library is already explicit. When it uses the simple name `Equip`, Xeto first
 finds the matching spec in the current namespace. In both cases, the exporter
@@ -216,6 +227,30 @@ With `baseUri` set to `https://example.org/rec/`:
 
 The exporter appends the URI-encoded ID to the base as supplied, including
 any separator already at the end of the base.
+
+Two independent sites can both use `@sensor`. Give each site its own base URI
+so their records stay distinct when the graphs are combined:
+
+- Site A's `@sensor` becomes `<https://site-a.example/rec/sensor>`.
+- Site B's `@sensor` becomes `<https://site-b.example/rec/sensor>`.
+
+Reject a project base URI equal to an active library namespace. A longer
+project base URI may start with a library namespace as long as distinct Xeto
+IDs map to distinct IRIs. The examples use
+`http://xeto.dev/rdf/example-1.0.0#` as the namespace for `example`.
+
+| Project base URI | Source IDs | Export |
+| --- | --- | --- |
+| `http://xeto.dev/rdf/example-1.0.0#` | Any | Error. The base equals the library namespace. |
+| `http://xeto.dev/rdf/example-1.0.0#pre` | Project `@pump`, library `@example::valve` | Allowed. Their IRIs end in `#prepump` and `#valve`. |
+| `http://xeto.dev/rdf/example-1.0.0#pre` | Project `@pump`, library `@example::prepump` | Error. Both IRIs end in `#prepump`. |
+
+When an unqualified ID or Ref uses a longer base URI inside a library namespace,
+check for collisions with library definitions, named library instances, and IDs
+in the exported records, including IDs used only as Ref targets. Report an
+error if the exporter cannot complete the check. If two distinct IDs map to one
+IRI, report both IDs, the shared IRI, and the project base URI.
+Allow repeated references to the same ID.
 
 ## Turtle-safe names and values
 

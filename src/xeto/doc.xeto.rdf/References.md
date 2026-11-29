@@ -8,9 +8,9 @@ Reference constraints apply to a single Ref target or to each target in a MultiR
 
 ## Ordinary Reference Targets
 
-A record `Ref` maps to an IRI identifying a lookup record of class
-`xetoRdf:Record`. With `of`, the target must also fit
-the specified type. Ordinary types use nominal matching, expressed as RDF class
+SHACL requires an ordinary Ref's RDF value to be an IRI identifying a lookup
+record of class `xetoRdf:Record`. With `of`, the target must also fit the
+specified type. Ordinary types use nominal matching, expressed as RDF class
 membership. A sugar target accepts either a matching type or a compatible base
 type with fields satisfying its sugar requirements. The
 [`spec` field](Mappings.md#constraints-on-the-spec-field) identifies a schema class.
@@ -50,6 +50,24 @@ ex:Equip-fields a sh:NodeShape ;
 ```
 
 Every value of a `MultiRef` must pass the same reference checks as a single `Ref`.
+
+## References to Schema Definitions
+
+The instance profile preserves ordinary Refs to schema definitions as RDF
+links. SHACL validation of ordinary Refs and MultiRefs to schema-only targets
+is deferred.
+
+Suppose `Holder` declares `typeRef: Ref`, and the `holder` record stores
+`typeRef: @example::Person`. The export contains the `Person` definition.
+
+- **Xeto.** The Ref passes because the `Person` definition exists.
+- **SHACL.** The RDF link is `ex:holder ex:Holder.typeRef ex:Person`. The
+  ordinary Ref shape rejects the link because `ex:Person` has no lookup record.
+
+The [`spec` field](Mappings.md#constraints-on-the-spec-field) uses a separate
+shape that accepts a schema class. See
+[Qualified Ref Validation](Deferred.md#qualified-ref-validation) for targets
+supplied only in the input records.
 
 ## Query Body Member Types
 
@@ -169,7 +187,8 @@ ex:Holder-fields a sh:NodeShape ;
               sh:minCount 1
           ] ]
           [ sh:property [
-              sh:path xetoRdf:hasMarker ; # Evidence that hot stores a Marker.
+              # Count a Marker or an empty MultiRef as evidence of presence.
+              sh:path [ sh:alternativePath ( xetoRdf:hasMarker xetoRdf:emptyMultiRef ) ] ;
               # Count only evidence naming a property for hot.
               sh:qualifiedValueShape [ sh:in ( ex:Target.hot ex:Hot.hot ) ] ;
               sh:qualifiedMinCount 1
@@ -181,9 +200,9 @@ ex:Holder-fields a sh:NodeShape ;
 ```
 
 The property lists are abbreviated. A translation resolves every property for
-`hot` in the selected namespace, including Query-member properties. The three
-presence checks cover ordinary values, Markers, and explicitly stored empty
-MultiRefs. Presence does not require the stored value to be a Marker.
+`hot` in the selected namespace, including Query-member properties. The
+presence test accepts a stored property value, a Marker, or an explicitly
+stored [empty MultiRef](#empty-multirefs).
 Invariant requirements instead compare the stored value with the required
 value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
 to reference fitting; the output here is a SHACL constraint, not a Query.
@@ -273,16 +292,44 @@ ex:employee1 a xetoRdf:Record, ex:Employee ;
   ex:Employee.address ex:address1 .
 ```
 
-An empty MultiRef and an absent MultiRef both export zero links. Traversing
-either yields no records.
+## Empty MultiRefs
+
+When a declared MultiRef is present and empty, emit `xetoRdf:emptyMultiRef`
+with the slot's property IRI as its value.
 
 ```xeto
-Group: Dict { members: MultiRef? }
+Group: Dict { members: MultiRef }
 @group1: Group { members: MultiRef {} }
 ```
 
 ```turtle
-ex:group1 a xetoRdf:Record, ex:Group .
-# No ex:Group.members values: the MultiRef is empty.
+ex:group1 a xetoRdf:Record, ex:Group ;
+  sys:spec ex:Group ;
+  xetoRdf:emptyMultiRef ex:Group.members .
 ```
+
+| Stored field | RDF on the group | Validation of required `members` |
+| --- | --- | --- |
+| `members: [@ada]` | `ex:Group.members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
+| `members: []` | `xetoRdf:emptyMultiRef ex:Group.members` | Passes. The field is present. |
+| Field omitted | No triple for the field. | Fails. The field is required. |
+
+For an optional MultiRef, both empty and omitted values pass. A Query
+following `members` follows only the slot property, so both yield zero targets.
+If a slot has several property IRIs, emit the empty marker for each IRI
+that would carry its links.
+
+For `members: MultiRef`, the field shape checks presence on the group:
+
+```turtle
+ex:Group-fields sh:node [ sh:or (
+  [ sh:property [ sh:path ex:Group.members ; sh:minCount 1 ] ]
+  [ sh:property [
+      sh:path xetoRdf:emptyMultiRef ;
+      sh:hasValue ex:Group.members
+  ] ]
+) ] .
+```
+
+The ordinary Ref constraints still apply to every `ex:Group.members` value.
 

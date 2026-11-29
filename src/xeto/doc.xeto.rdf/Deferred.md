@@ -42,3 +42,21 @@ define error codes or prescribe programming-language error types.
 Translating a Xeto `Query` into executable SPARQL and companion SHACL is
 specified separately from the three RDF export profiles. See
 [Query Execution](QueryExecution.md).
+
+# Qualified Ref Validation
+
+An ordinary Ref or MultiRef can point into a library. Export the usual RDF
+link. Reproducing Xeto's library lookup during SHACL validation is deferred.
+
+For `target: @example::ada`, suppose the library defines no spec named `ada`:
+
+| Where the record `@example::ada` is supplied | Xeto validation of `target: Ref` |
+| --- | --- |
+| The `example` library declares it. | Passes. |
+| Only the input Trio file supplies it. | Fails. |
+
+The library declaration and the Trio record can produce the same subject IRI
+and `xetoRdf:Record` triple. Once the graphs are merged, ordinary SHACL Ref
+validation accepts the Trio record too. See
+[References to Schema Definitions](References.md#references-to-schema-definitions)
+for a case where Xeto accepts a Ref that SHACL rejects.

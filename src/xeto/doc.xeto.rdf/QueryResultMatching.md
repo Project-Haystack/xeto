@@ -61,15 +61,11 @@ test below:
 
 | Predicate | Translation rule |
 | --- | --- |
-| `present(tag)` | An `EXISTS` test for any value of a property representing the tag, OR an `EXISTS` test for that property's IRI as a `xetoRdf:hasMarker` value. |
+| `present(tag)` | Use `EXISTS` to check for an ordinary field value or for the field's property IRI as a value of `xetoRdf:hasMarker` or [`xetoRdf:emptyMultiRef`](References.md#empty-multirefs). |
 | `equal(tag, value)` | An `EXISTS` test for a property representing the tag whose value equals the invariant under Xeto's value-equality rules. |
 
-Each `EXISTS` checks the current `?result` for a matching field. It uses the
-resolved property IRIs without following references or selecting other records.
-An explicitly empty MultiRef emits no triple, so a presence test cannot
-distinguish it from an absent field.
-The example below shows the presence tests;
-[Invariant Values](#invariant-values) shows the equality test.
+Each `EXISTS` checks only the current `?result` using the resolved property IRIs.
+See [Invariant Values](#invariant-values) for the equality test.
 
 For example, consider these definitions. The illustrative library name is
 `example.fitting`, and `ex:` denotes its versioned RDF namespace:
@@ -123,7 +119,7 @@ SELECT DISTINCT ?result WHERE {
         }
         || EXISTS {
           VALUES ?property { ex:Base.hot ex:Sweet.hot }
-          ?result xetoRdf:hasMarker ?property .
+          ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) ?property .
         }
       )
     )
@@ -134,9 +130,10 @@ SELECT DISTINCT ?result WHERE {
 The last two `EXISTS` blocks check whether `hot` is present:
 
 - `?result ?property ?value` checks for a field stored as an ordinary value.
-- `?result xetoRdf:hasMarker ?property` checks for a field stored as a Marker.
+- `?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) ?property` checks for a
+  Marker or an empty MultiRef.
 
-The Marker check matches `ex:candidate`, so the second alternative selects it.
+The Marker triple for `hot` makes `ex:candidate` match `Sweet`.
 
 Because `hot` is a Marker, valid RDF stores it using `xetoRdf:hasMarker`. The
 ordinary-value check also selects records with an invalid value such as
@@ -212,7 +209,7 @@ SELECT DISTINCT ?result WHERE {
         }
         || EXISTS {
           VALUES ?property { ex:Base.hot ex:Sweet.hot ex:MoreSweet.hot }
-          ?result xetoRdf:hasMarker ?property .
+          ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) ?property .
         }
       )
     )
@@ -436,9 +433,9 @@ FILTER(
         ?result ?property ?value .
       }
       || EXISTS {
-        # A valid hot Marker uses xetoRdf:hasMarker.
+        # Check for a Marker or an explicitly empty MultiRef.
         VALUES ?property { ex:Derived.hot ex:NarrowSweet.hot }
-        ?result xetoRdf:hasMarker ?property .
+        ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) ?property .
       }
     )
   )

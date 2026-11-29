@@ -107,7 +107,7 @@ Ordinary Xeto slots use these cardinalities:
 | --- | --- |
 | required, single-valued | `sh:minCount 1`; `sh:maxCount 1` |
 | `maybe`, single-valued | no minimum; `sh:maxCount 1` |
-| required `MultiRef` | `sh:minCount 1`; no maximum |
+| required `MultiRef` | At least one link or an [explicitly empty field](References.md#empty-multirefs). No maximum. |
 | `maybe MultiRef` | no minimum or maximum |
 | `Query` | no minimum or maximum |
 
@@ -352,18 +352,9 @@ id: @example::equip1
 spec: @example::Equip
 ```
 
-The field identifies this record's declared type. Other Ref fields can also
-refer to schema definitions; the special meaning of `spec` is that it names
-the record's own type.
-
-A Query can follow this Ref with `via:"spec"`. To preserve that traversal,
-RDF needs a property containing the exact Ref in the field. `rdf:type` cannot
-serve that purpose: it records type membership, which may include supertypes
-or other type assertions. Following those memberships would introduce
-traversal destinations that are not in the `spec` field.
-
-The field therefore uses the shared RDF property `sys:spec`, separately from
-`rdf:type`. The corresponding type and reference statements are:
+Export the Ref in `spec` as a `sys:spec` link so a Query with `via:"spec"`
+can follow it. In the example below, `sys:spec` points from `equip1` to
+`ex:Equip`.
 
 ```turtle
 ex:equip1 a xetoRdf:Record, ex:Equip ;

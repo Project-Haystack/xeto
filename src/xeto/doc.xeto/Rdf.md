@@ -76,9 +76,18 @@ See [The spec Field](doc.xeto.rdf::Mappings#the-spec-field).
 
 # Constraints Become SHACL Shapes
 
-`name: Str` requires one string value. Its SHACL mapping is:
+`name: Str` requires one string value. The `ex:Person` shape targets Person
+nodes. Ada has type `xetoRdf:Record`, so `sh:node ex:Person-fields` applies
+the name check.
 
 ```turtle
+ex:Person a sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:or (
+    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:node ex:Person-fields ]
+  ) .
+
 ex:Person-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Person.name ;
@@ -88,10 +97,9 @@ ex:Person-fields a sh:NodeShape ;
   ] .
 ```
 
-The shape checks Person records. Ada passes because the record has one string
-name. Removing the name or replacing it with an integer fails validation.
-An RDF type assertion alone does not check required fields; the SHACL shape
-performs those checks.
+Ada passes because she has one string name. Removing the name or replacing it
+with an integer fails validation. An inline Person gets its field checks from
+the enclosing slot; see [Reusable Field Shapes](doc.xeto.rdf::Mappings#reusable-field-shapes).
 
 The vocabulary, instance data, and shapes have different roles, even when an
 export puts all three in one Turtle file. See
