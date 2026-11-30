@@ -2,26 +2,37 @@
 title:      Query Execution
 -->
 
-Executing a Xeto Query over exported RDF takes several steps. First, SHACL
-checks whether the Query can run. If those checks pass, a SPARQL `SELECT` finds
-the matching records. If the caller requests Result Validation, SHACL checks
-the selected records.
+The **Query executor** runs Xeto Queries over exported RDF and checks
+their named constraints. This specification defines what the executor
+receives, runs, and reports. Each implementation chooses how callers invoke
+the executor.
 
-The **Query executor** is the part of an implementation that takes an
-[execution request](#execution-request), coordinates these stages, and reports
-the outcome. This specification defines what the executor receives, runs, and
-reports. Each implementation chooses how callers invoke the executor.
+Both operations start with SHACL Input Validation. An implementation can run
+both for the same Query and starting record.
 
-Query results are undefined if the input records fail validation against their
-declared specs, except for the specific cases covered in the table below. To
-check the records first, run their SHACL shapes.
+- **[Run a Query](#worked-example).** SPARQL `SELECT` returns matching record
+  IRIs. If the caller requests Result Validation, SHACL checks those records
+  against the Query's `of` type.
+- **[Check Xeto Query constraints](QueryBodyValidation.md).** Check how many
+  records match each named requirement in the Query's braces. A matching
+  record can count even if it would fail Result Validation.
+
+For example, `temperatureSensor: Temperature` requires exactly one match.
+If two records match that requirement, running the Query returns both.
+Checking the Query constraints reports an ambiguous match.
+
+If a record fails validation against its declared spec, Query results are
+undefined except where a Query stage defines the outcome. For example, a Query
+with `of:Vanilla` still selects a record declared as `Vanilla` when its
+[required `vanilla` marker is missing](QueryResultMatching.md#choice-targets).
+To check the records first, run their SHACL shapes.
 
 For a slot declared `siteRef: Ref`:
 
 - `siteRef: @hq` supplies a Ref to the record named `hq`.
 - `siteRef: "hq"` fails validation because `"hq"` is a string.
 
-| Stage | What it does |
+| Stage when running a Query | What it does |
 | --- | --- |
 | [Input Validation](#input-validation) (SHACL) | Check the starting record and the path. Stop with an error if either check fails. |
 | [Result Selection](#result-selection) (SPARQL) | Follow the path and return each record IRI matching `of` once. A Ref to a missing record ends that branch. Order is unspecified. |
@@ -29,24 +40,35 @@ For a slot declared `siteRef: Ref`:
 
 ```text
 Input Validation (SHACL)
-    starting-record existence
-    + reference checks required by traversal
+    starting-record existence + reference checks required by traversal
+    |
+    └─ If the checks pass, run the requested operations.
+        ├─ Run a Query
+        │    SELECT DISTINCT + shared WHERE clauses → returned record IRIs
+        │    Optional Result Validation (SHACL)
+        │        returned record IRIs + the Query's of constraints → report
+        └─ Check Xeto Query constraints
+             CONSTRUCT + shared WHERE clauses + body-member matching
+                 → temporary links to matches, one property per requirement
+             SHACL checks match counts → report
 
-Result Selection (SPARQL)
-    starting-record binding
-    + traversal
-    + record restriction
-    + result-matching predicate
-    + unique-result projection
-
-Result Validation (SHACL, when requested)
-    target the returned identities
-    + apply the Query's of constraints
+Shared SPARQL WHERE clauses
+    starting-record binding + traversal
+    + record restriction + result-matching predicate
 ```
 
 [Query Slot Mapping](QuerySlots.md#shacl-validation) describes schema paths.
 
 Use the RDF export's [resolved library versions](Foundations.md#concrete-library-versions).
+Supply an instance graph with the [shared field properties](QueryTraversal.md#resolving-a-field-name).
+If a snapshot was exported without those properties, re-export the records
+before running the Query.
+
+- `via:"next"` reads `tag:next`. A graph with only `ex:Holder.next` gives it no link to follow.
+- `via:"id"` starts at the record itself. If its `of` type uses
+  [structural sugar matching](QueryResultMatching.md#sugar-matching), a missing
+  shared tag can still exclude that record from the results.
+
 Report a [translation error](Overview.md#conformance) for unsupported Query constructs.
 For traversal to behave the same in Xeto and RDF, each field the Query follows
 must be absent or contain Refs or MultiRefs. The
@@ -66,6 +88,9 @@ supplies:
 | [Resolved namespace](Foundations.md#namespace) | The library definitions and concrete versions used for the instance export, including active mixins. |
 | Validate results | Boolean: run Result Validation when `true`; skip it when `false`. |
 | Validation vocabulary | When requesting Result Validation, supply the schema and external vocabulary the result shape uses, including QUDT definitions for unit-bearing values. |
+
+Checking Xeto Query constraints uses the same Query slot, starting record IRI,
+instance graph, and resolved namespace.
 
 All stages must use the same Query, starting record, instance snapshot, and
 resolved namespace. Input Validation and Result Selection use only the
@@ -98,9 +123,9 @@ Standard prefixes follow [Namespaces and IRIs](Foundations.md#namespaces-and-iri
 
 ```turtle
 ex:a a xetoRdf:Record, ex:Holder ;
-  ex:Holder.next ex:t .
+  ex:Holder.next ex:t ; tag:next ex:t .
 ex:t a xetoRdf:Record, ex:Target ;
-  xetoRdf:hasMarker ex:Target.hit .
+  xetoRdf:hasMarker ex:Target.hit, tag:hit .
 ```
 
 ```text
@@ -127,12 +152,12 @@ See [Query Input Validation](QueryInputValidation.md) for the shape and path-spe
 
 ## Result Selection
 
-The SELECT abbreviates the property and class lists.
+The SELECT abbreviates the class list.
 
 ```sparql
 SELECT DISTINCT ?result WHERE {             # Unique-result projection
   VALUES ?subject { ex:a }                  # Starting-record binding
-  ?subject ex:Holder.next ?result .         # Traversal
+  ?subject tag:next ?result .               # Traversal
   ?result a xetoRdf:Record .                    # Record restriction
   FILTER(isIRI(?result))
   FILTER EXISTS {                          # Result matching
@@ -141,7 +166,7 @@ SELECT DISTINCT ?result WHERE {             # Unique-result projection
 }
 ```
 
-The SELECT follows `ex:Holder.next` from `ex:a` and returns `ex:t` because
+The SELECT follows `tag:next` from `ex:a` and returns `ex:t` because
 `ex:t` has type `ex:Target`. See [Query Result Selection](QueryResultSelection.md)
 for the SELECT template and clause rules.
 
@@ -151,13 +176,3 @@ SHACL targets the returned `ex:t` and checks for the required
 `xetoRdf:hasMarker ex:Target.hit` statement. If `hit` is missing, `ex:t` stays
 in the results and the report flags the missing marker. See
 [Query Result Validation](QueryResultValidation.md) for the shape and graph rules.
-
-# Query-Body Validation
-
-[Query-Body Validation](QueryBodyValidation.md) checks requirements such as
-exactly one match for `temperatureSensor: Temperature`. The workflow takes
-the Query slot, starting record IRI, instance graph, and resolved namespace.
-
-After Input Validation passes, SPARQL `CONSTRUCT` writes each member's matches
-as temporary RDF links. SHACL counts the links to report missing required
-matches or ambiguous members. Records with invalid fields can still count.

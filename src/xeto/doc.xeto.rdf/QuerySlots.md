@@ -104,10 +104,10 @@ ex:equip1 ex:Equip.points ex:point1 .
 
 A plain query without `via` or `inverse` uses its slot property as `sh:path`,
 but still has no cardinality constraint. Exporting schema SHACL and compiling
-Query-body validation are separate operations. The schema-only exporter does
+Query constraint checks are separate operations. The schema-only exporter does
 not yet support Query bodies; the Query compiler produces the SPARQL and SHACL
 needed to check required and optional body members. See
-[Query-Body Validation](QueryBodyValidation.md) and
+[Checking Xeto Query Constraints](QueryBodyValidation.md) and
 [Deferred Mappings](Deferred.md).
 
 `via` and `inverse` are mutually exclusive. A `via` path is an unqualified

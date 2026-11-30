@@ -86,9 +86,8 @@ Holder: Dict { targetRef: Ref<of:Target> }
 ```
 
 The `first` declaration creates the type `Twins.results.first`, which derives
-from Target. A record declared as that type can therefore be the value of
-Holder's `targetRef`. This is an ordinary reference check; it does not require
-running Query-body validation.
+from Target. The ordinary reference check accepts a record declared as that
+type as the value of Holder's `targetRef`.
 
 The exporter declares the member's class and nominal inheritance in the
 validation vocabulary:
@@ -106,7 +105,7 @@ sh:class ex:Target
 
 An unchanged inherited member retains the declaring member's identity. An
 override has its own member identity and exports its effective nominal base.
-These declarations describe types; they do not run Query-body validation.
+See [Checking Xeto Query Constraints](QueryBodyValidation.md) for match counts.
 
 ## Sugar Reference Targets
 
@@ -182,16 +181,14 @@ ex:Holder-fields a sh:NodeShape ;
       [ sh:class ex:Target ; # Structural matching first requires Hot's anchor.
         sh:or ( # Then check whether hot is present, in any stored value form.
           [ sh:property [
-              # An ordinary value stored under a property for the hot tag.
-              sh:path [ sh:alternativePath ( ex:Target.hot ex:Hot.hot ) ] ;
+              # An ordinary value stored under the hot tag.
+              sh:path tag:hot ;
               sh:minCount 1
           ] ]
           [ sh:property [
               # Count a Marker or an empty MultiRef as evidence of presence.
               sh:path [ sh:alternativePath ( xetoRdf:hasMarker xetoRdf:emptyMultiRef ) ] ;
-              # Count only evidence naming a property for hot.
-              sh:qualifiedValueShape [ sh:in ( ex:Target.hot ex:Hot.hot ) ] ;
-              sh:qualifiedMinCount 1
+              sh:hasValue tag:hot
           ] ]
         )
       ]
@@ -199,9 +196,8 @@ ex:Holder-fields a sh:NodeShape ;
   ] .
 ```
 
-The property lists are abbreviated. A translation resolves every property for
-`hot` in the selected namespace, including Query-member properties. The
-presence test accepts a stored property value, a Marker, or an explicitly
+The presence test uses the same `tag:hot` on every record. It accepts a
+stored property value, a Marker, or an explicitly
 stored [empty MultiRef](#empty-multirefs).
 Invariant requirements instead compare the stored value with the required
 value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
@@ -241,18 +237,19 @@ Equip : Dict {
 ex:site1 a xetoRdf:Record, ex:Site .
 
 ex:equip2 a xetoRdf:Record, ex:Equip ;
-  ex:Equip.siteRef ex:site1 .
+  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 .
 
 ex:equip3 a xetoRdf:Record, ex:Equip ;
-  ex:Equip.siteRef ex:site1 .
+  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 .
 
 ex:equip1 a xetoRdf:Record, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ;
-  ex:Equip.related ex:equip2, ex:equip3 .
+  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 ;
+  ex:Equip.related ex:equip2, ex:equip3 ;
+  tag:related ex:equip2, ex:equip3 .
 ```
 
-The single `siteRef` value produces one statement. The two `related` values
-produce two statements with the same subject and property. Referenced Xeto
+On `ex:equip1`, `siteRef` produces one statement per property and `related`
+produces two per property. Referenced Xeto
 entities are exported with their own `xetoRdf:Record` and concrete spec types so
 typed and untyped reference shapes can validate them.
 
@@ -294,8 +291,8 @@ ex:employee1 a xetoRdf:Record, ex:Employee ;
 
 ## Empty MultiRefs
 
-When a declared MultiRef is present and empty, emit `xetoRdf:emptyMultiRef`
-with the slot's property IRI as its value.
+When a declared MultiRef is present and empty, use `xetoRdf:emptyMultiRef`
+to identify both the slot property and the shared tag.
 
 ```xeto
 Group: Dict { members: MultiRef }
@@ -305,17 +302,17 @@ Group: Dict { members: MultiRef }
 ```turtle
 ex:group1 a xetoRdf:Record, ex:Group ;
   sys:spec ex:Group ;
-  xetoRdf:emptyMultiRef ex:Group.members .
+  xetoRdf:emptyMultiRef ex:Group.members, tag:members .
 ```
 
 | Stored field | RDF on the group | Validation of required `members` |
 | --- | --- | --- |
-| `members: [@ada]` | `ex:Group.members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
-| `members: []` | `xetoRdf:emptyMultiRef ex:Group.members` | Passes. The field is present. |
+| `members: [@ada]` | `ex:Group.members ex:ada ; tag:members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
+| `members: []` | `xetoRdf:emptyMultiRef ex:Group.members, tag:members` | Passes. The field is present. |
 | Field omitted | No triple for the field. | Fails. The field is required. |
 
-For an optional MultiRef, both empty and omitted values pass. A Query
-following `members` follows only the slot property, so both yield zero targets.
+For an optional MultiRef, both empty and omitted values pass. A Query with
+`via:"members"` follows `tag:members`, so both yield zero targets.
 If a slot has several property IRIs, emit the empty marker for each IRI
 that would carry its links.
 

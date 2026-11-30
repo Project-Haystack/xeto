@@ -203,10 +203,19 @@ this specification:
 @prefix currency: <http://qudt.org/vocab/currency/> .
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tag: <http://xeto.dev/rdf/tag#> .
 @prefix xetoRdf: <http://xeto.dev/rdf#> .
 @prefix sys:  <http://xeto.dev/rdf/sys-5.0.0#> .
 @prefix ex:   <http://xeto.dev/rdf/example-1.0.0#> .
 ```
+
+`tag:next` identifies the Xeto tag named `next` on any record.
+`ex:Holder.next` identifies the `next` slot declared by `Holder`.
+
+The `sys.rdf` library includes an optional
+[Turtle vocabulary](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/vocabulary.ttl)
+with definitions for `xetoRdf:Record`, `xetoRdf:hasMarker`, `xetoRdf:markerValue`,
+and `xetoRdf:emptyMultiRef`.
 
 The `sys:` and `ex:` versions above are examples. An actual export uses the
 concrete versions selected by its Xeto namespace. The `owl:` prefix is used only
@@ -233,6 +242,10 @@ so their records stay distinct when the graphs are combined:
 
 - Site A's `@sensor` becomes `<https://site-a.example/rec/sensor>`.
 - Site B's `@sensor` becomes `<https://site-b.example/rec/sensor>`.
+
+Reject any project base URI that starts with `http://xeto.dev/rdf/tag#`.
+This namespace is reserved for field names. With that exact base, the project
+record `@next` would have the same IRI as the field `tag:next`.
 
 Reject a project base URI equal to an active library namespace. A longer
 project base URI may start with a library namespace as long as distinct Xeto

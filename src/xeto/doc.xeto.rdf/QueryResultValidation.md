@@ -50,9 +50,9 @@ declares Base, so Result Validation against Sweet must recognize Base's field
 IRIs as well as Sweet's.
 
 Checking only `ex:Sweet.hot` would miss the candidate's
-`xetoRdf:hasMarker ex:Base.hot` statement. Result Validation uses the following SHACL
-shapes to check `candidate` against Sweet. The `hot` requirement accepts any
-of the relevant marker IRIs:
+`xetoRdf:hasMarker ex:Base.hot` statement. The shape also accepts the shared
+marker `tag:hot`, which can be the only evidence on the record when `hot`
+selects a Choice member. The relevant marker IRIs are shown below.
 
 ```turtle
 ex:SelectedSugarResults a sh:NodeShape ;
@@ -62,12 +62,13 @@ ex:SelectedSugarResults a sh:NodeShape ;
 ex:SweetResultConstraints a sh:NodeShape ;
   sh:property [
     sh:path xetoRdf:hasMarker ;
-    sh:hasValue ex:Base.required
+    sh:qualifiedValueShape [ sh:in ( ex:Base.required tag:required ) ] ;
+    sh:qualifiedMinCount 1
   ] ;
   sh:property [
     sh:path xetoRdf:hasMarker ;
     sh:qualifiedValueShape [
-      sh:in ( ex:Base.hot ex:Sweet.hot ex:MoreSweet.hot )
+      sh:in ( ex:Base.hot ex:Sweet.hot ex:MoreSweet.hot tag:hot )
     ] ;
     sh:qualifiedMinCount 1
   ] .

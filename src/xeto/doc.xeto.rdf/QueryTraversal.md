@@ -51,7 +51,7 @@ uses the inherited `via:"next"` path and `of:Target` type:
 ```sparql
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:start }
-  ?subject ex:Owner.next ?result .
+  ?subject tag:next ?result .
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER EXISTS {
@@ -66,7 +66,7 @@ For `Override.selected`, Result Selection uses `via:"alternate+"` and
 ```sparql
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:start }
-  ?subject (ex:Owner.alternate)+ ?result .
+  ?subject tag:alternate+ ?result .
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER EXISTS {
@@ -79,23 +79,21 @@ The requested Query definition determines the path and result type; the
 starting record's type does not choose a different Query automatically.
 Values not changed by an override remain inherited.
 
-Since `alternate` is inherited from `Owner`, the path still uses
-`ex:Owner.alternate`. This example abbreviates the property and class
-lists for demonstration.
+Before running the SELECT, apply the [one-hop checks](QueryInputValidation.md#forward-reference-checks)
+for `Inherited.selected` or the [repeated forward checks](QueryInputValidation.md#repeated-forward-paths)
+for `Override.selected`.
 
-For global and mixin-contributed fields, resolve property IRIs using the
-mappings in [Globals and Covariant Overrides](TypeComposition.md#globals-and-covariant-overrides)
-and [Mixins](TypeComposition.md#mixins).
+Both Queries read the shared property for the field named by their effective
+`via`. The class lists in these examples are abbreviated.
 
 Resolve Query definitions using the [Complete Spec Definition](Foundations.md#complete-spec-definition)
 and [Concrete Library Versions](Foundations.md#concrete-library-versions) rules.
 
 # Resolving a Field Name
 
-`via:"next"` follows the `next` field, which can use different property IRIs on
-different record types. Include every IRI used for `next` in the resolved
-namespace, including inherited and undeclared fields and fields from dependency
-libraries. Do not limit the list to types matching `of`.
+`via:"next"` follows `tag:next` on every record, including records whose spec
+does not declare `next`. The slot-specific property identifies the declaration;
+the shared property identifies the field by name.
 
 For example, this Query reaches a Target through a Bridge:
 
@@ -114,25 +112,12 @@ Bridge: Dict { next: Ref? }
 The two `next` fields produce different RDF properties. The relevant links are:
 
 ```turtle
-ex:a ex:Holder.next ex:b .
-ex:b ex:Bridge.next ex:t .
+ex:a ex:Holder.next ex:b ; tag:next ex:b .
+ex:b ex:Bridge.next ex:t ; tag:next ex:t .
 ```
 
-The SPARQL property path combines both alternatives with `|`:
-
-```text
-(ex:Holder.next|ex:Bridge.next)
-```
-
-Following only `ex:Holder.next` would stop at `b` and miss `t`. Repeating the
-combined path with `+` reaches `b` and then `t`; `of:Target` selects only `t`.
-These alternatives show the properties used by the example's links; the
-resolved set also includes mappings for undeclared `next` fields on other
-record types, as required above.
-
-A path uses one property directly or combines several with `|`. The traversal
-rules use `P` for that resolved property path; `P` is notation, not a SPARQL
-variable.
+The path `tag:next+` reaches `b` and then `t`. The `of:Target` check selects
+only `t`. The rules below use `P` for the shared field property.
 
 # Forward and Repeated Traversal
 
@@ -144,14 +129,17 @@ a repeated path follows one or more links:
 | `via:"next"` | `?subject P ?result .` |
 | `via:"next+"` | `?subject (P)+ ?result .` |
 
-The [worked example](QueryExecution.md#worked-example) declares `Holder.direct` with
-`via:"next"` and `Holder.deep` with `via:"next+"`. For `Holder.deep`, the
-corresponding SELECT repeats the path with `+`:
+For `via:"next"`, see the [forward input shape](QueryInputValidation.md#forward-reference-checks).
+
+## Repeated Forward Traversal
+
+[`Holder.deep` in the worked example](QueryExecution.md#worked-example) uses
+`via:"next+"`. The SELECT uses SPARQL `+` to require at least one `next` link.
 
 ```sparql
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:a }
-  ?subject (ex:Holder.next)+ ?result .
+  ?subject tag:next+ ?result .
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER EXISTS {
@@ -161,7 +149,7 @@ SELECT DISTINCT ?result WHERE {
 ```
 
 The example still returns `t`, which has no `next` field to continue through.
-Its property alternatives are abbreviated as in the one-hop example. With
+With
 additional links, the same clause follows `next` on every reached record,
 regardless of whether that intermediate record matches Target.
 
@@ -170,9 +158,8 @@ fits `of`; a self-link or a cycle can reach it again. Duplicate links and
 multiple paths to a record do not duplicate results. Missing referenced records
 end their branches without an execution error.
 
-For `via:"next+"`, the SPARQL `+` requires at least one `next` link before a
-record can be returned. See [Input Validation](QueryInputValidation.md) for the
-SHACL path.
+Before running the SELECT, apply
+[Input Validation for repeated forward paths](QueryInputValidation.md#repeated-forward-paths).
 
 # Inverse Result Selection
 
@@ -218,7 +205,7 @@ The corresponding SELECT follows incoming links:
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:equip1 }
   # Follow one incoming equipRef link.
-  ?subject ^(ex:Point.equipRef|ex:Relay.equipRef) ?result .
+  ?subject ^tag:equipRef ?result .
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   # Select results matching the inverse Query's of:Point.
@@ -261,7 +248,7 @@ The corresponding SELECT repeats the inverse path with `+`:
 ```sparql
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:equip1 }
-  ?subject (^(ex:Point.equipRef|ex:Relay.equipRef))+ ?result .
+  ?subject (^tag:equipRef)+ ?result .
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER EXISTS {
@@ -273,8 +260,8 @@ SELECT DISTINCT ?result WHERE {
 Starting `points` at `equip1` returns `p1` and `p2`. Both have a nonempty
 `equipRef` path to `equip1`; the Relay is traversed but is not a Point result.
 
-The SELECT examples abbreviate the property and class lists; translations
-include every resolved mapping for `equipRef` and every matching Point subtype.
+The SELECT examples abbreviate the class list. Include every matching Point
+subtype. The same `tag:equipRef` path works for Point and Relay.
 See [Input Validation for inverse paths](QueryInputValidation.md#inverse-paths)
 for the SHACL checks that run before the SELECT.
 

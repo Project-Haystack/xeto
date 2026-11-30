@@ -4,7 +4,8 @@ title:      Markers and Choices
 
 # Markers
 
-A marker records the presence of a tag on a Xeto instance.
+A marker field records the presence of its tag on a Xeto instance.
+For a Marker stored in a list, see [Marker List Items](Lists.md#marker-list-items).
 
 ## Vocabulary
 
@@ -82,7 +83,7 @@ vocabulary mapping above.
 ```
 
 ```turtle
-ex:equip1 xetoRdf:hasMarker ex:Equip.equip .
+ex:equip1 xetoRdf:hasMarker ex:Equip.equip, tag:equip .
 ```
 
 Xeto may supply a required marker from the spec even when it is not repeated in
@@ -111,7 +112,7 @@ A choice groups the members a slot can select.
 ## Vocabulary
 
 A choice root is a class, and every choice member is its subclass. Each member
-is connected to the marker that selects it in Xeto.
+identifies the field names used to select it in Xeto.
 
 ```xeto
 HeatingProcess : Choice
@@ -231,7 +232,8 @@ The selected choice member is the object of the choice slot property.
 ```
 
 ```turtle
-ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating .
+ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
+  xetoRdf:hasMarker tag:hotWaterHeating .
 ```
 
 For multi-choice, the subject has one property value for each selected member.
@@ -262,8 +264,8 @@ ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating .
 ex:HotWaterHeating xetoRdf:hasMarker ex:HotWaterHeating.hotWaterHeating .
 ```
 
-A user can therefore find equipment selected by the `hotWaterHeating` marker
-without requiring a second marker statement on every instance:
+To find equipment whose selected member declares `hotWaterHeating`, follow
+the Choice property and check the member in the vocabulary graph:
 
 ```sparql
 SELECT ?equip WHERE {
@@ -272,10 +274,39 @@ SELECT ?equip WHERE {
 }
 ```
 
-The exporter checks the completed instance's marker values and keeps the most
-specific matching members. When both a member and its child match, the exporter
-writes only the child. Matches from separate branches each produce a value.
-A single Choice allows at most one such value. A `multiChoice` allows several.
-The RDF instance omits the selection markers from `xetoRdf:hasMarker` and exports
-other instance markers normally.
+A Choice member matches when the record has every field declared as a marker
+on that member. A matching child takes precedence over its parent. Matches
+from separate branches each produce a value. A single Choice allows at most
+one selection. A `multiChoice` allows several.
+
+Export each stored field using its value type. If `Equip` declares
+`hotWaterHeating: Ref`, storing `hotWaterHeating: @boiler1` selects
+`HotWaterHeating` and puts the Ref under both field properties.
+
+```turtle
+ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
+  ex:Equip.hotWaterHeating ex:boiler1 ;
+  tag:hotWaterHeating ex:boiler1 .
+```
+
+For a stored Marker, emit `xetoRdf:hasMarker` with the shared tag. If the
+record's spec declares a slot for the marker, also emit its slot-specific
+IRI. Here `Equip` declares `hotWaterHeating: Marker`.
+
+```turtle
+ex:equip1 xetoRdf:hasMarker ex:Equip.hotWaterHeating, tag:hotWaterHeating ;
+  ex:Equip.heatingProcess ex:HotWaterHeating .
+```
+
+The [required-marker shape](#shacl-validation) checks the slot-specific IRI.
+[Sugar matching](QueryResultMatching.md#sugar-matching) checks the shared tag.
+
+A value stored under the Choice slot's own name goes under the shared tag.
+With `heatingProcess: @boiler1`, a Query using `via:"heatingProcess"` follows
+`tag:heatingProcess` to `boiler1`.
+
+```turtle
+ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
+  tag:heatingProcess ex:boiler1 .
+```
 

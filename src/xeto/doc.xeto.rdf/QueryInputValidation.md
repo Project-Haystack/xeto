@@ -8,6 +8,8 @@ check the RDF representation of the path. Apply the shape to the instance
 graph to check that the starting record exists and apply the reference checks
 required by the path. Run the SPARQL `SELECT` only if Input Validation passes.
 
+# Forward Reference Checks
+
 The Query executor runs this input shape against the instance graph for
 [`Holder.direct` starting at `a`](QueryExecution.md#worked-example). The example
 abbreviates the generated SHACL. The opening `[]` is a blank node for the shape.
@@ -22,30 +24,16 @@ abbreviates the generated SHACL. The opening `[]` is a blank node for the shape.
   sh:property [ sh:path rdf:type ; sh:hasValue xetoRdf:Record ] ;
 
   # Require each next value to be an IRI.
-  sh:property [ sh:path ex:Holder.next ; sh:nodeKind sh:IRI ] ;
+  sh:property [ sh:path tag:next ; sh:nodeKind sh:IRI ] ;
 
   # Reject a Marker stored as next through xetoRdf:hasMarker.
   sh:property [
     sh:path xetoRdf:hasMarker ;
-    sh:not [ sh:in ( ex:Holder.next ) ]
+    sh:not [ sh:in ( tag:next ) ]
   ] .
 ```
 
 Any failed check is an execution error.
-
-For `via:"next+"`, put the `next` field checks from the shape above inside
-`sh:node` in this template.
-
-```text
-sh:property [
-  sh:path [ sh:zeroOrMorePath ex:Holder.next ] ;
-  sh:node [ ... ]
-]
-```
-
-Zero hops checks `next` on the starting record, where the Query reads the first
-link. The field checks apply only to the start and the records reached by
-following `next`.
 
 | Input | Required behavior |
 | --- | --- |
@@ -53,13 +41,11 @@ following `next`.
 | `a.next` is a Ref to an existing `t: Target` | Pass Input Validation. |
 | `a.next` is a Ref to a missing record | Pass Input Validation. |
 | `a.next` stores a literal or a nested Dict | Report an error when trying to follow it. |
-| For `via:"next+"`, `a.next` is a Ref to `b`, and `b.next` contains a string | Report an execution error before running the SELECT. |
 | A Ref reaches `t: Target`, but `t` lacks `hit` | Pass Input Validation. |
 
-When SHACL checks `next` on a record, apply the reference checks to every RDF
-property that [maps to `next`](QueryTraversal.md#resolving-a-field-name), such as
-`ex:Holder.next` and `ex:Bridge.next`. See [Query Traversal](QueryTraversal.md)
-for the corresponding SPARQL paths.
+SHACL checks the same [shared field property](QueryTraversal.md#resolving-a-field-name)
+that the SELECT follows. For example, `next: "oops"` emits `tag:next "oops"`
+and fails the IRI check.
 
 Suppose `next: Unit` holds the pressure unit pascal. The record is valid.
 What happens when a Query follows `via:"next"`?
@@ -70,6 +56,22 @@ What happens when a Query follows `via:"next"`?
 A Query can start at a record of any type. If a followed field contains several
 Refs, native Xeto tries each one, so Input Validation accepts them without
 enforcing the field's declared count.
+
+# Repeated Forward Paths
+
+For `via:"next+"`, apply the `next` field checks shown above to the starting
+record and every record reached by following `next`. Use `sh:zeroOrMorePath`
+to include the starting record, where the Query reads the first `next` link.
+```text
+sh:property [
+  sh:path [ sh:zeroOrMorePath tag:next ] ;
+  sh:node [ ... ]
+]
+```
+
+If `a.next` is a Ref to `b` and `b.next` contains a string, report an execution
+error before running the SELECT. See [Repeated Forward Traversal](QueryTraversal.md#repeated-forward-traversal)
+for the SPARQL path.
 
 # Inverse Paths
 

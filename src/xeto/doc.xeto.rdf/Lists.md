@@ -7,6 +7,10 @@ one item in `rdf:first` and points to the remainder of the list through
 The size constraints count list nodes, so repeated values still count as
 separate items.
 
+The declared item type must have a supported mapping even when the list is
+empty. For example, if `Color` is an enum, exporting `colors: []` for
+`colors: List<of:Color>` reports a [translation error](Deferred.md).
+
 ```xeto
 Batch : Dict {
   names: List <of:Str, minSize:2, maxSize:3>
@@ -109,12 +113,35 @@ For example, `[{id:@home city:"Here"}]` supplies an inline Addr. Supplying
 resolves to a valid Addr.
 
 For a sugar item type, the second alternative uses the same fitting predicate
-as a [nested sugar slot](ObjectSlots.md#nested-sugar-types). A scalar item
-uses `sh:datatype`.
+as a [nested sugar slot](ObjectSlots.md#nested-sugar-types). For scalar items
+encoded as literals, the shape uses `sh:datatype`.
 
 Lists of enum values, Choice selections, units, references, or other lists are
 not supported in this version. Exporting one of these list forms is an error;
 see [Deferred Mappings](Deferred.md).
+
+## Marker List Items
+
+In a list, each Marker value (`M` in Trio) is the IRI `xetoRdf:markerValue`.
+For example, given a slot declared as `marks: List<of:Marker>`:
+
+| Stored field | RDF collection |
+| --- | --- |
+| `marks: []` | `()` |
+| `marks: [M]` | `( xetoRdf:markerValue )` |
+| `marks: [M, M]` | `( xetoRdf:markerValue xetoRdf:markerValue )` |
+
+A list item has no tag name. A [marker field](MarkersAndChoices.md#markers)
+such as `hot` also records which tag the record carries.
+
+The shape checks every item against `xetoRdf:markerValue`. A quoted checkmark
+(`"✓"`) is a string and fails this check.
+
+```turtle
+# Item constraint on the list head for Holder.marks
+[] sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ;
+   sh:in ( xetoRdf:markerValue ) .
+```
 
 # Instance Data
 

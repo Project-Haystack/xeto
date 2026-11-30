@@ -1,0 +1,19 @@
+@prefix xetoRdf: <http://xeto.dev/rdf#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+xetoRdf:Record a rdfs:Class ;
+    rdfs:label "Lookup record"@en ;
+    rdfs:comment "A Xeto record available for lookup by ID in the exported data."@en .
+
+xetoRdf:hasMarker a rdf:Property ;
+    rdfs:label "Has marker"@en ;
+    rdfs:comment "Links a spec or instance to a marker it carries."@en .
+
+xetoRdf:markerValue a rdfs:Resource ;
+    rdfs:label "Marker value"@en ;
+    rdfs:comment "Represents the Xeto Marker value M when it occurs as a list item."@en .
+
+xetoRdf:emptyMultiRef a rdf:Property ;
+    rdfs:label "Empty MultiRef"@en ;
+    rdfs:comment "Links a record to the property for a declared MultiRef field that is present and contains no Refs."@en .

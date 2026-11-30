@@ -53,11 +53,14 @@ The same `@ada` instance becomes:
 ```turtle
 ex:ada a xetoRdf:Record, ex:Person ;
   ex:Person.name "Ada" ;
+  tag:name "Ada" ;
   sys:spec ex:Person .
 ```
 
 Each RDF statement has a subject, a property, and a value. For example,
 `ex:ada ex:Person.name "Ada"` says that Ada's name is the string "Ada".
+`tag:name` lets a Query read the stored field by name on any record. Here
+`tag:` abbreviates `http://xeto.dev/rdf/tag#`.
 The Turtle shorthand `a` means `rdf:type`: Ada is a Person and an identified
 record. The instance ID becomes the subject IRI, `ex:ada`.
 
@@ -142,9 +145,10 @@ selection. When result validation is requested, SHACL then checks the returned
 records. A record that fails result validation remains in the results, with its
 validation failure reported alongside it.
 
-See [Query Execution](doc.xeto.rdf::QueryExecution) for the
-complete workflow, including input shapes, inverse paths, repeated traversal,
-and Query-body requirements.
+See [Query Execution](doc.xeto.rdf::QueryExecution) for the complete workflow,
+including input shapes, inverse paths, repeated traversal, and Result Validation.
+For match counts, see
+[Checking Xeto Query Constraints](doc.xeto.rdf::QueryBodyValidation).
 
 # Detailed Specification
 
