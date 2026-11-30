@@ -205,9 +205,7 @@ A query contributed by a mixin may traverse a slot from the contributing
 library or a slot from the target spec's library. The path name determines
 which RDF predicate SHACL follows.
 
-**Example: `mixin-query-paths`.**
-
-Suppose `base.equips` defines:
+For example, `base.equips` defines `Equip` and `Point`.
 
 ```xeto
 Equip : Dict {
@@ -217,7 +215,7 @@ Equip : Dict {
 Point : Dict
 ```
 
-and `app.equips` contributes:
+The `app.equips` library contributes the following slots.
 
 ```xeto
 +base.equips::Equip {

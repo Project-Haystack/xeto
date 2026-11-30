@@ -22,9 +22,10 @@ FILTER EXISTS {
 }
 ```
 
-For an ordinary named target, the list includes the target and its subtypes.
-Include all matching classes in the resolved namespace, including computed
-sugar subtypes.
+Fill `VALUES` with the class IRIs of all types in the resolved namespace that
+fit the `of` type, including computed sugar subtypes. For
+`Query<of:Target, via:"next">`, include `ex:Target` and the class IRIs of
+`Target`'s subtypes.
 
 The rules below refer to this check as `type_match(T)`, where `T` is the target
 type. In the [worked example](QueryExecution.md#worked-example),
@@ -177,9 +178,13 @@ establish type membership.
 
 # Sugar Matching
 
-For a sugar target `S`, `anchor(S)` means its underlying named, non-sugar type.
-For example, the anchor of `Sweet: Base <sugar>` is Base. Matching has two
-alternatives:
+A record matches a sugar target if its declared type fits the target.
+A record declared as the sugar's anchor (the underlying named type under
+the sugar) or a subtype of the anchor can also match if its fields satisfy the
+sugar's requirements.
+
+For `Sweet: Base <sugar>`, `Base` is the anchor. In the formula below, `S` is
+the sugar target and `anchor(S)` is the anchor.
 
 ```text
 sugar_match(S)
@@ -192,19 +197,32 @@ sugar_match(S)
       )
 ```
 
-The predicate names above stand for conditions in the SELECT's `FILTER`.
-If the sugar has no required markers or invariants, its structural alternative
-checks only the anchor's type.
+Use the `EXISTS` expression from [Type Membership](#type-membership) for
+`type_match(T)`. Wrap the complete predicate in one `FILTER`. Add a `present`
+test for each required marker and an `equal` test for each invariant the sugar
+declares or inherits from another sugar type. If the sugar has no required
+markers or invariants, the structural alternative checks only the anchor's type.
 
-Structural matching reads the [shared tag](QueryTraversal.md#resolving-a-field-name)
-on the candidate record. A stored marker still counts when it selects a Choice.
-For example, `xetoRdf:hasMarker tag:hotWaterHeating` satisfies a sugar
-requirement for `hotWaterHeating`.
+`present(hot)` checks for a stored value, a Marker, or an
+[explicitly empty MultiRef](References.md#empty-multirefs). (For another field,
+substitute its [shared field IRI](QueryTraversal.md#resolving-a-field-name) for
+`tag:hot`.)
 
-| Predicate | Translation rule |
-| --- | --- |
-| `present(hot)` | Check for a value on `tag:hot`, or for `tag:hot` as the object of `xetoRdf:hasMarker` or [`xetoRdf:emptyMultiRef`](References.md#empty-multirefs). |
-| `equal(label, value)` | Check for a value on `tag:label` that equals the invariant under Xeto's [value-equality rules](#invariant-values). |
+```sparql
+(
+  # An ordinary value is stored directly under tag:hot.
+  EXISTS { ?result tag:hot ?value . }
+  || EXISTS {
+    # A Marker or empty MultiRef names the field.
+    ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot .
+  }
+)
+```
+
+`equal(label, value)` checks for a value on `tag:label` that equals the
+invariant under Xeto's [value-equality rules](#invariant-values).
+
+**Example:**
 
 Define `Sweet` using `Base` from the [union example](#union-targets).
 
@@ -230,14 +248,13 @@ a Result Selection requirement.
 
 The `via:"id"` path selects the starting record itself. Its SPARQL translation
 uses `BIND(?subject AS ?result)` rather than following a stored property.
-The result predicate has two alternatives:
+The result filter has two alternatives.
 
-- The record's type fits `Sweet`.
-- The record's type fits `Base`, and its `hot` field is present.
+- The record's declared type fits `Sweet`.
+- The record's declared type fits `Base`, and the record has `hot`.
 
-Class lists are abbreviated to the relevant definitions. A
-translation must include all applicable alternatives in the current namespace.
-The SPARQL selection query is:
+The `VALUES` lists below show the example types. Resolve the complete class
+lists using the [type-membership rules](#type-membership).
 
 ```sparql
 SELECT DISTINCT ?result WHERE {
@@ -246,10 +263,12 @@ SELECT DISTINCT ?result WHERE {
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER(
+    # type_match(Sweet)
     EXISTS { ?result a ?type . VALUES ?type { ex:Sweet } }
     || (
+      # type_match(Base)
       EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Sweet } }
-      && (
+      && (  # present(hot)
         EXISTS {
           ?result tag:hot ?value .
         }
@@ -262,44 +281,15 @@ SELECT DISTINCT ?result WHERE {
 }
 ```
 
-The last two `EXISTS` blocks check whether `hot` is present:
-
-- `?result tag:hot ?value` checks for a field stored as an ordinary value.
-- `?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot` checks for a
-  Marker or an empty MultiRef.
-
-The Marker triple for `hot` makes `ex:candidate` match `Sweet`.
-
 Because `hot` is a Marker, valid RDF stores it using `xetoRdf:hasMarker`. The
 ordinary-value check also selects records with an invalid value such as
 `hot: "oops"`, matching Xeto's presence check. Result Validation rejects the invalid
 value, as shown below.
 
-## Result Selection and Result Validation
+**What `sweet` selects and what passes validation**
 
-A runtime record with `hot` but no `required` marker has this relevant RDF:
-
-```turtle
-ex:candidate a xetoRdf:Record, ex:Base ;
-  xetoRdf:hasMarker ex:Base.hot, tag:hot .
-```
-
-The SPARQL selection query is unchanged:
-
-| Operation | Outcome |
-| --- | --- |
-| Result Selection with `of:Sweet` | Return `candidate`: `hot` is still present. |
-| Result Validation against `Sweet` | Fail: the inherited `required` marker is missing. |
-
-Sugar's structural alternative checks its required markers and invariant
-values, including requirements inherited from other sugar definitions. It does
-not check defaults or ordinary required fields inherited from its nominal
-anchor. A required marker checks field presence, not the stored value's type.
-Result Validation checks those additional requirements.
-
-Runtime records can be missing required fields. Each table row represents a
-separate starting record with an `id`; the other fields use Trio notation,
-separated by semicolons.
+The same SELECT applies to every row. Each row represents a separate starting
+record with an `id` and the Trio fields shown.
 
 | Runtime fields | Selected by `sweet`? | Valid against Sweet? |
 | --- | --- | --- |
@@ -312,67 +302,27 @@ separated by semicolons.
 
 ## Computed Sugar Subtyping
 
-A sugar type can fit another sugar type without a declared inheritance link
-when they have the same anchor and its requirements include all of the target's
-requirements. For example:
+Include class IRIs for types that fit under Xeto's
+[computed sugar matching rule](doc.xeto::Sugar#matching).
 
 ```xeto
 MoreSweet: Base <sugar> { hot, extra }
 ```
 
-`MoreSweet` does not declare `Sweet` as its base. It nevertheless fits `Sweet`:
-both have the anchor `Base`, and MoreSweet's requirements include Sweet's
-required `hot` marker. The `label` default does not participate in this comparison.
-
-The type-membership alternative for `of:Sweet` must therefore include both
-classes. For the runtime record shown below, the complete SELECT is:
+`MoreSweet` fits `Sweet` because both use `Base` as the anchor and `MoreSweet`
+includes Sweet's required `hot` marker. For `of:Sweet`, include both classes in
+the `VALUES ?type` list in `type_match(Sweet)`.
 
 ```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:typedCandidate }
-  BIND(?subject AS ?result)
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER(
-    EXISTS { ?result a ?type . VALUES ?type { ex:Sweet ex:MoreSweet } }
-    || (
-      EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Sweet ex:MoreSweet } }
-      && (
-        EXISTS {
-          ?result tag:hot ?value .
-        }
-        || EXISTS {
-          ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot .
-        }
-      )
-    )
-  )
-}
+VALUES ?type { ex:Sweet ex:MoreSweet }
 ```
 
-For example, this runtime record declares `MoreSweet` but has no markers:
-
-```trio
-id: @example.fitting::typedCandidate
-spec: @example.fitting::MoreSweet
-```
-
-Its relevant RDF is:
-
-```turtle
-ex:typedCandidate a xetoRdf:Record, ex:MoreSweet .
-```
-
-It matches the type-membership alternative for `of:Sweet`, then fails
-Result Validation because the required markers are missing. In
-general, computed sugar subtyping requires a compatible anchor and every target
-requirement with the same required value. The sugar subtype may impose additional
-requirements, as `MoreSweet` does with `extra`.
+The anchor check's `VALUES ?anchor` list also includes `ex:MoreSweet` because
+`MoreSweet` is a subtype of `Base`.
 
 ## Invariant Values
 
-An invariant, unlike a default, adds a value-equality test to sugar's structural
-alternative. For example:
+An invariant adds a value check to sugar's structural branch.
 
 ```xeto
 Named: Base <sugar> {
@@ -380,50 +330,41 @@ Named: Base <sugar> {
 }
 ```
 
-For records declared as `Base`, the structural alternative for `of:Named`
-requires `label` to equal `"wanted"`. If [`candidate`](#sugar-matching) is queried
-against Named, the complete SELECT is:
+For `of:Named`, the structural branch uses `equal(label, "wanted")`.
 
 ```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:candidate }
-  BIND(?subject AS ?result)
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER(
-    EXISTS { ?result a ?type . VALUES ?type { ex:Named } }
-    || (
-      EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Sweet ex:MoreSweet ex:Named } }
-      && EXISTS {
-        ?result tag:label ?label .
-        # The invariant requires label to equal "wanted".
-        FILTER(?label = "wanted")
-      }
-    )
-  )
+EXISTS {
+  ?result tag:label ?label .
+  FILTER(?label = "wanted")
 }
 ```
 
-The candidate `ex:candidate` has no `label`, so this query returns no result. Adding
-`label: "wanted"` makes the structural alternative match.
-As with `Sweet`, a declared type that fits `Named` can match the separate
-type-membership alternative without running the structural tests.
+The `Base` record [`candidate`](#sugar-matching) matches `of:Named` after adding
+`label: "wanted"`.
 
-Invariant comparisons must use Xeto's value-equality rules for every supported
-representation. For example, an invariant requiring integer `2` compares the
-integer value, not the spelling of the RDF literal: `"2"^^xsd:integer` and
-`"02"^^xsd:integer` both represent that value.
+Use Xeto's value-equality rules. For example, `"2"^^xsd:integer` and
+`"02"^^xsd:integer` both satisfy an invariant requiring integer `2`.
 
-If the translator cannot express an invariant's comparison using those rules,
-it must report a translation error. Skipping the comparison would allow records
-that do not satisfy the invariant to match.
+An enum invariant also matches a stored string equal to its key during
+structural sugar matching. Here the invariant requires `Color "red"`.
+
+| Stored value | Result Selection | Field validation against the sugar type |
+| --- | --- | --- |
+| `"red"^^ex:Color` | Matches | Passes |
+| `"red"^^xsd:string` | Matches | Fails the Color datatype check |
+| `"blue"^^ex:Color` | No match | Fails the invariant |
+
+Report a translation error if the translator cannot preserve the invariant's
+equality test.
 
 ## Compound Targets That Include Sugar
 
-A union containing sugar uses the type-membership filter. An intersection that
-resolves to sugar can also match records by their fields.
+A union containing sugar uses type membership. An intersection that resolves
+to sugar uses the [sugar matching rule](#sugar-matching).
 
 ### Union with a Sugar Member
+
+`Either` includes `Sweet` as one of its members.
 
 ```xeto
 Either: Sweet | Other
@@ -440,32 +381,17 @@ two Query result types produce different Result Selection outcomes:
 | `Sweet` | Yes: Base membership and the `hot` field satisfy sugar's structural alternative. |
 | `Either` | No: Base does not fit either union member by type membership. |
 
-Including `Sweet` does not enable its structural matching alternative: the
-union still checks type membership. The identity binding, lookup-record check,
-and IRI check stay the same; only the result predicate changes:
+For `of:Either`, use `type_match(Either)` with this abbreviated class list.
 
 ```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:candidate }
-  BIND(?subject AS ?result)
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?type .
-    VALUES ?type { ex:Sweet ex:MoreSweet ex:Other ex:Either ex:Both }
-  }
-}
+VALUES ?type { ex:Sweet ex:MoreSweet ex:Other ex:Either ex:Both }
 ```
 
-The list includes `MoreSweet`, which fits Sweet, and `Both`, which fits Other.
-Include every other qualifying type in the resolved namespace.
+`MoreSweet` qualifies through `Sweet`, and `Both` qualifies through `Other`.
 
 ### Intersection That Resolves to Sugar
 
-An intersection that resolves to a sugar type uses the
-[sugar matching rule](#sugar-matching). Its nominal types must reduce
-to one most specific anchor. The other member can narrow the anchor to a
-subtype; it need not be the original anchor itself:
+A sugar intersection must resolve to one most specific nominal anchor.
 
 ```xeto
 Derived: Base {}
@@ -477,41 +403,17 @@ NarrowSweet: Sweet & Derived
 nominal anchors. This restriction is checked before record validation; see
 [Nominal Anchor](doc.xeto::Sugar#nominal-anchor).
 
-For `of:NarrowSweet`, replace the final `FILTER EXISTS` in the
-[ordinary intersection SELECT](#intersection-targets) with the filter below.
-The type-membership branch checks for types that fit NarrowSweet. The added
-`||` branch requires both Derived membership and the presence of `hot`.
+For `of:NarrowSweet`, use
+`type_match(NarrowSweet) OR (type_match(Derived) AND present(hot))`.
+The two type checks use these abbreviated class lists.
 
-```sparql
-FILTER(
-  EXISTS {
-    ?result a ?type .
-    VALUES ?type { ex:NarrowSweet }
-  }
-  || (
-    EXISTS {
-      ?result a ?anchor .
-      VALUES ?anchor { ex:Derived ex:NarrowSweet }
-    }
-    && (
-      # Preserve presence matching even for a malformed non-Marker value.
-      EXISTS {
-        ?result tag:hot ?value .
-      }
-      || EXISTS {
-        # Check for a Marker or an explicitly empty MultiRef.
-        ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot .
-      }
-    )
-  )
-)
-```
+| Check | Class list |
+| --- | --- |
+| `type_match(NarrowSweet)` | `VALUES ?type { ex:NarrowSweet }` |
+| `type_match(Derived)` | `VALUES ?anchor { ex:Derived ex:NarrowSweet }` |
 
-The class lists are abbreviated. A translation must include the full resolved
-sets. `bothRecord` does not fit the Derived anchor, so adding
-`hot` alone would not make it match. A record declared as `Derived` with `hot`
-matches the structural branch. The `||` separates the two ways to match the
-sugar target; the `&&` requires its anchor and field constraints together.
+A record declared as `Derived` with `hot` matches the structural branch.
+`bothRecord` fails the `Derived` check even if `hot` is present.
 
 # Scalar Targets
 

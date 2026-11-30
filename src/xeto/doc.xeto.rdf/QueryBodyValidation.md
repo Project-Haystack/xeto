@@ -2,8 +2,8 @@
 title:      Checking Xeto Query Constraints
 -->
 
-A Xeto Query can declare named constraints on its results. Each declaration
-inside the Query's braces is a **body member**. The example below declares
+A Xeto Query can declare named constraints on its results inside `{ ... }`.
+Each constraint is a **body member**. The example below declares
 `temperatureSensor` and `pressureSensor`.
 
 ```xeto

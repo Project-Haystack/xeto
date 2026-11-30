@@ -10,6 +10,9 @@ required by the path. Run the SPARQL `SELECT` only if Input Validation passes.
 
 # Forward Reference Checks
 
+For a one-hop forward path such as `via:"next"`, Input Validation checks
+`next` on the starting record.
+
 The Query executor runs this input shape against the instance graph for
 [`Holder.direct` starting at `a`](QueryExecution.md#worked-example). The example
 abbreviates the generated SHACL. The opening `[]` is a blank node for the shape.
@@ -47,8 +50,10 @@ SHACL checks the same [shared field property](QueryTraversal.md#resolving-a-fiel
 that the SELECT follows. For example, `next: "oops"` emits `tag:next "oops"`
 and fails the IRI check.
 
-Suppose `next: Unit` holds the pressure unit pascal. The record is valid.
-What happens when a Query follows `via:"next"`?
+For traversal to behave the same in Xeto and RDF, each field the Query follows
+must be absent or contain Refs or MultiRefs. Suppose `next: Unit` holds the
+pressure unit pascal. The record is valid. What happens when a Xeto Query
+follows `via:"next"`?
 
 - **Xeto** raises an error. It cannot follow a unit as a Ref.
 - **SHACL** accepts the link. Pascal is written as `unit:PA`, which passes the IRI check.
@@ -84,7 +89,7 @@ It then looks for records that point back to it:
 
 A **repeated inverse** path checks the followed field on every exported record.
 For example, add this runtime record to either example under
-[Inverse Result Selection](QueryTraversal.md#inverse-result-selection).
+[Inverse Traversal](QueryTraversal.md#inverse-traversal).
 
 ```trio
 id: @example.inverse::unrelated
@@ -93,10 +98,28 @@ equipRef: "not a Ref"
 
 A repeated inverse Query looks for every record with an `equipRef` chain back
 to `equip1`. Any record with `equipRef` could start such a chain, so Input
-Validation checks that every `equipRef` value is an IRI and rejects Marker fields before the SELECT runs.
+Validation checks that every `equipRef` value is an IRI and rejects `equipRef`
+stored as a Marker before the SELECT runs.
 The example record has no path to `equip1`. The string fails the check and
-causes an execution error. Use `sh:targetClass xetoRdf:Record` to run the check
-on all exported records.
+causes an execution error.
+
+The following shape runs alongside the starting-record check. `sh:targetClass`
+applies the field checks to every exported lookup record.
+
+```turtle
+[] a sh:NodeShape ;
+  # Check equipRef on every exported lookup record.
+  sh:targetClass xetoRdf:Record ;
+
+  # Require every stored equipRef value to be an IRI.
+  sh:property [ sh:path tag:equipRef ; sh:nodeKind sh:IRI ] ;
+
+  # Reject equipRef stored as a Marker.
+  sh:property [
+    sh:path xetoRdf:hasMarker ;
+    sh:not [ sh:in ( tag:equipRef ) ]
+  ] .
+```
 
 # Identity Paths
 

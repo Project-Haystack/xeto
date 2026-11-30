@@ -399,8 +399,7 @@ A resolved build variable uses the mapping for its resulting value.
 
 # Enums
 
-An enum's entry names define its allowed string values unless an entry supplies
-an explicit `key`.
+An enum value uses its entry name as its key unless the entry declares a different `key`.
 
 ```xeto
 Suit : Enum {
@@ -415,17 +414,14 @@ Card : Dict {
 
 ## Vocabulary
 
-An enum spec is exported as a class, and the slot using it is exported as an
-RDF property. Ordinary enum values are strings rather than RDF individuals,
-so the vocabulary graph does not create a resource for each entry.
+An ordinary enum defines an RDF datatype. Each value is a literal with the
+entry's key as its text and the enum's IRI as its datatype.
 
-Some built-in enums have their own RDF mappings instead of this default string
-mapping. For example, `Unit` and
-[UnitQuantity](UnitsAndQuantities.md#standalone-unitquantity-values) represent their values as
-resources, as described in their respective sections.
+`Unit` and [UnitQuantity](UnitsAndQuantities.md#standalone-unitquantity-values)
+use resource IRIs. `TimeZone` uses `xsd:string`.
 
 ```turtle
-ex:Suit a sys:Class, rdfs:Class ;
+ex:Suit a sys:Class, rdfs:Class, rdfs:Datatype ;
   rdfs:subClassOf sys:Enum ;
   rdfs:label "Suit"@en .
 
@@ -435,15 +431,14 @@ ex:Card.suit a rdf:Property ;
 
 ## SHACL Validation
 
-Ordinary enum slots are string-valued and use `sh:in` for the allowed values. For the
-unkeyed `Suit` above, the entry names are used directly:
+An enum slot checks the datatype and allows the keys listed in `sh:in`.
 
 ```turtle
 ex:Card-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Card.suit ;
-    sh:datatype xsd:string ;
-    sh:in ("clubs"^^xsd:string "diamonds"^^xsd:string) ;
+    sh:datatype ex:Suit ;
+    sh:in ("clubs"^^ex:Suit "diamonds"^^ex:Suit) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
@@ -468,8 +463,8 @@ The vocabulary declarations are unchanged. Only the `sh:in` values differ:
 ex:Card-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Card.suit ;
-    sh:datatype xsd:string ;
-    sh:in ("Clubs"^^xsd:string "Diamonds"^^xsd:string) ;
+    sh:datatype ex:Suit ;
+    sh:in ("Clubs"^^ex:Suit "Diamonds"^^ex:Suit) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
@@ -485,7 +480,7 @@ in the RDF mapping.
 
 ## Instance Data
 
-For the unkeyed enum, an instance uses the entry name as its string value:
+In this Xeto declaration, the slot type tells the compiler to read `"clubs"` as a Suit:
 
 ```xeto
 @card1: Card {
@@ -495,7 +490,7 @@ For the unkeyed enum, an instance uses the entry name as its string value:
 
 ```turtle
 ex:card1 a xetoRdf:Record, ex:Card ;
-  ex:Card.suit "clubs"^^xsd:string .
+  ex:Card.suit "clubs"^^ex:Suit ; tag:suit "clubs"^^ex:Suit .
 ```
 
 For the keyed definition, the instance and RDF literal use the explicit key:
@@ -508,6 +503,8 @@ For the keyed definition, the instance and RDF literal use the explicit key:
 
 ```turtle
 ex:card2 a xetoRdf:Record, ex:Card ;
-  ex:Card.suit "Clubs"^^xsd:string .
+  ex:Card.suit "Clubs"^^ex:Suit ; tag:suit "Clubs"^^ex:Suit .
 ```
 
+A runtime record that stores a string keeps its string datatype. For example,
+`"Clubs"^^xsd:string` fails the Suit field check even though `Clubs` is a valid key.

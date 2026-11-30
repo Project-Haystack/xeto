@@ -2,24 +2,101 @@
 title:      Query Traversal
 -->
 
-A Xeto Query can follow outgoing references, follow incoming references, or
-use the starting record itself. During Result Selection, the SPARQL `SELECT`
-uses the translated Query path to reach records.
+Traversal follows a Xeto Query's path from the starting record. The path can
+follow outgoing references, follow incoming references, or use the starting
+record itself.
 
-Translate the Query's `via` or `inverse` path into the `[traversal]` part
-of the [SELECT template](QueryResultSelection.md). This part starts at
-`?subject` and binds each value reached by the path to `?result`.
+To translate the path, use the Xeto Query's `via` or `inverse` to build the
+`[traversal]` part of the [SPARQL SELECT template](QueryResultSelection.md).
+The SPARQL pattern starts at `?subject` and binds each value reached by the
+path to `?result`.
 
-Once [Input Validation](QueryInputValidation.md) passes, the executor runs
-the SELECT. The path reaches records for the `of` filter to check. The
-examples show the SPARQL translation and link to the input checks for each
-path.
+The Query executor must run [Input Validation](QueryInputValidation.md) first.
+Run the `SELECT` only if Input Validation passes. In the `SELECT`, the `of`
+filter applies only to the records reached by the path. The examples below
+show the SPARQL for each path and link to the corresponding input checks.
 
-# Inherited and Overridden Queries
+# Worked Example
 
-A Query's `of` type and `via` or `inverse` path can be inherited from a parent
-type or overridden by a subtype's Query slot of the same name. The following
-example shows both cases:
+Start `Holder.deep` at `a`. The Query follows `next` through `b` to `t`.
+
+```xeto
+Target: Dict {}
+Holder: Dict {
+  next: Ref?
+  deep: Query<of:Target, via:"next+">
+}
+Bridge: Dict { next: Ref? }
+@a: Holder { next: @b }
+@b: Bridge { next: @t }
+@t: Target {}
+```
+
+The RDF excerpt shows both `next` links.
+
+```turtle
+ex:a ex:Holder.next ex:b ; tag:next ex:b .
+ex:b ex:Bridge.next ex:t ; tag:next ex:t .
+```
+
+The SELECT below binds the starting record and applies the `of:Target` filter.
+Use the [forward traversal table](#forward-and-repeated-traversal) to fill in
+`[traversal]`.
+
+```text
+SELECT DISTINCT ?result WHERE {
+  VALUES ?subject { ex:a }
+  [traversal]
+  ?result a xetoRdf:Record .
+  FILTER(isIRI(?result))
+  FILTER EXISTS {
+    ?result a ?resultType .
+    VALUES ?resultType { ex:Target }
+  }
+}
+```
+
+# Resolving a Field Name
+
+For an ordinary field, use the [shared property](Mappings.md#instance-data)
+`tag:[field]` in `[traversal]`, where `[field]` is the URI-encoded field name
+from `via`. For example, `via:"next"` uses `tag:next`.
+
+In the [worked example](#worked-example), `ex:Holder.next` and `ex:Bridge.next`
+identify separate slot declarations. Both links also use `tag:next`, so the
+same SPARQL path works across record types, even on records whose spec does not
+declare `next`.
+
+# Forward and Repeated Traversal
+
+Forward traversal uses the shared RDF property for the field named by `via`.
+
+| Xeto path | Hops | `[traversal]` in SPARQL |
+| --- | --- | --- |
+| `via:"next"` | One | `?subject tag:next ?result .` |
+| `via:"next+"` | One or more | `?subject tag:next+ ?result .` |
+
+For `via:"next"`, see the [forward input shape](QueryInputValidation.md#forward-reference-checks).
+
+## Repeated Forward Traversal
+
+In the [worked example](#worked-example), use the `via:"next+"` row to fill in
+`[traversal]`. The path follows `a → b → t`. The `of:Target` filter returns only
+`t`. The path ends at `t` because `t` has no `next` field.
+
+One-or-more traversal does not include the start merely because the start
+fits `of`; a self-link or a cycle can reach it again. Duplicate links and
+multiple paths to a record do not duplicate results. Missing referenced records
+end their branches without an execution error.
+
+Before running the SELECT, apply
+[Input Validation for repeated forward paths](QueryInputValidation.md#repeated-forward-paths).
+
+# Inherited and Overridden Query Paths
+
+Use the Query definition named in the [execution request](QueryExecution.md#execution-request)
+to resolve the path and `of` type. A Query override inherits any values it
+leaves unchanged.
 
 ```xeto
 Target: Dict { hit }
@@ -36,156 +113,55 @@ Override: Owner { selected: Query<of:Narrow, via:"alternate+"> }
 @narrowRecord: Narrow { hit, narrow }
 ```
 
-Query execution takes a starting record and a specific Query definition.
-The following [execution requests](QueryExecution.md#execution-request) use the same
-starting record but different Query definitions:
+Both requests below start at `start`, a record declared as `Override`. The
+requested Query determines what goes into the [SELECT template](QueryResultSelection.md).
 
-| Starting record | Query definition supplied | Result |
-| --- | --- | --- |
-| `start` | `Inherited.selected` | `ordinary` |
-| `start` | `Override.selected` | `narrowRecord` |
-
-For `Owner.selected` and the unchanged `Inherited.selected`, Result Selection
-uses the inherited `via:"next"` path and `of:Target` type:
-
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:start }
-  ?subject tag:next ?result .
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Target ex:Narrow }
-  }
-}
-```
-
-For `Override.selected`, Result Selection uses `via:"alternate+"` and
-`of:Narrow`:
-
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:start }
-  ?subject tag:alternate+ ?result .
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Narrow }
-  }
-}
-```
-
-The requested Query definition determines the path and result type; the
-starting record's type does not choose a different Query automatically.
-Values not changed by an override remain inherited.
+| Requested Query | Xeto path | `[traversal]` in SPARQL | Result target | Returns |
+| --- | --- | --- | --- | --- |
+| `Inherited.selected` | `via:"next"` | `?subject tag:next ?result .` | `of:Target` | `ordinary` |
+| `Override.selected` | `via:"alternate+"` | `?subject tag:alternate+ ?result .` | `of:Narrow` | `narrowRecord` |
 
 Before running the SELECT, apply the [one-hop checks](QueryInputValidation.md#forward-reference-checks)
 for `Inherited.selected` or the [repeated forward checks](QueryInputValidation.md#repeated-forward-paths)
 for `Override.selected`.
 
-Both Queries read the shared property for the field named by their effective
-`via`. The class lists in these examples are abbreviated.
-
 Resolve Query definitions using the [Complete Spec Definition](Foundations.md#complete-spec-definition)
 and [Concrete Library Versions](Foundations.md#concrete-library-versions) rules.
 
-# Resolving a Field Name
+# Inverse Traversal
 
-`via:"next"` follows `tag:next` on every record, including records whose spec
-does not declare `next`. The slot-specific property identifies the declaration;
-the shared property identifies the field by name.
+An [inverse Query](QuerySlots.md#inverse-query-and-direct-inverse-property) uses
+the referenced Query's path in reverse and its own `of` type to select results.
+The referenced Query's `of` type does not filter the starting record or
+intermediate records. No stored triples for computed Query slots are required.
 
-For example, this Query reaches a Target through a Bridge:
+In SPARQL, add `^` to follow the field named by `via` in reverse. Keep `+` if
+the referenced path repeats.
 
-```xeto
-Target: Dict {}
-Holder: Dict {
-  next: Ref?
-  deep: Query<of:Target, via:"next+">
-}
-Bridge: Dict { next: Ref? }
-@a: Holder { next: @b }
-@b: Bridge { next: @t }
-@t: Target {}
-```
-
-The two `next` fields produce different RDF properties. The relevant links are:
-
-```turtle
-ex:a ex:Holder.next ex:b ; tag:next ex:b .
-ex:b ex:Bridge.next ex:t ; tag:next ex:t .
-```
-
-The path `tag:next+` reaches `b` and then `t`. The `of:Target` check selects
-only `t`. The rules below use `P` for the shared field property.
-
-# Forward and Repeated Traversal
-
-Forward traversal follows the named field. A one-hop path follows one link;
-a repeated path follows one or more links:
-
-| Xeto path | Traversal fragment |
-| --- | --- |
-| `via:"next"` | `?subject P ?result .` |
-| `via:"next+"` | `?subject (P)+ ?result .` |
-
-For `via:"next"`, see the [forward input shape](QueryInputValidation.md#forward-reference-checks).
-
-## Repeated Forward Traversal
-
-[`Holder.deep` in the worked example](QueryExecution.md#worked-example) uses
-`via:"next+"`. The SELECT uses SPARQL `+` to require at least one `next` link.
-
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:a }
-  ?subject tag:next+ ?result .
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Target }
-  }
-}
-```
-
-The example still returns `t`, which has no `next` field to continue through.
-With
-additional links, the same clause follows `next` on every reached record,
-regardless of whether that intermediate record matches Target.
-
-One-or-more traversal does not include the start merely because the start
-fits `of`; a self-link or a cycle can reach it again. Duplicate links and
-multiple paths to a record do not duplicate results. Missing referenced records
-end their branches without an execution error.
-
-Before running the SELECT, apply
-[Input Validation for repeated forward paths](QueryInputValidation.md#repeated-forward-paths).
-
-# Inverse Result Selection
-
-An [inverse Query](QuerySlots.md#inverse-query-and-direct-inverse-property) uses the referenced Query's path in reverse and its own `of` type
-to select results. The referenced Query's `of` type does not filter the starting record
-or intermediate records. No stored triples for computed Query slots are required.
+| Referenced Query path | Hops | `[traversal]` in SPARQL |
+| --- | --- | --- |
+| `via:"equipRef"` | One | `?subject ^tag:equipRef ?result .` |
+| `via:"equipRef+"` | One or more | `?subject (^tag:equipRef)+ ?result .` |
 
 Executable inverse Queries require a fully qualified reference, such as
 `example.inverse::Point.equips`. A missing Query or a Query without `via` causes
-an execution error. Local names are accepted only by the [schema property-path mapping](QuerySlots.md#inverse-query-and-direct-inverse-property).
+an execution error. Local names are accepted only in the
+[schema property-path mapping](QuerySlots.md#inverse-query-and-direct-inverse-property).
 
-| Referenced path | Inverse traversal fragment |
-| --- | --- |
-| One hop | `?subject ^(P) ?result .` |
-| One or more | `?subject (^(P))+ ?result .` |
-
-Both examples use library `example.inverse` and the following `equipRef` links:
+Both examples use library `example.inverse`. Each arrow points in the
+direction of the stored `equipRef`.
 
 ```text
 p2 (Point) → p1 (Point) → relay1 (Relay) → equip1 (Equipment)
 ```
 
+In both examples, bind `?subject` to `ex:equip1` and use `of:Point` to match
+Point and its subtypes. Use the matching row in the table for `[traversal]` in the
+[SELECT template](QueryResultSelection.md).
+
 ## One-Hop Inverse Traversal
 
-A one-hop inverse Query follows one incoming reference. The referenced Query
-uses `via:"equipRef"`:
+`Point.equips` supplies the one-hop path `via:"equipRef"`.
 
 ```xeto
 Equipment: Dict {
@@ -199,33 +175,14 @@ Point: Dict {
 Relay: Dict { equipRef: Ref? }
 ```
 
-The corresponding SELECT follows incoming links:
-
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:equip1 }
-  # Follow one incoming equipRef link.
-  ?subject ^tag:equipRef ?result .
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  # Select results matching the inverse Query's of:Point.
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Point }
-  }
-}
-```
-
-Starting `points` at `equip1` returns no Points: only `relay1` points directly
-to `equip1`, and Relay does not match Point.
-
-The one-hop inverse Query still returns no Points with the
-[unrelated `equipRef` string](QueryInputValidation.md#inverse-paths).
+Only `relay1` points directly to `equip1`. Since `relay1` is a Relay, the Query
+returns no Points. The [unrelated `equipRef` string](QueryInputValidation.md#inverse-paths)
+leaves that outcome unchanged.
 
 ## Repeated Inverse Traversal
 
-A repeated inverse Query follows one or more incoming references. Change the
-referenced Query's path to `via:"equipRef+"`; the inverse declaration stays
-the same:
+Add `+` to the `via` path on `Point.equips`. The `inverse` declaration stays
+the same.
 
 ```xeto
 Equipment: Dict {
@@ -243,36 +200,19 @@ Relay: Dict { equipRef: Ref? }
 @p2: Point { point, equipRef: @p1 }
 ```
 
-The corresponding SELECT repeats the inverse path with `+`:
-
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:equip1 }
-  ?subject (^tag:equipRef)+ ?result .
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Point }
-  }
-}
-```
-
-Starting `points` at `equip1` returns `p1` and `p2`. Both have a nonempty
-`equipRef` path to `equip1`; the Relay is traversed but is not a Point result.
-
-The SELECT examples abbreviate the class list. Include every matching Point
-subtype. The same `tag:equipRef` path works for Point and Relay.
-See [Input Validation for inverse paths](QueryInputValidation.md#inverse-paths)
-for the SHACL checks that run before the SELECT.
+The same `tag:equipRef` path continues through `relay1` and reaches `p1` and
+`p2`. Both Points are returned. The
+[unrelated `equipRef` string](QueryInputValidation.md#inverse-paths) causes
+an execution error for the repeated path.
 
 # Identity Traversal
 
-A Query starts at a lookup record. With `via:"id"`, reading the id and looking
-it up selects that same record. RDF uses its id as its subject IRI, so the SPARQL translation does not follow
-a separate `id` property. Repeating or reversing identity traversal still
-reaches the starting record; each identity step counts as a hop.
+With `via:"id"`, a Xeto Query reads the starting record's `id` and looks up the
+same record. The RDF export translates the `id` to the record's subject IRI,
+so SPARQL uses that IRI directly. Each identity step counts as a hop and
+reaches the starting record, even when the path repeats or runs in reverse.
 
-For example, in library `example.identity`:
+The following Queries are defined in `example.identity`.
 
 ```xeto
 Target: Dict { hit }
@@ -287,48 +227,38 @@ Queries: Dict {
 @outsider: Other {}
 ```
 
-The instance mapping translates a record's Xeto `id` to the record's RDF
-subject IRI. All four Query forms in the example therefore use
-`BIND(?subject AS ?result)` in place of a property path. For `self`
-starting at `t`, the SELECT is:
+All four Queries use the same `[traversal]` fragment in the
+[SELECT template](QueryResultSelection.md). The binding gives `?result` the
+same IRI as `?subject`.
 
 ```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:t }
-  BIND(?subject AS ?result)
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Target }
-  }
-}
+BIND(?subject AS ?result)
 ```
 
-All four Queries return `t` when started at `t`, because `t` matches `of:Target`.
-Starting at `outsider` returns no results because Other does not match Target.
-For another starting record or Query, bind the supplied starting IRI and use
-the Query's own `of` type for Result Selection.
+Starting at `t` returns `t` because it matches `of:Target`. Starting at
+`outsider` returns no results because `Other` does not fit `Target`.
 
-See [Input Validation for identity paths](QueryInputValidation.md#identity-paths)
-for the starting-record check and [Result Validation](QueryResultValidation.md)
-for the required `hit` marker check.
+[Input Validation](QueryInputValidation.md#identity-paths) checks that the
+starting lookup record exists. When requested,
+[Result Validation](QueryResultValidation.md) checks the returned record for
+the required `hit` marker.
 
 # Spec-Reference Traversal
 
-The [`spec` field](Mappings.md#the-spec-field) identifies a record's declared Xeto type.
-Its Ref can be used in two different operations:
+A Query that follows [`spec`](Mappings.md#the-spec-field) uses `sys:spec` as
+its SPARQL path property. The stored `spec` Ref serves two purposes.
 
-- **Type validation** resolves the Ref to a schema definition and checks the
-  record against that definition.
-- **Query traversal** reads the Ref and looks for a runtime record with that
-  ID. As with other Query paths, that record is returned only if it exists and
-  matches the Query's `of` type. The schema definition alone is not a result.
+- **Type validation** uses the `spec` Ref to find the schema definition and checks
+  the record against that definition.
+- **Query traversal** uses the `spec` Ref to look up a runtime record with the
+  referenced ID. The record must match the Query's `of` type to be returned.
 
-A SPARQL selection query must therefore follow `sys:spec`, which preserves
-the exact Ref in the field, rather than `rdf:type`, which may include other
-type memberships.
-A record without a stored `spec` field has no `sys:spec` value; type membership
-alone must not create one.
+In the RDF below, `sys:spec` links `ex:reading` to `ex:Child`, the record's
+declared Xeto type. Do not use `rdf:type` as the path because it would also
+reach `xetoRdf:Record`, the class the exporter adds to identify lookup records.
+
+A missing `spec` ends a forward branch. An inverse branch can continue as
+long as a record's `spec` points to the current record.
 
 For example, these definitions belong to library `example.spec`:
 
@@ -367,41 +297,25 @@ ex:Child a xetoRdf:Record, ex:Base ;
   xetoRdf:hasMarker ex:Base.hit .
 ```
 
-The traversal property set is exactly `sys:spec`. Direction and repetition
-compose with this property as follows:
+Use the following `[traversal]` fragments in the
+[shared SELECT template](QueryResultSelection.md). All four Queries use
+`of:Base`, which matches records of type `Base` or a subtype such as `Child`.
 
-| Query form | SPARQL path |
-| --- | --- |
-| `via:"spec"` | `sys:spec` |
-| `via:"spec+"` | `(sys:spec)+` |
-| Inverse of `via:"spec"` | `^sys:spec` |
-| Inverse of `via:"spec+"` | `(^sys:spec)+` |
+| Xeto path | Hops | Traversal fragment |
+| --- | --- | --- |
+| `via:"spec"` | One | `?subject sys:spec ?result .` |
+| `via:"spec+"` | One or more | `?subject sys:spec+ ?result .` |
+| Inverse of `via:"spec"` | One | `?subject ^sys:spec ?result .` |
+| Inverse of `via:"spec+"` | One or more | `?subject (^sys:spec)+ ?result .` |
 
-The complete SELECT combines this path with the starting record and the Query's
-result filter, following the [Result Selection structure](QueryResultSelection.md).
-Here, `VALUES ?subject` binds the start to `ex:reading`, and `of:Base` selects
-records typed as Base or its subtype Child:
+Starting at `reading`, both forward Queries return the runtime record `Child`.
+The repeated path also reaches `ex:Base`, where only a schema definition exists,
+so `ex:Base` is excluded by the template's record check.
 
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:reading }
-  ?subject (sys:spec)+ ?result .
-  ?result a xetoRdf:Record .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?resultType . VALUES ?resultType { ex:Base ex:Child }
-  }
-}
-```
+Starting at the runtime record `Child`, both inverse Queries return `reading`.
+The stored `spec` link from `reading` points to `Child`. The fact that `Child`
+is a subtype of `Base` is what makes `reading` match `of:Base`.
 
-Starting `direct` at `reading` returns the runtime record named `Child`.
-Starting `transitive` there also returns only `Child`: the schema defines
-Base, but the instance graph contains no runtime record named Base. A schema
-class alone is not a query result. Conversely, inverse traversal from Child
-returns reading. Reading's subtype membership makes it eligible for `of:Base`;
-it does not create a direct spec reference from reading to Base.
-
-A missing `spec` field ends a forward branch.
 The [input shape for `transitive`](QueryInputValidation.md#spec-reference-paths)
 shows the checks for `reading`. See
 [Instance Data and Schema Vocabulary](QueryResultValidation.md#instance-data-and-schema-vocabulary)
