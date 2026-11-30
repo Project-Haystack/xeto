@@ -51,14 +51,16 @@ and [Namespaces and IRIs](doc.xeto.rdf::Foundations#namespaces-and-iris).
 The same `@ada` instance becomes:
 
 ```turtle
-ex:ada a sys:Entity, ex:Person ;
+ex:ada a xetoRdf:Record, ex:Person ;
   ex:Person.name "Ada" ;
-  sys:spec ex:Person ;
-  sys:hasRefField sys:spec .
+  tag:name "Ada" ;
+  sys:spec ex:Person .
 ```
 
 Each RDF statement has a subject, a property, and a value. For example,
 `ex:ada ex:Person.name "Ada"` says that Ada's name is the string "Ada".
+`tag:name` lets a Query read the stored field by name on any record. Here
+`tag:` abbreviates `http://xeto.dev/rdf/tag#`.
 The Turtle shorthand `a` means `rdf:type`: Ada is a Person and an identified
 record. The instance ID becomes the subject IRI, `ex:ada`.
 
@@ -71,19 +73,25 @@ spec: @example::Person
 name: "Ada"
 ```
 
-The `@example::Person` value is a Ref. `sys:spec ex:Person` preserves that
-value, and `sys:hasRefField sys:spec` records that the `spec` field contains
-a Ref. Type membership and the actual Ref are kept separate so a Query
-can follow the stored reference without also following inferred types.
+The Ref `@example::Person` becomes the link `ex:ada sys:spec ex:Person`.
+A Query following `spec` uses that stored ID for record lookup.
 See [The spec Field](doc.xeto.rdf::Mappings#the-spec-field).
 
 # Constraints Become SHACL Shapes
 
-`name: Str` requires one string value. Its SHACL mapping is:
+`name: Str` requires one string value. The `ex:Person` shape targets Person
+nodes. Ada has type `xetoRdf:Record`, so `sh:node ex:Person-fields` applies
+the name check.
 
 ```turtle
 ex:Person a sh:NodeShape ;
   sh:targetClass ex:Person ;
+  sh:or (
+    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:node ex:Person-fields ]
+  ) .
+
+ex:Person-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Person.name ;
     sh:datatype xsd:string ;
@@ -92,10 +100,9 @@ ex:Person a sh:NodeShape ;
   ] .
 ```
 
-The shape checks Person records. Ada passes because the record has one string
-name. Removing the name or replacing it with an integer fails validation.
-An RDF type assertion alone does not check required fields; the SHACL shape
-performs those checks.
+Ada passes because she has one string name. Removing the name or replacing it
+with an integer fails validation. An inline Person gets its field checks from
+the enclosing slot; see [Reusable Field Shapes](doc.xeto.rdf::Mappings#reusable-field-shapes).
 
 The vocabulary, instance data, and shapes have different roles, even when an
 export puts all three in one Turtle file. See
@@ -122,7 +129,7 @@ Starting `Directory.people` at `directory1` returns `ada`. The stored link is
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:directory1 }
   ?subject ex:Directory.personRef ?result .
-  ?result a sys:Entity .
+  ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER EXISTS {
     ?result a ?type . VALUES ?type { ex:Person }
@@ -138,9 +145,10 @@ selection. When result validation is requested, SHACL then checks the returned
 records. A record that fails result validation remains in the results, with its
 validation failure reported alongside it.
 
-See [Query Execution](doc.xeto.rdf::QueryExecution) for the
-complete workflow, including input shapes, inverse paths, repeated traversal,
-and Query-body requirements.
+See [Query Execution](doc.xeto.rdf::QueryExecution) for the complete workflow,
+including input shapes, inverse paths, repeated traversal, and Result Validation.
+For match counts, see
+[Checking Xeto Query Constraints](doc.xeto.rdf::QueryBodyValidation).
 
 # Detailed Specification
 

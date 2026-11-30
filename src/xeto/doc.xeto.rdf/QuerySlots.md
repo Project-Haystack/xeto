@@ -8,8 +8,7 @@ SPARQL query that performs that selection over exported RDF data a
 **SPARQL selection query**. The term Query refers to the Xeto definition;
 SPARQL selection query refers to its SPARQL translation.
 
-Query traversal uses the [reference-field metadata](References.md#reference-field-metadata)
-in exported instance data to distinguish Refs from other IRI-valued fields.
+Query traversal follows the [links in the instance graph](References.md#reference-values).
 
 # SHACL Validation
 
@@ -38,8 +37,7 @@ Node : Dict {
 ```
 
 ```turtle
-ex:Equip a sh:NodeShape ;
-  sh:targetClass ex:Equip ;
+ex:Equip-fields a sh:NodeShape ;
   sh:property [
     # Equip.plainPoints
     sh:path ex:Equip.plainPoints ;
@@ -51,10 +49,10 @@ ex:Equip a sh:NodeShape ;
     ] ;
   ] .
 
-ex:Point a sh:NodeShape ;
-  sh:targetClass ex:Point ;
+ex:Point-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Point.equipRef ;
+    sh:class xetoRdf:Record ;
     sh:class ex:Equip ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
@@ -65,10 +63,10 @@ ex:Point a sh:NodeShape ;
     sh:path [ sh:oneOrMorePath ex:Point.equipRef ] ;
   ] .
 
-ex:Node a sh:NodeShape ;
-  sh:targetClass ex:Node ;
+ex:Node-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Node.next ;
+    sh:class xetoRdf:Record ;
     sh:class ex:Node ;
     sh:nodeKind sh:IRI ;
     sh:maxCount 1 ;
@@ -106,10 +104,10 @@ ex:equip1 ex:Equip.points ex:point1 .
 
 A plain query without `via` or `inverse` uses its slot property as `sh:path`,
 but still has no cardinality constraint. Exporting schema SHACL and compiling
-Query-body validation are separate operations. The schema-only exporter does
+Query constraint checks are separate operations. The schema-only exporter does
 not yet support Query bodies; the Query compiler produces the SPARQL and SHACL
 needed to check required and optional body members. See
-[Query-Body Validation](QueryBodyValidation.md) and
+[Checking Xeto Query Constraints](QueryBodyValidation.md) and
 [Deferred Mappings](Deferred.md).
 
 `via` and `inverse` are mutually exclusive. A `via` path is an unqualified
@@ -182,8 +180,7 @@ Point : Dict {
 ```
 
 ```turtle
-ex:Equip a sh:NodeShape ;
-  sh:targetClass ex:Equip ;
+ex:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path [
       sh:oneOrMorePath [ sh:inversePath ex:Point.equipRef ]
@@ -208,9 +205,7 @@ A query contributed by a mixin may traverse a slot from the contributing
 library or a slot from the target spec's library. The path name determines
 which RDF predicate SHACL follows.
 
-**Example: `mixin-query-paths`.**
-
-Suppose `base.equips` defines:
+For example, `base.equips` defines `Equip` and `Point`.
 
 ```xeto
 Equip : Dict {
@@ -220,7 +215,7 @@ Equip : Dict {
 Point : Dict
 ```
 
-and `app.equips` contributes:
+The `app.equips` library contributes the following slots.
 
 ```xeto
 +base.equips::Equip {
@@ -240,8 +235,7 @@ and `app.equips` contributes:
 The relevant part of the resulting target shape is:
 
 ```turtle
-base:Equip a sh:NodeShape ;
-  sh:targetClass base:Equip ;
+base:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path app:Equip.pointRef ;
   ] ;

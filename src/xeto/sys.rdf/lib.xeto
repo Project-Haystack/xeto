@@ -13,7 +13,7 @@ pragma: Lib <
   depends: {
     { lib: "sys", versions: BuildVar "ph.depend" }
   }
-  publish: {"/*.props"}
+  publish: {"/*.props", "/vocabulary.ttl"}
   categories: {"sys"}
   license: BuildVar "ph.license"
   org: {

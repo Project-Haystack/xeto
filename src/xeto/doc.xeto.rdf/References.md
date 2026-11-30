@@ -8,12 +8,12 @@ Reference constraints apply to a single Ref target or to each target in a MultiR
 
 ## Ordinary Reference Targets
 
-A `Ref` maps to an IRI identifying its target. With `of`, the target must fit
-the specified type. Ordinary types use nominal matching, expressed as RDF class
+SHACL requires an ordinary Ref's RDF value to be an IRI identifying a lookup
+record of class `xetoRdf:Record`. With `of`, the target must also fit the
+specified type. Ordinary types use nominal matching, expressed as RDF class
 membership. A sugar target accepts either a matching type or a compatible base
-type with fields satisfying its sugar requirements. Without `of`, the target
-must be a `sys:Entity`, so an IRI with no corresponding record does not satisfy
-the constraint.
+type with fields satisfying its sugar requirements. The
+[`spec` field](Mappings.md#constraints-on-the-spec-field) identifies a schema class.
 
 ```xeto
 Site : Dict
@@ -26,11 +26,11 @@ Equip : Dict {
 ```
 
 ```turtle
-ex:Equip a sh:NodeShape ;
-  sh:targetClass ex:Equip ;
+ex:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Equip.siteRef ;
     sh:nodeKind sh:IRI ;
+    sh:class xetoRdf:Record ;
     sh:class ex:Site ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -38,17 +38,36 @@ ex:Equip a sh:NodeShape ;
   sh:property [
     sh:path ex:Equip.related ;
     sh:nodeKind sh:IRI ;
+    sh:class xetoRdf:Record ;
     sh:class ex:Equip ;
   ] ;
   sh:property [
     sh:path ex:Equip.auxRef ;
     sh:nodeKind sh:IRI ;
-    sh:class sys:Entity ;
+    sh:class xetoRdf:Record ;
     sh:maxCount 1 ;
   ] .
 ```
 
 Every value of a `MultiRef` must pass the same reference checks as a single `Ref`.
+
+## References to Schema Definitions
+
+The instance profile preserves ordinary Refs to schema definitions as RDF
+links. SHACL validation of ordinary Refs and MultiRefs to schema-only targets
+is deferred.
+
+Suppose `Holder` declares `typeRef: Ref`, and the `holder` record stores
+`typeRef: @example::Person`. The export contains the `Person` definition.
+
+- **Xeto.** The Ref passes because the `Person` definition exists.
+- **SHACL.** The RDF link is `ex:holder ex:Holder.typeRef ex:Person`. The
+  ordinary Ref shape rejects the link because `ex:Person` has no lookup record.
+
+The [`spec` field](Mappings.md#constraints-on-the-spec-field) uses a separate
+shape that accepts a schema class. See
+[Qualified Ref Validation](Deferred.md#qualified-ref-validation) for targets
+supplied only in the input records.
 
 ## Query Body Member Types
 
@@ -67,9 +86,8 @@ Holder: Dict { targetRef: Ref<of:Target> }
 ```
 
 The `first` declaration creates the type `Twins.results.first`, which derives
-from Target. A record declared as that type can therefore be the value of
-Holder's `targetRef`. This is an ordinary reference check; it does not require
-running Query-body validation.
+from Target. The ordinary reference check accepts a record declared as that
+type as the value of Holder's `targetRef`.
 
 The exporter declares the member's class and nominal inheritance in the
 validation vocabulary:
@@ -87,7 +105,7 @@ sh:class ex:Target
 
 An unchanged inherited member retains the declaring member's identity. An
 override has its own member identity and exports its effective nominal base.
-These declarations describe types; they do not run Query-body validation.
+See [Checking Xeto Query Constraints](QueryBodyValidation.md) for match counts.
 
 ## Sugar Reference Targets
 
@@ -149,12 +167,12 @@ constraint; neither requires executing a Query. The following excerpt shows
 that constraint inside Holder's shape. Unrelated shape declarations are omitted:
 
 ```turtle
-ex:Holder a sh:NodeShape ;
-  sh:targetClass ex:Holder ; # Check records declared as Holder or its subtypes.
+ex:Holder-fields a sh:NodeShape ;
   # Other shape declarations omitted.
   sh:property [
     sh:path ex:Holder.targetRef ; # The targetRef slot declared above.
     sh:nodeKind sh:IRI ;         # A Ref is represented by an IRI.
+    sh:class xetoRdf:Record ;    # The target is available for lookup.
     sh:minCount 1 ;              # targetRef is required.
     sh:maxCount 1 ;              # Ref holds one value, unlike MultiRef.
     sh:or (
@@ -163,21 +181,14 @@ ex:Holder a sh:NodeShape ;
       [ sh:class ex:Target ; # Structural matching first requires Hot's anchor.
         sh:or ( # Then check whether hot is present, in any stored value form.
           [ sh:property [
-              # An ordinary value stored under a property for the hot tag.
-              sh:path [ sh:alternativePath ( ex:Target.hot ex:Hot.hot ) ] ;
+              # An ordinary value stored under the hot tag.
+              sh:path tag:hot ;
               sh:minCount 1
           ] ]
           [ sh:property [
-              sh:path sys:hasMarker ; # Evidence that hot stores a Marker.
-              # Count only evidence naming a property for hot.
-              sh:qualifiedValueShape [ sh:in ( ex:Target.hot ex:Hot.hot ) ] ;
-              sh:qualifiedMinCount 1
-          ] ]
-          [ sh:property [
-              sh:path sys:hasRefField ; # Ref evidence also preserves empty MultiRefs.
-              # Count only evidence naming a property for hot.
-              sh:qualifiedValueShape [ sh:in ( ex:Target.hot ex:Hot.hot ) ] ;
-              sh:qualifiedMinCount 1
+              # Count a Marker or an empty MultiRef as evidence of presence.
+              sh:path [ sh:alternativePath ( xetoRdf:hasMarker xetoRdf:emptyMultiRef ) ] ;
+              sh:hasValue tag:hot
           ] ]
         )
       ]
@@ -185,10 +196,9 @@ ex:Holder a sh:NodeShape ;
   ] .
 ```
 
-The property lists are abbreviated. A translation resolves every property for
-`hot` in the selected namespace, including Query-member properties. The three
-presence checks cover ordinary values, Markers, and explicitly stored empty
-MultiRefs. Presence does not require the stored value to be a Marker.
+The presence test uses the same `tag:hot` on every record. It accepts a
+stored property value, a Marker, or an explicitly
+stored [empty MultiRef](#empty-multirefs).
 Invariant requirements instead compare the stored value with the required
 value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
 to reference fitting; the output here is a SHACL constraint, not a Query.
@@ -224,49 +234,28 @@ Equip : Dict {
 ```
 
 ```turtle
-ex:site1 a sys:Entity, ex:Site .
+ex:site1 a xetoRdf:Record, ex:Site .
 
-ex:equip2 a sys:Entity, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ;
-  sys:hasRefField ex:Equip.siteRef .
+ex:equip2 a xetoRdf:Record, ex:Equip ;
+  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 .
 
-ex:equip3 a sys:Entity, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ;
-  sys:hasRefField ex:Equip.siteRef .
+ex:equip3 a xetoRdf:Record, ex:Equip ;
+  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 .
 
-ex:equip1 a sys:Entity, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ;
+ex:equip1 a xetoRdf:Record, ex:Equip ;
+  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 ;
   ex:Equip.related ex:equip2, ex:equip3 ;
-  sys:hasRefField ex:Equip.siteRef, ex:Equip.related .
+  tag:related ex:equip2, ex:equip3 .
 ```
 
-The single `siteRef` value produces one statement. The two `related` values
-produce two statements with the same subject and property. Referenced Xeto
-entities are exported with their own `sys:Entity` and concrete spec types so
+On `ex:equip1`, `siteRef` produces one statement per property and `related`
+produces two per property. Referenced Xeto
+entities are exported with their own `xetoRdf:Record` and concrete spec types so
 typed and untyped reference shapes can validate them.
 
-## Reference-field metadata
+## Reference Values
 
-RDF uses IRIs for Refs, Units, UnitQuantity values, and named nested Dicts.
-A link alone does not show which Xeto value produced it. `sys:hasRefField`
-identifies a Ref or MultiRef field on the record that stores it; the value of
-`sys:hasRefField` is the field's property IRI.
-
-| Stored Xeto value | Xeto Query behavior |
-| --- | --- |
-| Ref to an existing record | Follow it and consider that record for results. |
-| Ref to a missing record | Return no result from that branch. |
-| Unit, UnitQuantity, or named nested Dict | Fail if the Query tries to follow it as a Ref. |
-
-Without this metadata, SPARQL could return an empty result for the last case
-where Xeto reports an error. Query input validation uses `sys:hasRefField` to
-preserve that distinction.
-
-A Ref contains the ID of another record. That referenced record need not be
-present in the dataset. In library `example.people`, the metadata belongs to
-the record holding the Ref (`ex:` denotes that library's RDF namespace):
-
-The following RDF excerpts show instance data; schema triples are omitted.
+A Ref supplies a target IRI even when the target record is missing. For example:
 
 ```xeto
 Person: Dict { address: Ref }
@@ -274,30 +263,16 @@ Person: Dict { address: Ref }
 ```
 
 ```turtle
-ex:person1 a sys:Entity, ex:Person ;
-  ex:Person.address ex:missingAddress ;
-  sys:hasRefField ex:Person.address .
+ex:person1 a xetoRdf:Record, ex:Person ;
+  ex:Person.address ex:missingAddress .
 # No record for ex:missingAddress is present in this graph.
 ```
 
-The graph contains the IRI `ex:missingAddress`, but no record describing that
-address, so this branch returns no result. `sys:hasRefField` describes the Ref
-stored on person1, not whether the address record exists. Separate record
-validation may reject the dangling Ref.
+Record validation can report the dangling address because `ex:missingAddress`
+has no `xetoRdf:Record` declaration.
 
-Before following a field with values, Query input validation requires its
-`sys:hasRefField` statement. For example, following `address` on person1 above
-passes this check; removing the statement makes it fail. This prevents a nested
-Dict or a Unit IRI such as `unit:PA` from being mistaken for a Ref. An absent
-field or an empty MultiRef has nothing to follow and needs no statement.
-Consumers must preserve these statements when copying or transforming RDF.
-
-Exporters use the stored value to decide whether to add `sys:hasRefField`,
-including for `Obj` slots and undeclared fields. If a field is exported under
-several property IRIs, such as inherited aliases, the exporter lists each
-property IRI as a value of `sys:hasRefField` on the owning record.
-For example, an override narrows an inherited Ref to an Address Ref. The
-export retains both property IRIs and identifies both as reference fields:
+When an override narrows an inherited reference slot, both property IRIs
+link to the same address:
 
 ```xeto
 Address: Dict {}
@@ -308,25 +283,50 @@ Employee: Person { address: Ref<of:Address> }
 ```
 
 ```turtle
-ex:address1 a sys:Entity, ex:Address .
-ex:employee1 a sys:Entity, ex:Employee ;
+ex:address1 a xetoRdf:Record, ex:Address .
+ex:employee1 a xetoRdf:Record, ex:Employee ;
   ex:Person.address ex:address1 ;
-  ex:Employee.address ex:address1 ;
-  sys:hasRefField ex:Person.address, ex:Employee.address .
+  ex:Employee.address ex:address1 .
 ```
 
-For an explicitly stored empty MultiRef, the exporter lists the field's
-property IRI under `sys:hasRefField`, but there are no referenced IDs to export.
-An absent field produces neither reference values nor `sys:hasRefField` metadata:
+## Empty MultiRefs
+
+When a declared MultiRef is present and empty, use `xetoRdf:emptyMultiRef`
+to identify both the slot property and the shared tag.
 
 ```xeto
-Group: Dict { members: MultiRef? }
+Group: Dict { members: MultiRef }
 @group1: Group { members: MultiRef {} }
 ```
 
 ```turtle
-ex:group1 a sys:Entity, ex:Group ;
-  sys:hasRefField ex:Group.members .
-# No ex:Group.members values: the MultiRef is empty.
+ex:group1 a xetoRdf:Record, ex:Group ;
+  sys:spec ex:Group ;
+  xetoRdf:emptyMultiRef ex:Group.members, tag:members .
 ```
+
+| Stored field | RDF on the group | Validation of required `members` |
+| --- | --- | --- |
+| `members: [@ada]` | `ex:Group.members ex:ada ; tag:members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
+| `members: []` | `xetoRdf:emptyMultiRef ex:Group.members, tag:members` | Passes. The field is present. |
+| Field omitted | No triple for the field. | Fails. The field is required. |
+
+For an optional MultiRef, both empty and omitted values pass. A Query with
+`via:"members"` follows `tag:members`, so both yield zero targets.
+If a slot has several property IRIs, emit the empty marker for each IRI
+that would carry its links.
+
+For `members: MultiRef`, the field shape checks presence on the group:
+
+```turtle
+ex:Group-fields sh:node [ sh:or (
+  [ sh:property [ sh:path ex:Group.members ; sh:minCount 1 ] ]
+  [ sh:property [
+      sh:path xetoRdf:emptyMultiRef ;
+      sh:hasValue ex:Group.members
+  ] ]
+) ] .
+```
+
+The ordinary Ref constraints still apply to every `ex:Group.members` value.
 

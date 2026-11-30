@@ -24,7 +24,7 @@ Reading : Dict {
 ```
 
 ```turtle
-ex:reading1 a sys:Entity, ex:Reading ;
+ex:reading1 a xetoRdf:Record, ex:Reading ;
   ex:Reading.label "5"^^xsd:string ;
   ex:Reading.count "5"^^xsd:integer ;
   ex:Reading.value "5.0"^^xsd:double ;
@@ -36,7 +36,7 @@ The same type mapping selects the SHACL datatype:
 | Xeto type | RDF datatype |
 | --- | --- |
 | `Str` | `xsd:string` |
-| `Number` | `xsd:double` |
+| Unitless `Number` | `xsd:double` |
 | `Float` | `xsd:double` |
 | `Int` | `xsd:integer` |
 | `Bool` | `xsd:boolean` |
@@ -48,9 +48,36 @@ The same type mapping selects the SHACL datatype:
 
 ## SHACL Validation
 
-A unit bearing `Number` is an exception, it maps to a `qudt:QuantityValue` node
-rather than a plain literal, as described under
-[Units and Quantities](UnitsAndQuantities.md#units-and-quantities).
+A plain `Number` slot accepts a literal or a quantity value. For example, `20` maps to
+an `xsd:double`, and `20°C` maps to a `qudt:QuantityValue` with magnitude 20
+and the Celsius unit. Suppose `Sensor` declares `reading: Number <minVal:10>`.
+The first branch of `sh:or` checks the literal directly. The second checks
+the magnitude and unit of the quantity value.
+
+```turtle
+ex:Sensor-fields sh:property [
+  sh:path ex:Sensor.reading ;
+  sh:minCount 1 ; sh:maxCount 1 ;
+  sh:or (
+    [ sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ]
+    [ sh:class qudt:QuantityValue ;
+      sh:node xetoRdf:QuantityUnitNameShape ;
+      sh:property [
+        sh:path qudt:numericValue ;
+        sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ;
+        sh:minCount 1 ; sh:maxCount 1
+      ] ;
+      sh:property [
+        sh:path qudt:unit ; sh:class qudt:Unit ;
+        sh:minCount 1 ; sh:maxCount 1
+      ]
+    ]
+  )
+] .
+```
+
+Both `20` and `20°C` pass. A slot that requires Celsius also checks for
+`unit:DEG_C`, as shown in [Units and Quantities](UnitsAndQuantities.md#units-and-quantities).
 
 `Float` is always unitless in Xeto and therefore never uses the QUDT quantity
 mapping. Number and Float share the same finite and special double values:
@@ -67,8 +94,7 @@ Sensor : Dict {
 ```
 
 ```turtle
-ex:Sensor a sh:NodeShape ;
-  sh:targetClass ex:Sensor ;
+ex:Sensor-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Sensor.sampleInterval ;
     sh:datatype xsd:integer ;
@@ -91,8 +117,7 @@ Asset : Dict {
 ```
 
 ```turtle
-ex:Asset a sh:NodeShape ;
-  sh:targetClass ex:Asset ;
+ex:Asset-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Asset.dis ;
     sh:datatype xsd:string ;
@@ -115,8 +140,7 @@ Thing : Dict {
 ```
 
 ```turtle
-ex:Thing a sh:NodeShape ;
-  sh:targetClass ex:Thing ;
+ex:Thing-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Thing.fixed ;
     sh:datatype xsd:string ;
@@ -153,7 +177,7 @@ Sensor : Dict {
 ```
 
 ```turtle
-ex:sensor1 a sys:Entity, ex:Sensor ;
+ex:sensor1 a xetoRdf:Record, ex:Sensor ;
   ex:Sensor.dis "Zone Temp"^^xsd:string ;
   ex:Sensor.priority "5"^^xsd:integer ;
   ex:Sensor.enabled "true"^^xsd:boolean ;
@@ -211,8 +235,7 @@ declared pattern with `sh:pattern`. Required and optional slots follow the
 ordinary cardinality rules.
 
 ```turtle
-ex:Asset a sh:NodeShape ;
-  sh:targetClass ex:Asset ;
+ex:Asset-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Asset.code ;
     sh:datatype ex:Code ;
@@ -242,8 +265,7 @@ ex:FourCharacterCode a rdfs:Datatype ;
   rdfs:label "FourCharacterCode"@en ;
   rdfs:subClassOf ex:UpperCode .
 
-ex:Asset a sh:NodeShape ;
-  sh:targetClass ex:Asset ;
+ex:Asset-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Asset.code ;
     sh:datatype ex:FourCharacterCode ;
@@ -277,8 +299,7 @@ FixedAsset : Dict {
 ex:Code a rdfs:Datatype ;
   rdfs:label "Code"@en .
 
-ex:FixedAsset a sh:NodeShape ;
-  sh:targetClass ex:FixedAsset ;
+ex:FixedAsset-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:FixedAsset.code ;
     sh:datatype ex:Code ;
@@ -304,7 +325,7 @@ Using the `Code` and `Asset` declarations above:
 ```
 
 ```turtle
-ex:asset1 a sys:Entity, ex:Asset ;
+ex:asset1 a xetoRdf:Record, ex:Asset ;
   ex:Asset.code "AB"^^ex:Code .
 ```
 
@@ -333,10 +354,10 @@ Envelope : Dict {
 ```
 
 ```turtle
-ex:coded a sys:Entity, ex:Envelope ;
+ex:coded a xetoRdf:Record, ex:Envelope ;
   ex:Envelope.value "AB"^^ex:Code .
 
-ex:plain a sys:Entity, ex:Envelope ;
+ex:plain a xetoRdf:Record, ex:Envelope ;
   ex:Envelope.value "AB"^^xsd:string .
 ```
 
@@ -378,8 +399,7 @@ A resolved build variable uses the mapping for its resulting value.
 
 # Enums
 
-An enum's entry names define its allowed string values unless an entry supplies
-an explicit `key`.
+An enum value uses its entry name as its key unless the entry declares a different `key`.
 
 ```xeto
 Suit : Enum {
@@ -394,17 +414,14 @@ Card : Dict {
 
 ## Vocabulary
 
-An enum spec is exported as a class, and the slot using it is exported as an
-RDF property. Ordinary enum values are strings rather than RDF individuals,
-so the vocabulary graph does not create a resource for each entry.
+An ordinary enum defines an RDF datatype. Each value is a literal with the
+entry's key as its text and the enum's IRI as its datatype.
 
-Some built-in enums have their own RDF mappings instead of this default string
-mapping. For example, `Unit` and
-[UnitQuantity](UnitsAndQuantities.md#standalone-unitquantity-values) represent their values as
-resources, as described in their respective sections.
+`Unit` and [UnitQuantity](UnitsAndQuantities.md#standalone-unitquantity-values)
+use resource IRIs. `TimeZone` uses `xsd:string`.
 
 ```turtle
-ex:Suit a sys:Class, rdfs:Class ;
+ex:Suit a sys:Class, rdfs:Class, rdfs:Datatype ;
   rdfs:subClassOf sys:Enum ;
   rdfs:label "Suit"@en .
 
@@ -414,16 +431,14 @@ ex:Card.suit a rdf:Property ;
 
 ## SHACL Validation
 
-Ordinary enum slots are string-valued and use `sh:in` for the allowed values. For the
-unkeyed `Suit` above, the entry names are used directly:
+An enum slot checks the datatype and allows the keys listed in `sh:in`.
 
 ```turtle
-ex:Card a sh:NodeShape ;
-  sh:targetClass ex:Card ;
+ex:Card-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Card.suit ;
-    sh:datatype xsd:string ;
-    sh:in ("clubs"^^xsd:string "diamonds"^^xsd:string) ;
+    sh:datatype ex:Suit ;
+    sh:in ("clubs"^^ex:Suit "diamonds"^^ex:Suit) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
@@ -445,12 +460,11 @@ Card : Dict {
 The vocabulary declarations are unchanged. Only the `sh:in` values differ:
 
 ```turtle
-ex:Card a sh:NodeShape ;
-  sh:targetClass ex:Card ;
+ex:Card-fields a sh:NodeShape ;
   sh:property [
     sh:path ex:Card.suit ;
-    sh:datatype xsd:string ;
-    sh:in ("Clubs"^^xsd:string "Diamonds"^^xsd:string) ;
+    sh:datatype ex:Suit ;
+    sh:in ("Clubs"^^ex:Suit "Diamonds"^^ex:Suit) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
@@ -466,7 +480,7 @@ in the RDF mapping.
 
 ## Instance Data
 
-For the unkeyed enum, an instance uses the entry name as its string value:
+In this Xeto declaration, the slot type tells the compiler to read `"clubs"` as a Suit:
 
 ```xeto
 @card1: Card {
@@ -475,8 +489,8 @@ For the unkeyed enum, an instance uses the entry name as its string value:
 ```
 
 ```turtle
-ex:card1 a sys:Entity, ex:Card ;
-  ex:Card.suit "clubs"^^xsd:string .
+ex:card1 a xetoRdf:Record, ex:Card ;
+  ex:Card.suit "clubs"^^ex:Suit ; tag:suit "clubs"^^ex:Suit .
 ```
 
 For the keyed definition, the instance and RDF literal use the explicit key:
@@ -488,7 +502,9 @@ For the keyed definition, the instance and RDF literal use the explicit key:
 ```
 
 ```turtle
-ex:card2 a sys:Entity, ex:Card ;
-  ex:Card.suit "Clubs"^^xsd:string .
+ex:card2 a xetoRdf:Record, ex:Card ;
+  ex:Card.suit "Clubs"^^ex:Suit ; tag:suit "Clubs"^^ex:Suit .
 ```
 
+A runtime record that stores a string keeps its string datatype. For example,
+`"Clubs"^^xsd:string` fails the Suit field check even though `Clubs` is a valid key.
