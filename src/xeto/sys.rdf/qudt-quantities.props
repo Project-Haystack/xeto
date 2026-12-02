@@ -37,7 +37,6 @@ grammage=MassPerArea
 heatingRate=TemperaturePerTime
 illuminance=LuminousFluxPerArea
 inductance=Inductance
-irradiance=PowerPerArea
 length=Length
 luminance=Luminance
 luminousFlux=LuminousFlux

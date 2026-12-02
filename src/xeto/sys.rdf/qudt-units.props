@@ -285,11 +285,8 @@ watt_hour=W-HR
 watt_hours_per_square_meter=W-HR-PER-M2
 watts_per_meter_degree_kelvin=W-PER-M-K
 watts_per_square_foot=W-PER-FT2
-// Irradiance is the quantity context; the physical unit remains W/ft2.
-watts_per_square_foot_irradiance=W-PER-FT2
 watts_per_square_meter=W-PER-M2
 watts_per_square_meter_degree_kelvin=W-PER-M2-K
-watts_per_square_meter_irradiance=W-PER-M2
 weber=WB
 week=WK
 yard=YD

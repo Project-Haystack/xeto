@@ -11,6 +11,7 @@ license:    Licensed under the Academic Free License version 3.0
 - Convert documentation to markdown
 - Timezone database update to 2025c
 - Remove op and filetype instances
+- Remove irradiance unit quantity and W/m²_irr, W/ft²_irr units; use W/m², W/ft²
 
 **Version 4.0.0 (7 Jul 2024)**
 - Final 4.0 defs based release

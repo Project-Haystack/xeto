@@ -84,11 +84,11 @@ WeatherPrecipitationPoint : WeatherNumberPoint {
   unit: Unit <quantity:"length"> "in"
 }
 
-// Weather energy received from the sun in W/m²
+// Weather solar irradiance in W/m²
 WeatherSolarIrradiancePoint : WeatherNumberPoint {
   solar
   irradiance
-  unit: Unit <quantity:"energy"> "W/m²"
+  unit: Unit <quantity:"powerByArea"> "W/m²"
 }
 
 // Weather wind speed in km/h or mph

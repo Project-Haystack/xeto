@@ -342,9 +342,6 @@ Unit: Enum {
 
   henry <key:"H", quantity:"inductance">
 
-  watts_per_square_meter_irradiance <key:"W/m²_irr", quantity:"irradiance">
-  watts_per_square_foot_irradiance <key:"W/ft²_irr", quantity:"irradiance">
-
   meter <key:"m", quantity:"length">
   micrometer <key:"µm", quantity:"length">
   millimeter <key:"mm", quantity:"length">
@@ -562,7 +559,6 @@ UnitQuantity: Enum {
   heatingRate
   illuminance
   inductance
-  irradiance
   length
   luminance
   luminousFlux
