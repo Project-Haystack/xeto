@@ -420,7 +420,7 @@ Unit: Enum {
 
   volt_ampere <key:"VA", quantity:"apparentPower">
   kilovolt_ampere <key:"kVA", quantity:"apparentPower">
-  megavolt_ampere <key:"mVA", quantity:"apparentPower">
+  megavolt_ampere <key:"MVA", quantity:"apparentPower">
 
   volt_ampere_reactive <key:"VAR", quantity:"reactivePower">
   kilovolt_ampere_reactive <key:"kVAR", quantity:"reactivePower">
