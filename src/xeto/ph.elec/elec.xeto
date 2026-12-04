@@ -50,6 +50,13 @@ ElecAcRmsCurrentSensor : ElecAcMagnitudeCurrentSensor {
   minVal: Number 0.0
 }
 
+// Sensor for AC electric current demand
+ElecAcCurrentDemandSensor : ElecAcCurrentSensor {
+  demand
+  unit: Unit <quantity:"electricCurrent"> "A"
+  minVal: Number 0.0
+}
+
 // Sensor for instantaneous values of an AC electric current waveform
 ElecAcWaveformCurrentSensor : ElecAcCurrentSensor {
   waveform
@@ -90,72 +97,6 @@ ElecAcCurrentMaxSp : ElecCurrentMaxSp {
 
 // Max setpoint for DC electric current
 ElecDcCurrentMaxSp : ElecCurrentMaxSp { dc }
-
-//////////////////////////////////////////////////////////////////////////
-// Current Demand
-//////////////////////////////////////////////////////////////////////////
-
-// Sensor for AC electric current demand
-ElecAcCurrentDemandSensor : ElecAcDemandSensor {
-  current
-  unit: "A"
-  minVal: Number 0.0
-}
-
-//////////////////////////////////////////////////////////////////////////
-// Power Demand
-//////////////////////////////////////////////////////////////////////////
-
-// Sensor for AC electric power demand
-ElecAcPowerDemandSensor : ElecAcDemandSensor <abstract> {
-  power
-  elecPowerQuantity: ElecPowerQuantity
-  elecDirection: ElecDirection
-}
-
-// Sensor for AC electric active power demand
-ElecAcActiveDemandSensor : ElecAcPowerDemandSensor {
-  active
-  unit: Unit <quantity:"power"> "kW"
-}
-
-// Sensor for AC electric reactive power demand
-ElecAcReactiveDemandSensor : ElecAcPowerDemandSensor {
-  reactive
-  unit: Unit <quantity:"reactivePower"> "kVAR"
-}
-
-// Sensor for AC electric apparent power demand
-ElecAcApparentDemandSensor : ElecAcPowerDemandSensor {
-  apparent
-  unit: Unit <quantity:"apparentPower"> "kVA"
-}
-
-// Max setpoint for electric power demand
-ElecDemandMaxSp : ElecMaxSp <abstract> {
-  demand
-  unit: Unit <quantity:"power"> "kW"
-}
-
-// Max setpoint for AC electric active power demand
-ElecAcActiveDemandMaxSp : ElecDemandMaxSp {
-  ac
-  active
-  elecLocation: ElecLocation
-}
-
-//////////////////////////////////////////////////////////////////////////
-// Demand
-//////////////////////////////////////////////////////////////////////////
-
-// Sensor for electric demand
-ElecDemandSensor : ElecSensor <abstract> { demand }
-
-// Sensor for AC electric demand
-ElecAcDemandSensor : ElecDemandSensor <abstract> {
-  ac
-  elecLocation: ElecLocation
-}
 
 //////////////////////////////////////////////////////////////////////////
 // Energy
@@ -237,40 +178,63 @@ ElecAcPfSensor : ElecSensor {
 // Sensor for electric power
 ElecPowerSensor : ElecSensor <abstract> { power }
 
-// Sensor for average magnitude of AC electric power
-ElecAcAvgMagnitudePowerSensor : ElecPowerSensor <abstract> {
+// Sensor for AC electric power
+ElecAcPowerSensor : ElecPowerSensor <abstract> {
   ac
-  avg
-  magnitude
-  elecPowerQuantity: ElecPowerQuantity
   elecLocation: ElecLocation
+  elecPowerQuantity: ElecPowerQuantity
 }
 
 // Sensor for average magnitude of AC electric active power
-ElecAcActivePowerSensor : ElecAcAvgMagnitudePowerSensor {
+ElecAcActivePowerSensor : ElecAcPowerSensor {
   active
   unit: Unit <quantity:"power"> "kW"
   elecDirection: ElecDirection
+  avg
+  magnitude
+}
+
+// Sensor for AC electric active power demand
+ElecAcActiveDemandSensor : ElecAcPowerSensor {
+  active
+  unit: Unit <quantity:"power"> "kW"
+  elecDirection: ElecDirection
+  demand
 }
 
 // Sensor for average magnitude of AC electric reactive power
-ElecAcReactivePowerSensor : ElecAcAvgMagnitudePowerSensor {
+ElecAcReactivePowerSensor : ElecAcPowerSensor {
   reactive
   unit: Unit <quantity:"reactivePower"> "kVAR"
   elecDirection: ElecDirection
+  avg
+  magnitude
+}
+
+// Sensor for AC electric reactive power demand
+ElecAcReactiveDemandSensor : ElecAcPowerSensor {
+  reactive
+  unit: Unit <quantity:"reactivePower"> "kVAR"
+  elecDirection: ElecDirection
+  demand
 }
 
 // Sensor for average magnitude of AC electric apparent power
-ElecAcApparentPowerSensor : ElecAcAvgMagnitudePowerSensor {
+ElecAcApparentPowerSensor : ElecAcPowerSensor {
   apparent
   unit: Unit <quantity:"apparentPower"> "kVA"
   minVal: Number 0.0
+  avg
+  magnitude
 }
 
-// Max setpoint for DC electric power
-ElecDcPowerMaxSp : ElecPowerMaxSp {
-  dc
+// Sensor for AC electric apparent power demand
+ElecAcApparentDemandSensor : ElecAcPowerSensor {
+  apparent
+  unit: Unit <quantity:"apparentPower"> "kVA"
+  minVal: Number 0.0
   elecDirection: ElecDirection
+  demand
 }
 
 // Sensor for DC electric power
@@ -281,28 +245,36 @@ ElecDcPowerSensor : ElecPowerSensor {
 }
 
 // Max setpoint for electric power
-ElecPowerMaxSp : ElecMaxSp <abstract> {
-  power
+ElecPowerMaxSp : ElecMaxSp <abstract> { power }
+
+// Max setpoint for DC electric power
+ElecDcPowerMaxSp : ElecPowerMaxSp {
+  dc
   unit: Unit <quantity:"power"> "kW"
+  elecDirection: ElecDirection
 }
 
 // Max setpoint for AC electric power
 ElecAcPowerMaxSp : ElecPowerMaxSp <abstract> {
   ac
   elecLocation: ElecLocation
-}
-
-// Max setpoint for magnitude of AC electric power
-ElecAcMagnitudePowerMaxSp : ElecAcPowerMaxSp <abstract> {
-  magnitude
-  elecMagnitudeCalc: ElecMagnitudeCalc
+  elecDirection: ElecDirection
+  elecPowerQuantity: ElecPowerQuantity
 }
 
 // Max setpoint for average magnitude of AC electric active power
-ElecAcActivePowerMaxSp : ElecAcMagnitudePowerMaxSp {
-  avg
+ElecAcActivePowerMaxSp : ElecAcPowerMaxSp {
   active
-  elecDirection: ElecDirection
+  unit: Unit <quantity:"power"> "kW"
+  avg
+  magnitude
+}
+
+// Max setpoint for AC electric active power demand
+ElecAcActiveDemandMaxSp : ElecAcPowerMaxSp {
+  active
+  unit: Unit <quantity:"power"> "kW"
+  demand
 }
 
 //////////////////////////////////////////////////////////////////////////
