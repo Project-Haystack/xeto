@@ -10,14 +10,6 @@ Quantity: Choice
 // Rate of air movement as distance over time
 AirVelocity: Quantity { air, velocity }
 
-// Apparent energy in an AC eletrical power system. Integral of
-// [ph::ApparentPower] over time.
-ApparentEnergy: Quantity { apparent, energy }
-
-// Apparent power; the perceived magnitude of electric power transfer in an
-// AC electric system due to the combination of active and reactive power.
-ApparentPower: Quantity { apparent, power }
-
 // Percentage of sky obscured by clouds. This is also known as cloudiness, or cloud amount.
 Cloudage: Quantity { cloudage }
 
@@ -117,12 +109,23 @@ Sf6Emission: Emission { sf6 }
 // Measure of ability to do work
 Energy: Quantity { energy }
 
-// Electrical energy; integral of electric power
+// Electrical energy; integral of electric power over time. In AC
+// systems, specialized as [ph::ActiveEnergy], [ph::ReactiveEnergy], or
+// [ph::ApparentEnergy], each with its own units (Wh, VARh, VAh). DC
+// energy has no such distinction and uses this quantity directly.
 ElecEnergy: Energy { elec }
 
-// Active energy in an AC eletrical power system. Integral of
-// [ph::ActivePower] over time.
+// Active energy in an AC electrical power system. Integral of
+// [ph::ActivePower] over time. Not used for DC; see [ph::ElecEnergy].
 ActiveEnergy: ElecEnergy { active }
+
+// Reactive energy in an AC electrical power system. Integral of
+// [ph::ReactivePower] over time.
+ReactiveEnergy: ElecEnergy { reactive }
+
+// Apparent energy in an AC electrical power system. Integral of
+// [ph::ApparentPower] over time.
+ApparentEnergy: ElecEnergy { apparent }
 
 // Total heat content of a system. It is defined as internal energy of the system plus the product of pressure and volume.
 Enthalpy: Quantity { enthalpy }
@@ -191,19 +194,27 @@ LuminousIntensity: Quantity { luminous, intensity }
 // indicates the electrical current lags the electrical voltage.
 Pf: Quantity { pf }
 
-// Energy consumed per unit time
+// Energy transferred per unit time
 Power: Quantity { power }
 
-// Rate of electrical energy transfer; energy transfer per unit time
+// Electric power. In AC systems, specialized as [ph::ActivePower],
+// [ph::ReactivePower], or [ph::ApparentPower], each with its own
+// units (W, VAR, VA). DC power has no such distinction and uses this
+// quantity directly.
 ElecPower: Power { elec }
 
-// Active power or real power; represents energy transfer that contributes
-// useful work.
+// Active power or real power in an AC electrical power system;
+// represents energy transfer that contributes useful work. Not used
+// for DC; see [ph::ElecPower].
 ActivePower: ElecPower { active }
 
-// Active power averaged over a regular interval.  For utility meters
-// the demand interval is based on the billing period.
-ElecDemand: ActivePower { elec, demand }
+// Reactive power or imaginary power; represents energy that recirculates
+// within an AC power system but does not contribute useful work.
+ReactivePower: ElecPower { reactive }
+
+// Apparent power; the perceived magnitude of electric power transfer in an
+// AC electric system due to the combination of active and reactive power.
+ApparentPower: ElecPower { apparent }
 
 // Amount of atmospheric water vapor fallen including rain, sleet, snow, and hail
 Precipitation: Quantity { precipitation }
@@ -213,14 +224,6 @@ Pressure: Quantity { pressure }
 
 // Barometric pressure exerted by the weight of the atmosphere
 AtmosphericPressure: Pressure { atmospheric }
-
-// Reactive energy in an AC eletrical power system. Integral of
-// [ph::ReactivePower] over time.
-ReactiveEnergy: Quantity { reactive, energy }
-
-// Reactive power or imaginary power; represents energy that recirculates
-// within an AC power system but does not contribute useful work.
-ReactivePower: Quantity { reactive, power }
 
 // Distance per unit time
 Speed: Quantity { speed }
