@@ -37,7 +37,7 @@ A required marker uses `sh:hasValue` on `xetoRdf:hasMarker`. It does not use
 ex:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path xetoRdf:hasMarker ;
-    sh:hasValue ex:Equip.equip ;
+    sh:hasValue tag:equip ;
   ] .
 ```
 
@@ -69,12 +69,11 @@ ex:Asset a sh:NodeShape ;
 ```
 
 The marker is part of the exported vocabulary, but an `Asset` instance may
-omit it because the shape has no `sh:hasValue ex:Asset.temporary` constraint.
+omit it because the shape has no `sh:hasValue tag:temporary` constraint.
 
 ## Instance Data
 
-An instance marker uses `xetoRdf:hasMarker` and the marker resource declared by the
-vocabulary mapping above.
+An instance links to the stored marker’s shared tag through `xetoRdf:hasMarker`.
 
 ```xeto
 @equip1: Equip {
@@ -83,7 +82,7 @@ vocabulary mapping above.
 ```
 
 ```turtle
-ex:equip1 xetoRdf:hasMarker ex:Equip.equip, tag:equip .
+ex:equip1 xetoRdf:hasMarker tag:equip .
 ```
 
 Xeto may supply a required marker from the spec even when it is not repeated in
@@ -102,7 +101,7 @@ it once:
 
 ```turtle
 ex:equip1 a xetoRdf:Record, ex:Equip ;
-  xetoRdf:hasMarker ex:Equip.equip .
+  xetoRdf:hasMarker tag:equip .
 ```
 
 # Choices
@@ -281,24 +280,24 @@ one selection. A `multiChoice` allows several.
 
 Export each stored field using its value type. If `Equip` declares
 `hotWaterHeating: Ref`, storing `hotWaterHeating: @boiler1` selects
-`HotWaterHeating` and puts the Ref under both field properties.
+`HotWaterHeating` and puts the Ref under `tag:hotWaterHeating`.
 
 ```turtle
 ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
-  ex:Equip.hotWaterHeating ex:boiler1 ;
   tag:hotWaterHeating ex:boiler1 .
 ```
 
-For a stored Marker, emit `xetoRdf:hasMarker` with the shared tag. If the
-record's spec declares a slot for the marker, also emit its slot-specific
-IRI. Here `Equip` declares `hotWaterHeating: Marker`.
+Write a stored Marker as `xetoRdf:hasMarker` with the shared tag as its
+object. Use the same mapping when the marker selects a Choice member.
 
 ```turtle
-ex:equip1 xetoRdf:hasMarker ex:Equip.hotWaterHeating, tag:hotWaterHeating ;
+ex:equip1 xetoRdf:hasMarker tag:hotWaterHeating ;
   ex:Equip.heatingProcess ex:HotWaterHeating .
 ```
 
-The [required-marker shape](#shacl-validation) checks the slot-specific IRI.
+If `Equip` declares `hotWaterHeating: Marker`, its
+[required-marker shape](#shacl-validation) checks for
+`xetoRdf:hasMarker tag:hotWaterHeating`.
 [Sugar matching](QueryResultMatching.md#sugar-matching) checks the shared tag.
 
 A value stored under the Choice slot's own name goes under the shared tag.

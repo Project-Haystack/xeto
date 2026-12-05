@@ -51,8 +51,8 @@ object of an RDF statement, such as a string, number, reference, nested value,
 choice, or list. This distinguishes it from a marker, which uses
 `xetoRdf:hasMarker`, and a computed `Query`, which may use a property path.
 
-Every value-bearing slot has its own property IRI. The local part combines the
-spec name and slot name so slots with the same short name remain distinct.
+The vocabulary gives each value-bearing slot its own property IRI, such as
+`ex:Equip.siteRef`. The instance uses `tag:siteRef` for the stored value.
 
 ```xeto
 Site : Dict {
@@ -88,7 +88,7 @@ ex:Equip.siteRef a rdf:Property ;
 
 The output preserves both classes and both slot properties. Property
 declarations do not add an RDF domain or range: the
-[SHACL Ref mapping](References.md) states that `ex:Equip.siteRef`
+[SHACL Ref mapping](References.md) states that an Equip's `tag:siteRef`
 must point to an `ex:Site`, while the class declarations identify `Equip` and
 `Site` themselves.
 
@@ -166,7 +166,7 @@ ex:Address a rdfs:Class, sh:NodeShape ;
 
 ex:Address-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Address.city ;
+    sh:path tag:city ;
     sh:datatype xsd:string ;
     sh:minCount 1 ; sh:maxCount 1
   ] .
@@ -183,7 +183,7 @@ ex:Person a rdfs:Class, sh:NodeShape ;
 ex:Person-fields a sh:NodeShape ;
   sh:property [
     # Read the address stored on the Person record.
-    sh:path ex:Person.address ;
+    sh:path tag:address ;
     sh:nodeKind sh:BlankNode ;
     sh:or (
       [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
@@ -206,12 +206,12 @@ ex:SpecialAddress a rdfs:Class, sh:NodeShape ;
 
 ex:SpecialAddress-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Address.city ;
+    sh:path tag:city ;
     sh:datatype xsd:string ;
     sh:minCount 1 ; sh:maxCount 1
   ] ;
   sh:property [
-    sh:path ex:SpecialAddress.note ;
+    sh:path tag:note ;
     sh:datatype xsd:string ;
     sh:minCount 1 ; sh:maxCount 1
   ] .
@@ -260,7 +260,7 @@ translates to:
 ```turtle
 ex:Abstract-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Abstract.label ;
+    sh:path tag:label ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -304,30 +304,27 @@ instance uses its library's versioned namespace. An unqualified runtime id
 uses the [project's base URI](Foundations.md#project-record-ids). The same mapping applies when that
 id appears in a Ref or as a nested dictionary's `xetoRdf:sourceId`.
 
-Export stored field values under both the slot property and a shared
-property for the field name, subject to the rules below. For example,
-`ex:Equip.siteRef` and `tag:siteRef` point to the same site. A
-[Query](QueryTraversal.md#resolving-a-field-name) can follow `tag:siteRef` on
-any record.
+Write a stored field once, under the shared tag for its name. For example:
 
-- Form the shared IRI by appending the URI-encoded field name to
-  `http://xeto.dev/rdf/tag#`. This applies to declared and undeclared fields,
-  including fields inside inline Dicts.
-- All slot aliases and the shared tag point to the **same RDF value**. Reuse
-  the blank node for a Dict or quantity and the [collection head](Lists.md#instance-data)
-  for a List. Emit one shared link per distinct MultiRef target.
-- For a Marker, add `xetoRdf:hasMarker tag:name`. If a marker selects a Choice
-  and the record's spec declares no slot for the marker, emit only its shared
-  marker IRI. For an explicitly empty MultiRef, add `xetoRdf:emptyMultiRef tag:name`.
-  Neither supplies a link to follow. An absent field adds no triples.
+```turtle
+ex:equip1 tag:siteRef ex:site1 .
+```
+
+The vocabulary still describes the slot as `ex:Equip.siteRef`. Equip's shape
+checks `tag:siteRef` against the constraints of that slot.
+
+- Append the URI-encoded field name to `http://xeto.dev/rdf/tag#`. This
+  applies to inherited, overridden, and undeclared fields, including fields
+  inside inline Dicts.
+- For a MultiRef, write one link per distinct target. For an explicitly empty
+  MultiRef, write `xetoRdf:emptyMultiRef tag:name`.
+- For a Marker, write `xetoRdf:hasMarker tag:name`. An absent field adds no triples.
 - Use the existing mappings for `id` (record identity) and `spec` (`sys:spec`).
   A computed Query or Choice selection does not create a stored field.
   If a record stores a value under a Choice slot's name, export it under the
   shared tag, even when the Choice selects nothing. For each
   [selected member](MarkersAndChoices.md#choices), emit a link through the
   Choice slot property.
-
-Examples that focus on a slot's mapping may omit its shared tag triples.
 
 Each lookup record carries the RDF class `xetoRdf:Record`
 and its effective spec. Ordinary Refs and Query execution use `xetoRdf:Record`
@@ -347,13 +344,11 @@ to recognize records available for lookup.
 ```turtle
 ex:site1 a xetoRdf:Record, ex:Site ;
   sys:spec ex:Site ;
-  xetoRdf:hasMarker ex:Site.site, tag:site .
+  xetoRdf:hasMarker tag:site .
 
 ex:equip1 a xetoRdf:Record, ex:Equip ;
   sys:spec ex:Equip ;
-  ex:Equip.dis "AHU-1"^^xsd:string ;
   tag:dis "AHU-1"^^xsd:string ;
-  ex:Equip.siteRef ex:site1 ;
   tag:siteRef ex:site1 .
 ```
 
@@ -437,8 +432,8 @@ statement:
 
 ```turtle
 ex:defaults1 a xetoRdf:Record, ex:Defaults ;
-  ex:Defaults.label "ready"^^xsd:string ;
-  xetoRdf:hasMarker ex:Defaults.implied .
+  tag:label "ready"^^xsd:string ;
+  xetoRdf:hasMarker tag:implied .
 ```
 
 This rule is the same for strings and other scalars, enums, units, references,
@@ -470,12 +465,10 @@ string-valued entry, and `imported` is an undeclared marker entry:
 
 ```turtle
 ex:person1 a xetoRdf:Record, ex:Person ;
-  ex:Person.dis "Ann"^^xsd:string ; tag:dis "Ann"^^xsd:string ;
-  ex:Person.nickname "Annie"^^xsd:string ; tag:nickname "Annie"^^xsd:string ;
-  xetoRdf:hasMarker ex:Person.imported, tag:imported .
+  tag:dis "Ann"^^xsd:string ;
+  tag:nickname "Annie"^^xsd:string ;
+  xetoRdf:hasMarker tag:imported .
 ```
 
-An undeclared value-bearing entry uses a property IRI formed from the
-instance's concrete spec and entry name. An undeclared marker uses
-`xetoRdf:hasMarker` and the corresponding marker IRI. These extra entries do not
-cause the open SHACL shape to reject an otherwise valid instance.
+An undeclared field uses the same tag as a declared field with that name.
+These extra fields are allowed by the open SHACL shape.

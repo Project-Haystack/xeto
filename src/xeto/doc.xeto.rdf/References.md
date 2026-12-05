@@ -28,7 +28,7 @@ Equip : Dict {
 ```turtle
 ex:Equip-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Equip.siteRef ;
+    sh:path tag:siteRef ;
     sh:nodeKind sh:IRI ;
     sh:class xetoRdf:Record ;
     sh:class ex:Site ;
@@ -36,13 +36,13 @@ ex:Equip-fields a sh:NodeShape ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path ex:Equip.related ;
+    sh:path tag:related ;
     sh:nodeKind sh:IRI ;
     sh:class xetoRdf:Record ;
     sh:class ex:Equip ;
   ] ;
   sh:property [
-    sh:path ex:Equip.auxRef ;
+    sh:path tag:auxRef ;
     sh:nodeKind sh:IRI ;
     sh:class xetoRdf:Record ;
     sh:maxCount 1 ;
@@ -61,7 +61,7 @@ Suppose `Holder` declares `typeRef: Ref`, and the `holder` record stores
 `typeRef: @example::Person`. The export contains the `Person` definition.
 
 - **Xeto.** The Ref passes because the `Person` definition exists.
-- **SHACL.** The RDF link is `ex:holder ex:Holder.typeRef ex:Person`. The
+- **SHACL.** The RDF link is `ex:holder tag:typeRef ex:Person`. The
   ordinary Ref shape rejects the link because `ex:Person` has no lookup record.
 
 The [`spec` field](Mappings.md#constraints-on-the-spec-field) uses a separate
@@ -170,7 +170,7 @@ that constraint inside Holder's shape. Unrelated shape declarations are omitted:
 ex:Holder-fields a sh:NodeShape ;
   # Other shape declarations omitted.
   sh:property [
-    sh:path ex:Holder.targetRef ; # The targetRef slot declared above.
+    sh:path tag:targetRef ; # The targetRef slot declared above.
     sh:nodeKind sh:IRI ;         # A Ref is represented by an IRI.
     sh:class xetoRdf:Record ;    # The target is available for lookup.
     sh:minCount 1 ;              # targetRef is required.
@@ -237,19 +237,17 @@ Equip : Dict {
 ex:site1 a xetoRdf:Record, ex:Site .
 
 ex:equip2 a xetoRdf:Record, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 .
+  tag:siteRef ex:site1 .
 
 ex:equip3 a xetoRdf:Record, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 .
+  tag:siteRef ex:site1 .
 
 ex:equip1 a xetoRdf:Record, ex:Equip ;
-  ex:Equip.siteRef ex:site1 ; tag:siteRef ex:site1 ;
-  ex:Equip.related ex:equip2, ex:equip3 ;
+  tag:siteRef ex:site1 ;
   tag:related ex:equip2, ex:equip3 .
 ```
 
-On `ex:equip1`, `siteRef` produces one statement per property and `related`
-produces two per property. Referenced Xeto
+On `ex:equip1`, `siteRef` produces one link and `related` produces two links. Referenced Xeto
 entities are exported with their own `xetoRdf:Record` and concrete spec types so
 typed and untyped reference shapes can validate them.
 
@@ -264,15 +262,14 @@ Person: Dict { address: Ref }
 
 ```turtle
 ex:person1 a xetoRdf:Record, ex:Person ;
-  ex:Person.address ex:missingAddress .
+  tag:address ex:missingAddress .
 # No record for ex:missingAddress is present in this graph.
 ```
 
 Record validation can report the dangling address because `ex:missingAddress`
 has no `xetoRdf:Record` declaration.
 
-When an override narrows an inherited reference slot, both property IRIs
-link to the same address:
+When an override narrows an inherited reference slot, the field still uses `tag:address`. Employee's shape checks that its target fits Address:
 
 ```xeto
 Address: Dict {}
@@ -285,14 +282,13 @@ Employee: Person { address: Ref<of:Address> }
 ```turtle
 ex:address1 a xetoRdf:Record, ex:Address .
 ex:employee1 a xetoRdf:Record, ex:Employee ;
-  ex:Person.address ex:address1 ;
-  ex:Employee.address ex:address1 .
+  tag:address ex:address1 .
 ```
 
 ## Empty MultiRefs
 
 When a declared MultiRef is present and empty, use `xetoRdf:emptyMultiRef`
-to identify both the slot property and the shared tag.
+to identify the shared tag.
 
 ```xeto
 Group: Dict { members: MultiRef }
@@ -302,31 +298,29 @@ Group: Dict { members: MultiRef }
 ```turtle
 ex:group1 a xetoRdf:Record, ex:Group ;
   sys:spec ex:Group ;
-  xetoRdf:emptyMultiRef ex:Group.members, tag:members .
+  xetoRdf:emptyMultiRef tag:members .
 ```
 
 | Stored field | RDF on the group | Validation of required `members` |
 | --- | --- | --- |
-| `members: [@ada]` | `ex:Group.members ex:ada ; tag:members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
-| `members: []` | `xetoRdf:emptyMultiRef ex:Group.members, tag:members` | Passes. The field is present. |
+| `members: [@ada]` | `tag:members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
+| `members: []` | `xetoRdf:emptyMultiRef tag:members` | Passes. The field is present. |
 | Field omitted | No triple for the field. | Fails. The field is required. |
 
 For an optional MultiRef, both empty and omitted values pass. A Query with
 `via:"members"` follows `tag:members`, so both yield zero targets.
-If a slot has several property IRIs, emit the empty marker for each IRI
-that would carry its links.
 
 For `members: MultiRef`, the field shape checks presence on the group:
 
 ```turtle
 ex:Group-fields sh:node [ sh:or (
-  [ sh:property [ sh:path ex:Group.members ; sh:minCount 1 ] ]
+  [ sh:property [ sh:path tag:members ; sh:minCount 1 ] ]
   [ sh:property [
       sh:path xetoRdf:emptyMultiRef ;
-      sh:hasValue ex:Group.members
+      sh:hasValue tag:members
   ] ]
 ) ] .
 ```
 
-The ordinary Ref constraints still apply to every `ex:Group.members` value.
+The ordinary Ref constraints still apply to every `tag:members` value.
 

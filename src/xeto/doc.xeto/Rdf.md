@@ -52,13 +52,12 @@ The same `@ada` instance becomes:
 
 ```turtle
 ex:ada a xetoRdf:Record, ex:Person ;
-  ex:Person.name "Ada" ;
   tag:name "Ada" ;
   sys:spec ex:Person .
 ```
 
 Each RDF statement has a subject, a property, and a value. For example,
-`ex:ada ex:Person.name "Ada"` says that Ada's name is the string "Ada".
+`ex:ada tag:name "Ada"` says that Ada's name is the string "Ada".
 `tag:name` lets a Query read the stored field by name on any record. Here
 `tag:` abbreviates `http://xeto.dev/rdf/tag#`.
 The Turtle shorthand `a` means `rdf:type`: Ada is a Person and an identified
@@ -93,7 +92,7 @@ ex:Person a sh:NodeShape ;
 
 ex:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Person.name ;
+    sh:path tag:name ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -123,12 +122,12 @@ Directory: Dict {
 ```
 
 Starting `Directory.people` at `directory1` returns `ada`. The stored link is
-`ex:directory1 ex:Directory.personRef ex:ada`. The corresponding SELECT is:
+`ex:directory1 tag:personRef ex:ada`. The corresponding SELECT is:
 
 ```sparql
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:directory1 }
-  ?subject ex:Directory.personRef ?result .
+  ?subject tag:personRef ?result .
   ?result a xetoRdf:Record .
   FILTER(isIRI(?result))
   FILTER EXISTS {
@@ -137,8 +136,7 @@ SELECT DISTINCT ?result WHERE {
 }
 ```
 
-The SELECT returns `ex:ada`. The displayed property and type lists cover this
-example; compilation resolves those lists from the selected namespace.
+The SELECT follows `tag:personRef` and returns `ex:ada`.
 
 Execution checks the starting record and followed references before running
 selection. When result validation is requested, SHACL then checks the returned

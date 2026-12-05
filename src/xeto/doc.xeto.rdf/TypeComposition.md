@@ -45,7 +45,7 @@ field shape. These are the two field shapes:
 ```turtle
 ex:Named-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Named.dis ;
+    sh:path tag:dis ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -53,7 +53,7 @@ ex:Named-fields a sh:NodeShape ;
 
 ex:Located-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Located.geoCity ;
+    sh:path tag:geoCity ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -167,7 +167,7 @@ ex:Contact a sh:NodeShape ;
 
 ex:Contact-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Contact.label ;
+    sh:path tag:label ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -240,7 +240,7 @@ global metadata:
 ```turtle
 ex:TallPerson-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:TallPerson.height ;
+    sh:path tag:height ;
     sh:datatype xsd:integer ;
     sh:minInclusive 100 ;
     sh:maxInclusive 300 ;
@@ -258,7 +258,7 @@ override only narrows the slot it overrides.
 
 ## Instance Data
 
-Global-backed values use the concrete slot property of the instance's spec:
+The narrowed slot validates the shared field on the instance:
 
 ```xeto
 @tall1: TallPerson {
@@ -268,7 +268,7 @@ Global-backed values use the concrete slot property of the instance's spec:
 
 ```turtle
 ex:tall1 a xetoRdf:Record, ex:TallPerson ;
-  ex:TallPerson.height "175"^^xsd:integer .
+  tag:height "175"^^xsd:integer .
 ```
 
 The same RDF structure with a value above 300 fails the inherited
@@ -346,22 +346,22 @@ the effective target shape:
 ```turtle
 base:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path base:Person.dis ;
+    sh:path tag:dis ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path app:Person.badge ;
+    sh:path tag:badge ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
     sh:path xetoRdf:hasMarker ;
-    sh:hasValue app:Person.staff ;
+    sh:hasValue tag:staff ;
   ] ;
   sh:property [
-    sh:path app:Person.orgRef ;
+    sh:path tag:orgRef ;
     sh:class xetoRdf:Record ;
     sh:class app:Org ;
     sh:nodeKind sh:IRI ;
@@ -379,7 +379,8 @@ Mixin query-path ownership is defined under
 
 ## Instance Data
 
-An instance uses the target spec's class and the contributed slots' own IRIs:
+The instance has type `base:Person`. Its mixin fields use the shared tags
+`tag:badge`, `tag:staff`, and `tag:orgRef`.
 
 ```xeto
 @o1: Org {}
@@ -396,8 +397,8 @@ An instance uses the target spec's class and the contributed slots' own IRIs:
 app:o1 a xetoRdf:Record, app:Org .
 
 app:p1 a xetoRdf:Record, base:Person ;
-  base:Person.dis "Ann"^^xsd:string ;
-  app:Person.badge "A-17"^^xsd:string ;
-  xetoRdf:hasMarker app:Person.staff ;
-  app:Person.orgRef app:o1 .
+  tag:dis "Ann"^^xsd:string ;
+  tag:badge "A-17"^^xsd:string ;
+  xetoRdf:hasMarker tag:staff ;
+  tag:orgRef app:o1 .
 ```

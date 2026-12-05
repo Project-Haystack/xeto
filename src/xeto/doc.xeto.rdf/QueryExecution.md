@@ -112,9 +112,9 @@ for the standard prefixes.
 
 ```turtle
 ex:a a xetoRdf:Record, ex:Holder ;
-  ex:Holder.next ex:t ; tag:next ex:t .
+  tag:next ex:t .
 ex:t a xetoRdf:Record, ex:Target ;
-  xetoRdf:hasMarker ex:Target.hit, tag:hit .
+  xetoRdf:hasMarker tag:hit .
 ```
 
 ```text
@@ -162,6 +162,6 @@ for the SELECT template and clause rules.
 ## Result Validation
 
 SHACL targets the returned `ex:t` and checks for the required
-`xetoRdf:hasMarker ex:Target.hit` statement. If `hit` is missing, `ex:t` stays
+`xetoRdf:hasMarker tag:hit` statement. If `hit` is missing, `ex:t` stays
 in the results and the report flags the missing marker. See
 [Query Result Validation](QueryResultValidation.md) for the shape and graph rules.

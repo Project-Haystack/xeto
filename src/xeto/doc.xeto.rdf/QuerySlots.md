@@ -45,13 +45,13 @@ ex:Equip-fields a sh:NodeShape ;
   sh:property [
     # Equip.points: inverse of Point.equips
     sh:path [
-      sh:oneOrMorePath [ sh:inversePath ex:Point.equipRef ]
+      sh:oneOrMorePath [ sh:inversePath tag:equipRef ]
     ] ;
   ] .
 
 ex:Point-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Point.equipRef ;
+    sh:path tag:equipRef ;
     sh:class xetoRdf:Record ;
     sh:class ex:Equip ;
     sh:nodeKind sh:IRI ;
@@ -60,12 +60,12 @@ ex:Point-fields a sh:NodeShape ;
   ] ;
   sh:property [
     # Point.equips: follows equipRef one or more times
-    sh:path [ sh:oneOrMorePath ex:Point.equipRef ] ;
+    sh:path [ sh:oneOrMorePath tag:equipRef ] ;
   ] .
 
 ex:Node-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Node.next ;
+    sh:path tag:next ;
     sh:class xetoRdf:Record ;
     sh:class ex:Node ;
     sh:nodeKind sh:IRI ;
@@ -73,7 +73,7 @@ ex:Node-fields a sh:NodeShape ;
   ] ;
   sh:property [
     # Node.reachable: follows next zero or more times
-    sh:path [ sh:zeroOrMorePath ex:Node.next ] ;
+    sh:path [ sh:zeroOrMorePath tag:next ] ;
   ] .
 ```
 
@@ -92,7 +92,7 @@ validation of the returned records are separate operations.
 Given only this instance relationship:
 
 ```turtle
-ex:point1 ex:Point.equipRef ex:equip1 .
+ex:point1 tag:equipRef ex:equip1 .
 ```
 
 the inverse path can navigate from `ex:equip1` to `ex:point1`. The instance
@@ -157,12 +157,12 @@ The exporter reports an invalid Query path for
 
 ## Inverse Query and Direct Inverse Property
 
-An inverse reference is resolved in the library that declares the Query. If
-the referenced name identifies another Query, that Query must declare `via`;
-the exporter reverses its `via` path. If the name identifies an ordinary
-property, or no Query declaration with that name is present, the exporter
-reverses the named property directly. These two cases are deliberately
-distinct:
+For a schema SHACL path, resolve the inverse name in the library that declares the Query.
+
+- If the name identifies a Query, reverse its `via` path and keep any repetition operator.
+- If no Query has that name, follow the field's stored predicate backwards one hop.
+  For example, `inverse:"Point.equipRef"` follows incoming `tag:equipRef` links
+  from records of any type. Ordinary fields use their shared tag. The `spec` field uses `sys:spec`.
 
 ```xeto
 Equip : Dict {
@@ -183,17 +183,13 @@ Point : Dict {
 ex:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path [
-      sh:oneOrMorePath [ sh:inversePath ex:Point.equipRef ]
+      sh:oneOrMorePath [ sh:inversePath tag:equipRef ]
     ] ;
   ] ;
   sh:property [
-    sh:path [ sh:inversePath ex:Point.equipRef ] ;
+    sh:path [ sh:inversePath tag:equipRef ] ;
   ] .
 ```
-
-`Equip.points` reverses the referenced Query's `equipRef+` traversal, so its
-path retains `sh:oneOrMorePath`. `Equip.directPoints` reverses the ordinary
-`Point.equipRef` property directly, so its path has no repetition operator.
 
 A referenced Query without `via` does not contain enough traversal metadata
 to invert and is therefore an export error. It is not silently treated as an
@@ -237,22 +233,17 @@ The relevant part of the resulting target shape is:
 ```turtle
 base:Equip-fields a sh:NodeShape ;
   sh:property [
-    sh:path app:Equip.pointRef ;
+    sh:path tag:pointRef ;
   ] ;
   sh:property [
-    sh:path base:Equip.basePointRef ;
+    sh:path tag:basePointRef ;
   ] ;
   sh:property [
-    sh:path [ sh:inversePath app:Point.equipRef ] ;
+    sh:path [ sh:inversePath tag:equipRef ] ;
   ] .
 ```
 
-For `pointsVia`, the unqualified `pointRef` resolves in the contributing
-`app.equips` library, producing `app:Equip.pointRef`. For `pointsViaBase`, the
-full name explicitly selects `base:Equip.basePointRef`. This determines which
-RDF relationships SHACL follows; the two paths are not interchangeable.
-
-For `pointsInverse`, `Point.equips` first resolves to the query contributed by
-`app.equips`. That query traverses `app:Point.equipRef`, so reversing it
-produces `[ sh:inversePath app:Point.equipRef ]`.
-
+Translate a stored-field path to the shared tag for its field name, including
+when the path uses a qualified slot name. `pointsVia` follows `tag:pointRef`,
+and `pointsViaBase` follows `tag:basePointRef`. For `pointsInverse`, resolve
+`Point.equips` in `app.equips` and reverse its `tag:equipRef` path.

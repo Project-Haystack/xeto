@@ -88,7 +88,7 @@ Sensor : Dict {
 ```turtle
 ex:Sensor-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Sensor.unit ;
+    sh:path tag:unit ;
     sh:class qudt:Unit ;
     sh:node [
       sh:property [
@@ -195,7 +195,7 @@ The `percent` shape is:
 ```turtle
 ex:Meter-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Meter.percent ;
+    sh:path tag:percent ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
     sh:node [
@@ -227,7 +227,7 @@ QUDT quantity kind reaches `quantitykind:Power` along the path described above.
 A `Unit` value becomes its canonical QUDT unit IRI:
 
 ```turtle
-ex:sensor1 ex:Sensor.unit unit:DEG_F .
+ex:sensor1 tag:unit unit:DEG_F .
 ```
 
 A unit-bearing number becomes a `qudt:QuantityValue` node:
@@ -241,12 +241,12 @@ A unit-bearing number becomes a `qudt:QuantityValue` node:
 
 ```turtle
 ex:meter1 a xetoRdf:Record, ex:Meter ;
-  ex:Meter.percent [
+  tag:percent [
     a qudt:QuantityValue ;
     qudt:numericValue "50.0"^^xsd:double ;
     qudt:unit unit:PERCENT
   ] ;
-  ex:Meter.power [
+  tag:power [
     a qudt:QuantityValue ;
     qudt:numericValue "1.0"^^xsd:double ;
     qudt:unit unit:KiloW
@@ -266,7 +266,7 @@ Invoice : Dict {
 ```
 
 ```turtle
-ex:invoice1 ex:Invoice.price [
+ex:invoice1 tag:price [
   a qudt:QuantityValue ;
   qudt:numericValue "19.99"^^xsd:double ;
   qudt:unit currency:USD
@@ -300,7 +300,7 @@ Reading : Dict {
 
 ```turtle
 ex:reading1 a xetoRdf:Record, ex:Reading ;
-  ex:Reading.quantity sys:UnitQuantity.energy .
+  tag:quantity sys:UnitQuantity.energy .
 
 sys:UnitQuantity.energy a sys:UnitQuantity ;
   rdfs:label "energy"@en ;
@@ -340,7 +340,7 @@ requires exactly one quantity value:
 ```turtle
 ex:Reading-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Reading.quantity ;
+    sh:path tag:quantity ;
     sh:node sys:UnitQuantityShape ;
     sh:minCount 1 ;
     sh:maxCount 1

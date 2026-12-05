@@ -24,7 +24,7 @@ ex:Failure a sys:Class, rdfs:Class ;
 
 ex:Envelope-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Envelope.failure ;
+    sh:path tag:failure ;
     # RDF represents the inline Failure dictionary as a blank node.
     sh:nodeKind sh:BlankNode ;
     sh:or ( [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
@@ -73,7 +73,7 @@ Envelope : Dict {
 ```turtle
 ex:Envelope-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Envelope.value ;
+    sh:path tag:value ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
@@ -114,7 +114,7 @@ Person : Dict {
 ```turtle
 ex:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Person.address ;
+    sh:path tag:address ;
     sh:nodeKind sh:BlankNode ;
     sh:or ( [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
             [ sh:class ex:Address ] ) ;
@@ -123,7 +123,7 @@ ex:Person-fields a sh:NodeShape ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path ex:Person.postalAddress ;
+    sh:path tag:postalAddress ;
     sh:nodeKind sh:BlankNode ;
     sh:or ( [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
             [ sh:class ex:PostalAddress ] ) ;
@@ -158,13 +158,13 @@ city: "Here"
 The relevant RDF is:
 
 ```turtle
-ex:person ex:Person.address [
+ex:person tag:address [
   a ex:SpecialAddress ; xetoRdf:sourceId ex:home ;
   sys:spec ex:SpecialAddress ;
-  ex:Address.city "Here"^^xsd:string
+  tag:city "Here"^^xsd:string
 ] .
 ex:home a xetoRdf:Record, ex:SpecialAddress ;
-  ex:Address.city "Here"^^xsd:string .
+  tag:city "Here"^^xsd:string .
 ```
 
 Person's slot asks for Address, so the inline value passes with its `city`.
@@ -198,27 +198,21 @@ include the fitting predicate and Hot's marker check:
 
 ```turtle
 ex:Envelope-fields sh:property [
-  sh:path ex:Envelope.value ;
+  sh:path tag:value ;
   sh:node ex:Hot-fields ;
   sh:minCount 1 ;
   sh:maxCount 1
 ] .
 
 ex:Hot-fields sh:property [
-  sh:path [
-    # Read label through either property; the constraints require
-    # one distinct label value.
-    sh:alternativePath ( ex:Target.label ex:Hot.label )
-  ] ;
+  sh:path tag:label ;
   sh:datatype xsd:string ;
   sh:minCount 1 ;
   sh:maxCount 1
 ] .
 ```
 
-Hot's shape checks the fields using their applicable RDF properties. The
-`label` constraint accepts either `ex:Target.label` or `ex:Hot.label`; the
-property list is abbreviated to these types.
+Both Target and Hot store the field under `tag:label`. Hot's shape checks that value.
 
 Removing `label` makes the nested `value` invalid: Hot requires a string field
 named `label`, even though the default does not participate in sugar matching.
@@ -250,30 +244,29 @@ a stored `spec` Ref for each address:
 ```turtle
 ex:person1 a xetoRdf:Record, ex:Person ;
   sys:spec ex:Person ;
-  ex:Person.address [
+  tag:address [
     a ex:Address ;
     sys:spec ex:Address ;
-    ex:Address.city "Richmond"^^xsd:string
+    tag:city "Richmond"^^xsd:string
   ] ;
-  ex:Person.postalAddress [
+  tag:postalAddress [
     a ex:PostalAddress ;
     sys:spec ex:PostalAddress ;
-    ex:Address.city "Richmond"^^xsd:string
+    tag:city "Richmond"^^xsd:string
   ] .
 ```
 
 The inline address below omits `spec`. The `address: Address` slot above
-supplies the type, so the exporter uses `ex:Address` as the RDF class and
-`ex:Address.city` as the property for `city`.
+supplies the RDF class `ex:Address`.
 
 ```trio
 address: {city:"Richmond"}
 ```
 
 ```turtle
-ex:person1 ex:Person.address [
+ex:person1 tag:address [
   a ex:Address ;
-  ex:Address.city "Richmond"^^xsd:string
+  tag:city "Richmond"^^xsd:string
 ] .
 ```
 
@@ -288,9 +281,9 @@ address: {id:42 city:"Here"}
 ```
 
 ```turtle
-ex:person1 ex:Person.address [
+ex:person1 tag:address [
   a ex:Address ; xetoRdf:sourceId "4.2E1"^^xsd:double ;
-  ex:Address.city "Here"^^xsd:string
+  tag:city "Here"^^xsd:string
 ] .
 ```
 
@@ -322,16 +315,16 @@ collection, so the exporter also describes the lookup record once at its IRI.
 ```
 
 ```turtle
-ex:person1 ex:Person.address [
+ex:person1 tag:address [
   a ex:Address ;
   sys:spec ex:Address ;
   xetoRdf:sourceId ex:address1 ;
-  ex:Address.city "Richmond"^^xsd:string
+  tag:city "Richmond"^^xsd:string
 ] .
 
 ex:address1 a xetoRdf:Record, ex:Address ;
   sys:spec ex:Address ;
-  ex:Address.city "Richmond"^^xsd:string .
+  tag:city "Richmond"^^xsd:string .
 ```
 
 Runtime input can supply different values under the same id. For example,

@@ -25,10 +25,10 @@ Reading : Dict {
 
 ```turtle
 ex:reading1 a xetoRdf:Record, ex:Reading ;
-  ex:Reading.label "5"^^xsd:string ;
-  ex:Reading.count "5"^^xsd:integer ;
-  ex:Reading.value "5.0"^^xsd:double ;
-  ex:Reading.ratio "0.5"^^xsd:double .
+  tag:label "5"^^xsd:string ;
+  tag:count "5"^^xsd:integer ;
+  tag:value "5.0"^^xsd:double ;
+  tag:ratio "0.5"^^xsd:double .
 ```
 
 The same type mapping selects the SHACL datatype:
@@ -56,7 +56,7 @@ the magnitude and unit of the quantity value.
 
 ```turtle
 ex:Sensor-fields sh:property [
-  sh:path ex:Sensor.reading ;
+  sh:path tag:reading ;
   sh:minCount 1 ; sh:maxCount 1 ;
   sh:or (
     [ sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ]
@@ -96,7 +96,7 @@ Sensor : Dict {
 ```turtle
 ex:Sensor-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Sensor.sampleInterval ;
+    sh:path tag:sampleInterval ;
     sh:datatype xsd:integer ;
     sh:minInclusive 1 ;
     sh:maxInclusive 60 ;
@@ -119,7 +119,7 @@ Asset : Dict {
 ```turtle
 ex:Asset-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Asset.dis ;
+    sh:path tag:dis ;
     sh:datatype xsd:string ;
     sh:minLength 2 ;
     sh:maxLength 40 ;
@@ -142,14 +142,14 @@ Thing : Dict {
 ```turtle
 ex:Thing-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Thing.fixed ;
+    sh:path tag:fixed ;
     sh:datatype xsd:string ;
     sh:hasValue "ok"^^xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path ex:Thing.label ;
+    sh:path tag:label ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -178,10 +178,10 @@ Sensor : Dict {
 
 ```turtle
 ex:sensor1 a xetoRdf:Record, ex:Sensor ;
-  ex:Sensor.dis "Zone Temp"^^xsd:string ;
-  ex:Sensor.priority "5"^^xsd:integer ;
-  ex:Sensor.enabled "true"^^xsd:boolean ;
-  ex:Sensor.commissioned "2026-07-19"^^xsd:date .
+  tag:dis "Zone Temp"^^xsd:string ;
+  tag:priority "5"^^xsd:integer ;
+  tag:enabled "true"^^xsd:boolean ;
+  tag:commissioned "2026-07-19"^^xsd:date .
 ```
 
 # Custom Scalar Datatypes
@@ -237,7 +237,7 @@ ordinary cardinality rules.
 ```turtle
 ex:Asset-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Asset.code ;
+    sh:path tag:code ;
     sh:datatype ex:Code ;
     sh:pattern "[A-Z]{2}" ;
     sh:minCount 1 ;
@@ -267,7 +267,7 @@ ex:FourCharacterCode a rdfs:Datatype ;
 
 ex:Asset-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Asset.code ;
+    sh:path tag:code ;
     sh:datatype ex:FourCharacterCode ;
     sh:and (
       [ sh:pattern "[A-Z]+" ]
@@ -301,7 +301,7 @@ ex:Code a rdfs:Datatype ;
 
 ex:FixedAsset-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:FixedAsset.code ;
+    sh:path tag:code ;
     sh:datatype ex:Code ;
     sh:pattern "[A-Z]{2}" ;
     sh:hasValue "AB"^^ex:Code ;
@@ -326,7 +326,7 @@ Using the `Code` and `Asset` declarations above:
 
 ```turtle
 ex:asset1 a xetoRdf:Record, ex:Asset ;
-  ex:Asset.code "AB"^^ex:Code .
+  tag:code "AB"^^ex:Code .
 ```
 
 For a slot declared with a custom scalar type, the slot's effective type
@@ -355,10 +355,10 @@ Envelope : Dict {
 
 ```turtle
 ex:coded a xetoRdf:Record, ex:Envelope ;
-  ex:Envelope.value "AB"^^ex:Code .
+  tag:value "AB"^^ex:Code .
 
 ex:plain a xetoRdf:Record, ex:Envelope ;
-  ex:Envelope.value "AB"^^xsd:string .
+  tag:value "AB"^^xsd:string .
 ```
 
 The export input must preserve a custom scalar value's type information.
@@ -436,7 +436,7 @@ An enum slot checks the datatype and allows the keys listed in `sh:in`.
 ```turtle
 ex:Card-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Card.suit ;
+    sh:path tag:suit ;
     sh:datatype ex:Suit ;
     sh:in ("clubs"^^ex:Suit "diamonds"^^ex:Suit) ;
     sh:minCount 1 ;
@@ -462,7 +462,7 @@ The vocabulary declarations are unchanged. Only the `sh:in` values differ:
 ```turtle
 ex:Card-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Card.suit ;
+    sh:path tag:suit ;
     sh:datatype ex:Suit ;
     sh:in ("Clubs"^^ex:Suit "Diamonds"^^ex:Suit) ;
     sh:minCount 1 ;
@@ -490,7 +490,7 @@ In this Xeto declaration, the slot type tells the compiler to read `"clubs"` as 
 
 ```turtle
 ex:card1 a xetoRdf:Record, ex:Card ;
-  ex:Card.suit "clubs"^^ex:Suit ; tag:suit "clubs"^^ex:Suit .
+  tag:suit "clubs"^^ex:Suit .
 ```
 
 For the keyed definition, the instance and RDF literal use the explicit key:
@@ -503,7 +503,7 @@ For the keyed definition, the instance and RDF literal use the explicit key:
 
 ```turtle
 ex:card2 a xetoRdf:Record, ex:Card ;
-  ex:Card.suit "Clubs"^^ex:Suit ; tag:suit "Clubs"^^ex:Suit .
+  tag:suit "Clubs"^^ex:Suit .
 ```
 
 A runtime record that stores a string keeps its string datatype. For example,

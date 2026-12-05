@@ -7,15 +7,13 @@ library resource as an `owl:Ontology` and may use `owl:imports` as packaging
 metadata, but these statements are not required for vocabulary, SHACL, or
 instance-profile conformance.
 
-Each value-bearing Xeto slot becomes an RDF property that connects an instance
-to a value. For example, `siteRef` connects an equipment instance to its site:
+Use the shared field name to link a record to its stored value. For example, `siteRef` connects an equipment instance to its site:
 
 ```turtle
-lib:equip1 lib:Equip.siteRef lib:site1 .
+lib:equip1 tag:siteRef lib:site1 .
 ```
 
-The vocabulary export also describes that property so RDF tools can recognize
-and display it:
+The vocabulary gives the slot declaration its own IRI and label:
 
 ```turtle
 lib:Equip.siteRef a rdf:Property ;
@@ -95,7 +93,7 @@ temperature quantity kind:
 ```turtle
 lib:Sensor a sh:NodeShape ;
   sh:property [
-    sh:path lib:Sensor.unit ;
+    sh:path tag:unit ;
     sh:class qudt:Unit ;
     sh:node [
       sh:property [

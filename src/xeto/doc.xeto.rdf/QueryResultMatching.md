@@ -112,9 +112,9 @@ Their relevant RDF is:
 
 ```turtle
 ex:baseRecord a xetoRdf:Record, ex:Base ;
-  xetoRdf:hasMarker ex:Base.required, ex:Base.other .
+  xetoRdf:hasMarker tag:required, tag:other .
 ex:bothRecord a xetoRdf:Record, ex:Both ;
-  xetoRdf:hasMarker ex:Base.required, ex:Other.other .
+  xetoRdf:hasMarker tag:required, tag:other .
 ```
 
 | Starting record | Selected by `both`? |
@@ -238,7 +238,7 @@ The relevant instance RDF is:
 
 ```turtle
 ex:candidate a xetoRdf:Record, ex:Base ;
-  xetoRdf:hasMarker ex:Base.required, tag:required, ex:Base.hot, tag:hot .
+  xetoRdf:hasMarker tag:required, tag:hot .
 ```
 
 `candidate` is declared as `Base`, not `Sweet`. It still matches `of:Sweet`

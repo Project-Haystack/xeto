@@ -23,7 +23,7 @@ The `Batch` record shape applies `ex:Batch-fields` through `sh:node`. See
 ```turtle
 ex:Batch-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Batch.names ;
+    sh:path tag:names ;
     # The required names slot holds one list.
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -158,14 +158,14 @@ stored in an ordinary slot. See [Object Slots](ObjectSlots.md#instance-data).
 
 ```turtle
 ex:batch1 a xetoRdf:Record, ex:Batch ;
-  ex:Batch.names ("alpha"^^xsd:string "beta"^^xsd:string) .
+  tag:names ("alpha"^^xsd:string "beta"^^xsd:string) .
 ```
 
 The parenthesized Turtle syntax is shorthand for an `rdf:first`/`rdf:rest`
 chain. The same collection can be written out as:
 
 ```turtle
-ex:batch1 ex:Batch.names _:names1 .
+ex:batch1 tag:names _:names1 .
 
 _:names1 rdf:first "alpha"^^xsd:string ;
   rdf:rest _:names2 .
@@ -177,22 +177,20 @@ _:names2 rdf:first "beta"^^xsd:string ;
 The final `rdf:rest rdf:nil` is implicit in the parenthesized form. A malformed
 chain that never reaches `rdf:nil` is not a well-formed RDF list.
 
-When an override exports one stored list through two slot properties, both
-properties point to the same list head. For example, if Register narrows
+An overridden list keeps one field name and one collection. For example, if Register narrows
 `Directory.items` from `List<of:Addr>` to `List<of:Special>`, the stored field
 
 ```trio
 items: [{spec:@example::Special city:"Here" note:"ok"}]
 ```
 
-produces these links:
+produces one list under `tag:items`:
 
 ```turtle
-ex:register ex:Directory.items _:items ;
-            ex:Register.items  _:items .
+ex:register tag:items _:items .
 _:items rdf:first [ a ex:Special ; sys:spec ex:Special ;
-                    ex:Addr.city "Here"^^xsd:string ; ex:Special.note "ok"^^xsd:string ] ;
+                    tag:city "Here"^^xsd:string ; tag:note "ok"^^xsd:string ] ;
         rdf:rest rdf:nil .
 ```
 
-An empty list uses `rdf:nil` for both properties.
+An empty list uses `tag:items rdf:nil`.

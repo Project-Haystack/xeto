@@ -35,8 +35,8 @@ Bridge: Dict { next: Ref? }
 The RDF excerpt shows both `next` links.
 
 ```turtle
-ex:a ex:Holder.next ex:b ; tag:next ex:b .
-ex:b ex:Bridge.next ex:t ; tag:next ex:t .
+ex:a tag:next ex:b .
+ex:b tag:next ex:t .
 ```
 
 The SELECT below binds the starting record and applies the `of:Target` filter.
@@ -63,7 +63,7 @@ For an ordinary field, use the [shared property](Mappings.md#instance-data)
 from `via`. For example, `via:"next"` uses `tag:next`.
 
 In the [worked example](#worked-example), `ex:Holder.next` and `ex:Bridge.next`
-identify separate slot declarations. Both links also use `tag:next`, so the
+identify separate slot declarations. Both records use `tag:next`, so the
 same SPARQL path works across record types, even on records whose spec does not
 declare `next`.
 
@@ -273,28 +273,20 @@ Queries: Dict {
 }
 ```
 
-Runtime records may have IDs that equal type names. These runtime records are
-shown in Trio; library instance declarations cannot reuse a type's name:
+The runtime record `reading` stores a Ref to its type:
 
 ```trio
 id: @example.spec::reading
 spec: @example.spec::Child
 hit
----
-id: @example.spec::Child
-spec: @example.spec::Base
-hit
 ```
 
-Their instance RDF is:
+Its instance RDF is:
 
 ```turtle
 ex:reading a xetoRdf:Record, ex:Child ;
   sys:spec ex:Child ;
-  xetoRdf:hasMarker ex:Base.hit .
-ex:Child a xetoRdf:Record, ex:Base ;
-  sys:spec ex:Base ;
-  xetoRdf:hasMarker ex:Base.hit .
+  xetoRdf:hasMarker tag:hit .
 ```
 
 Use the following `[traversal]` fragments in the
@@ -308,15 +300,17 @@ Use the following `[traversal]` fragments in the
 | Inverse of `via:"spec"` | One | `?subject ^sys:spec ?result .` |
 | Inverse of `via:"spec+"` | One or more | `?subject (^sys:spec)+ ?result .` |
 
-Starting at `reading`, both forward Queries return the runtime record `Child`.
-The repeated path also reaches `ex:Base`, where only a schema definition exists,
-so `ex:Base` is excluded by the template's record check.
+The graph contains `ex:reading sys:spec ex:Child`. Only `ex:reading` is a lookup record.
 
-Starting at the runtime record `Child`, both inverse Queries return `reading`.
-The stored `spec` link from `reading` points to `Child`. The fact that `Child`
-is a subtype of `Base` is what makes `reading` match `of:Base`.
+| Start at | Query | Outcome |
+| --- | --- | --- |
+| `ex:reading` | `via:"spec"` or `via:"spec+"` | Returns `[]`. The `sys:spec` link reaches `ex:Child`, which exists only as a schema definition. |
+| `ex:Child` | Either inverse Query | Fails Input Validation because there is no lookup record at `ex:Child`. |
+
+Adding a lookup record with `id: @example.spec::Child` is an
+[export error](Foundations.md#project-record-ids) because that ID already names a spec.
+For an inverse Query that returns records, see the
+[`equipRef` example](#repeated-inverse-traversal), where starting at `equip1` returns both `p1` and `p2`.
 
 The [input shape for `transitive`](QueryInputValidation.md#spec-reference-paths)
-shows the checks for `reading`. See
-[Instance Data and Schema Vocabulary](QueryResultValidation.md#instance-data-and-schema-vocabulary)
-for the graph rules when validating the returned `ex:Child` against Base.
+shows the checks for `reading`.

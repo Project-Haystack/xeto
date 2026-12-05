@@ -124,7 +124,7 @@ validation, which accepts entries in an instance dictionary that are not
 declared as slots while continuing to validate every recognized slot. This is
 general dictionary behavior, not a special case for mixins or marker tags.
 
-For example, a `Person` shape can require `base:Person.dis` and still accept an
+For example, a `Person` shape can require `tag:dis` and still accept an
 undeclared `nickname` entry. It continues to reject the instance if the required
 `dis` entry is missing or has the wrong type. The exporter therefore does not
 add `sh:closed true` unless a construct's mapping rule explicitly requires it.
@@ -265,6 +265,19 @@ error if the exporter cannot complete the check. If two distinct IDs map to one
 IRI, report both IDs, the shared IRI, and the project base URI.
 Allow repeated references to the same ID.
 
+Reject a lookup record whose own ID is also the full ID of a spec in the
+resolved namespace. This check applies with any project base URI. For a
+library that defines `example::Pump`:
+
+| Record field | Export |
+| --- | --- |
+| `id: @example::Pump` | Error. The record would use the spec's ID. |
+| `id: @Pump` | Allowed with a distinct project IRI. |
+| `spec: @example::Pump` | Allowed. The record points to its type. |
+
+An ordinary Ref can also point to a spec. Only the lookup record's own
+`id` is subject to this rule.
+
 ## Turtle-safe names and values
 
 Turtle uses characters such as quotes and backslashes as syntax. When those
@@ -286,7 +299,7 @@ on the next line"""> {
 ex:Record a sh:NodeShape ;
   rdfs:comment "A \"quoted\" state\non the next line"@en ;
   sh:property [
-    sh:path ex:Record.state ;
+    sh:path tag:state ;
     sh:in ("line\n\"quoted\"\\slash Ω"^^xsd:string) ;
   ] .
 ```
@@ -323,9 +336,9 @@ Reading : Dict {
 
 ```turtle
 ex:reading1 a xetoRdf:Record, ex:Reading ;
-  ex:Reading.value "0.1"^^xsd:double ;
-  ex:Reading.ratio "1.0E-7"^^xsd:double ;
-  ex:Reading.count "5"^^xsd:integer .
+  tag:value "0.1"^^xsd:double ;
+  tag:ratio "1.0E-7"^^xsd:double ;
+  tag:count "5"^^xsd:integer .
 ```
 
 The source spelling `0.10000000000000001` resolves to the same binary value as
