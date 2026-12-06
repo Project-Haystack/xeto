@@ -65,7 +65,7 @@ An **execution request** supplies the following inputs for running a Xeto Query.
 | Query definition | The Xeto Query slot to execute, such as `ex::Holder.direct`. See [Query Slot Mapping](QuerySlots.md#shacl-validation) for the slot's representation in schema SHACL. |
 | Starting record | The RDF IRI of the record from which traversal starts. |
 | Instance graph | The records to search, exported using the [instance profile](Overview.md). |
-| [Resolved namespace](Foundations.md#namespace) | The library definitions, [concrete versions](Foundations.md#concrete-library-versions), and active mixins used for the instance export. Translate the Xeto Query in this namespace. |
+| [Resolved namespace](Foundations.md#xeto-namespace) | The library definitions, [concrete versions](Foundations.md#concrete-library-versions), and active mixins used for the instance export. Translate the Xeto Query in this namespace. |
 | Validate results | Boolean: run Result Validation when `true`; skip it when `false`. |
 | Validation vocabulary | When requesting Result Validation, supply the schema and external vocabulary the result shape uses, including QUDT definitions for unit-bearing values. |
 

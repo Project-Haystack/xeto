@@ -42,7 +42,7 @@ RDF namespace.
 The Haxall exporter also writes two statements about the top of the hierarchy:
 
 - `sys:Class rdfs:subClassOf rdfs:Class` identifies the class of exported Xeto
-  specs. Haxall declares `sys:Class` as both an `rdfs:Class` and a `sh:NodeShape`.
+  specs. For example, `ex:Person a sys:Class` identifies `Person` as a Xeto spec.
 - `sys:Obj rdfs:subClassOf rdfs:Resource` gives the root Xeto type an RDF
   superclass. `Obj` has no Xeto base type.
 
@@ -152,10 +152,14 @@ would reject both. The `sh:or` lets the inline address pass the class-targeted
 shape so its containing slot can apply `ex:Address-fields`. The class-targeted
 shape applies `ex:SpecialAddress-fields` to `home`.
 
-The schema excerpt shows the class and field shapes for all three specs.
+The excerpt combines vocabulary and SHACL statements for all three specs.
+The vocabulary declares `sys:Class` and `rdfs:Class`. SHACL declares
+`sh:NodeShape` for the shape that validates the class's instances. Both
+profiles use the same IRI because the class and shape come from the same Xeto
+spec.
 
 ```turtle
-ex:Address a rdfs:Class, sh:NodeShape ;
+ex:Address a sys:Class, rdfs:Class, sh:NodeShape ;
   rdfs:subClassOf sys:Dict ;
   sh:targetClass ex:Address ;
   sh:or (
@@ -171,7 +175,7 @@ ex:Address-fields a sh:NodeShape ;
     sh:minCount 1 ; sh:maxCount 1
   ] .
 
-ex:Person a rdfs:Class, sh:NodeShape ;
+ex:Person a sys:Class, rdfs:Class, sh:NodeShape ;
   rdfs:subClassOf sys:Dict ;
   sh:targetClass ex:Person ;
   sh:or (
@@ -194,7 +198,7 @@ ex:Person-fields a sh:NodeShape ;
     sh:minCount 1 ; sh:maxCount 1
   ] .
 
-ex:SpecialAddress a rdfs:Class, sh:NodeShape ;
+ex:SpecialAddress a sys:Class, rdfs:Class, sh:NodeShape ;
   rdfs:subClassOf ex:Address ;
   sh:targetClass ex:SpecialAddress ;
   sh:or (
@@ -299,36 +303,42 @@ for the instance mapping.
 
 ## Instance Data
 
-A record available for lookup uses its Xeto id as its subject IRI. A library
-instance uses its library's versioned namespace. An unqualified runtime id
-uses the [project's base URI](Foundations.md#project-record-ids). The same mapping applies when that
-id appears in a Ref or as a nested dictionary's `xetoRdf:sourceId`.
+Each ordinary stored value becomes one RDF triple. Use the record's IRI as the
+subject, [`tag:`](Foundations.md#namespaces-and-iris) plus the URI-encoded field
+name as the property, and the exported value as the object. The same rule
+applies to inherited, overridden, and undeclared fields, including fields in
+inline Dicts.
 
-Write a stored field once, under the shared tag for its name. For example:
+**Xeto**
+
+```xeto
+@site1: Site { site }
+@equip1: Equip { dis: "AHU-1", siteRef: @site1 }
+```
+
+**RDF for `siteRef`**
 
 ```turtle
 ex:equip1 tag:siteRef ex:site1 .
 ```
 
-The vocabulary still describes the slot as `ex:Equip.siteRef`. Equip's shape
-checks `tag:siteRef` against the constraints of that slot.
+Xeto Queries follow fields by name, so `via:"siteRef"` follows `tag:siteRef`
+across record types. See the [worked traversal example](QueryTraversal.md#worked-example).
+The vocabulary names the slot `ex:Equip.siteRef`, and Equip's shape applies that
+slot's constraints to `tag:siteRef`.
 
-- Append the URI-encoded field name to `http://xeto.dev/rdf/tag#`. This
-  applies to inherited, overridden, and undeclared fields, including fields
-  inside inline Dicts.
-- For a MultiRef, write one link per distinct target. For an explicitly empty
-  MultiRef, write `xetoRdf:emptyMultiRef tag:name`.
-- For a Marker, write `xetoRdf:hasMarker tag:name`. An absent field adds no triples.
-- Use the existing mappings for `id` (record identity) and `spec` (`sys:spec`).
-  A computed Query or Choice selection does not create a stored field.
-  If a record stores a value under a Choice slot's name, export it under the
-  shared tag, even when the Choice selects nothing. For each
-  [selected member](MarkersAndChoices.md#choices), emit a link through the
-  Choice slot property.
+The mappings for [MultiRefs](References.md#instance-data),
+[Markers](MarkersAndChoices.md#instance-data), and
+[Choice selections](MarkersAndChoices.md#choices) show how those fields use
+shared tags.
 
 Each lookup record carries the RDF class `xetoRdf:Record`
 and its effective spec. Ordinary Refs and Query execution use `xetoRdf:Record`
 to recognize records available for lookup.
+
+In the full example below, the [record ID](Foundations.md#namespaces-and-iris)
+supplies the subject IRI, and the [`spec` Ref](#the-spec-field) supplies the
+`sys:spec` link.
 
 ```xeto
 @site1: Site {
@@ -398,10 +408,8 @@ nested Dicts.
 ### Effective Instance Values
 
 Before exporting an instance, the exporter looks up the complete definition of
-its spec in the active namespace. That definition includes inherited and global
-slots, defaults supplied by Xeto, implied markers, choices, and slots added by
-mixins. Using it ensures that RDF export interprets each entry the same way as
-Xeto validation.
+its spec in the active namespace. Using that definition ensures that RDF export
+interprets each entry the same way as Xeto validation.
 
 During RDF export, each compiled Xeto instance is resolved against its effective
 spec. Required default values and implied markers from that spec are included
@@ -436,11 +444,9 @@ ex:defaults1 a xetoRdf:Record, ex:Defaults ;
   xetoRdf:hasMarker tag:implied .
 ```
 
-This rule is the same for strings and other scalars, enums, units, references,
-nested dictionaries, lists, and Choices. It also applies to defaults inherited
-from a base spec, declared by a global slot, or contributed by a mixin. The
-exporter writes such a default only when it is present in the resolved instance
-values.
+The same rule applies to defaults inherited from a base spec, declared by a
+global slot, or contributed by a mixin. The exporter writes such a default only
+when it is present in the resolved instance values.
 
 ### Undeclared Fields
 

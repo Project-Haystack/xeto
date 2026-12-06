@@ -1,12 +1,11 @@
-# Mapping Context
+The namespace, effective spec definitions, and resolved library versions
+determine what an exporter maps.
 
-The namespace, effective spec definitions, and resolved library versions determine what an exporter maps.
-
-## Namespace
+# Xeto Namespace
 
 Xeto resolves names within a namespace: the set of libraries and exact library
-versions currently in use. RDF export uses that same namespace so a name refers
-to the same definition in Xeto and RDF.
+versions currently in use. RDF export uses the library and version that Xeto
+resolved to form the IRI. See [Concrete Library Versions](#concrete-library-versions).
 
 A qualified name identifies its library directly. For example,
 `base.people::Person` refers to `Person` from `base.people`, even when other
@@ -22,7 +21,7 @@ name `Person` therefore has one match and resolves to `base.people::Person`. If
 `app.people` also declared its own `Person`, the simple name would be ambiguous;
 neither library would automatically take priority.
 
-## Complete Spec Definition
+# Complete Spec Definition
 
 An exporter does not translate each Xeto source file in isolation. It exports
 the complete definition of each spec as it exists in the current namespace.
@@ -49,8 +48,8 @@ Org : Dict
 ```
 
 In a namespace containing only `base.people`, the RDF shape for `Person`
-contains the `dis` constraint. In a namespace that also contains `app.people`,
-the same `Person` shape contains both `dis` and `orgRef` constraints. The mixin
+contains constraints for `dis`. In a namespace that also contains `app.people`,
+the same `Person` shape contains constraints for `dis` and `orgRef`. The mixin
 does not become a separate RDF class; it changes the exported shape of
 `base.people::Person` in that namespace.
 
@@ -58,7 +57,7 @@ The [Mixins](TypeComposition.md#mixins) section describes how the contributed `o
 its `app.people` identity in RDF without creating a separate `app.people::Person`
 class.
 
-## Concrete Library Versions
+# Concrete Library Versions
 
 A library declares its dependencies as library names plus acceptable version
 ranges. When that library is compiled, its namespace contains concrete library
@@ -106,7 +105,9 @@ file. Combining them does not change their IRIs or mapping rules.
 A spec's RDF class and its class-targeted SHACL shape share the same IRI.
 
 ```turtle
+# base:Person names both the RDF class and the SHACL shape.
 base:Person a rdfs:Class, sh:NodeShape ;
+  # Apply this shape to instances of the Person class.
   sh:targetClass base:Person ;
   sh:or (
     [ sh:not [ sh:class xetoRdf:Record ] ]
@@ -118,8 +119,8 @@ The targeted shape applies `base:Person-fields` to Person lookup records.
 An enclosing slot can apply the same field shape to an inline Person.
 See [Reusable Field Shapes](Mappings.md#reusable-field-shapes).
 
-SHACL calls this an **open shape**: it validates the predicates named by the
-shape and ignores other predicates on the same instance. This matches Xeto
+SHACL calls this an **open shape**. It validates the predicates named by the
+shape and ignores extra properties on the same instance. This matches Xeto
 validation, which accepts entries in an instance dictionary that are not
 declared as slots while continuing to validate every recognized slot. This is
 general dictionary behavior, not a special case for mixins or marker tags.
@@ -131,7 +132,8 @@ add `sh:closed true` unless a construct's mapping rule explicitly requires it.
 
 # Namespaces and IRIs
 
-Every Xeto library version has this RDF namespace IRI:
+The RDF namespace IRI for a [concrete Xeto library version](#concrete-library-versions)
+has this form.
 
 ```text
 http://xeto.dev/rdf/{lib-name}-{version}#
@@ -146,7 +148,6 @@ For example, version `5.0.0` of `ph.points` uses:
 http://xeto.dev/rdf/ph.points-5.0.0#
 ```
 
-The namespace IRI uses the concrete version selected by the Xeto namespace.
 The full library name is copied as written, including dots. For example,
 `lib.name` appears as `lib.name-1.2.3` in its versioned namespace.
 
@@ -209,8 +210,10 @@ this specification:
 @prefix ex:   <http://xeto.dev/rdf/example-1.0.0#> .
 ```
 
-`tag:next` identifies the Xeto tag named `next` on any record.
-`ex:Holder.next` identifies the `next` slot declared by `Holder`.
+- `tag:next` is the shared RDF property for the Xeto field `next` on any record type.
+  - In instance data, `tag:` properties link instances to their field values.
+    See [Instance Data](Mappings.md#instance-data) for the export rules.
+- `ex:Holder.next` identifies the `next` slot declared by `Holder`.
 
 The `sys.rdf` library includes an optional
 [Turtle vocabulary](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/vocabulary.ttl)
@@ -311,6 +314,8 @@ newline, quote, and backslash characters. An RDF reader recovers the original
 values. Unicode characters such as `Ω` retain their value. The same escaping
 rule applies to language-tagged labels and documentation.
 
+### Writing Numbers
+
 Haystack stores a `Number` as a binary floating-point value with an optional
 unit. Xeto `Float` is the unitless subtype of `Number`; it does not introduce a
 different numeric representation. Both types therefore map to `xsd:double`.
@@ -349,6 +354,8 @@ may be used for very small or large values.
 cannot be a `minVal` or `maxVal` because it has no numeric order. A malformed
 number is an export error; the exporter does not copy a valid-looking numeric
 prefix from an invalid value.
+
+### Writing Instance IDs in Turtle
 
 Most Xeto names can be written using a Turtle prefix. If a legal Xeto instance
 id is not safe in that short form, the exporter writes the same name as a full

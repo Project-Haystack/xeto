@@ -71,6 +71,18 @@ check all required fields, value types, and invariants, including inherited
 requirements, using the SHACL rules in the
 [mapping chapters](doc.xeto.rdf::index).
 
+When the result type requires a Choice, check which members the returned
+record's stored fields select. For example, suppose the result type requires
+`mode: Mode` and the returned record declares `mode: Obj?`.
+
+| Fields on the returned record | Result Validation |
+| --- | --- |
+| `mode: @example::AutoMode` | Fails. The Ref supplies no selecting field. |
+| `autoMode` | Passes. The marker selects `AutoMode`. |
+
+Apply the [Choice rules](MarkersAndChoices.md) for more specific members,
+optional slots, and `multiChoice`.
+
 # Instance Data and Schema Vocabulary
 
 Supply the vocabulary needed to check the returned values. For example, a

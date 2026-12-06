@@ -112,6 +112,17 @@ For example, `[{id:@home city:"Here"}]` supplies an inline Addr. Supplying
 `[@home]` instead gives the list a Ref item and fails even when `@home`
 resolves to a valid Addr.
 
+When a mixin adds `hot: Marker?` to `Sample`, the RDF exporter requires a
+Marker in both positions. Native Xeto currently treats a quoted checkmark
+differently:
+
+| Input | Native Xeto validation | RDF export |
+| --- | --- | --- |
+| `child: {hot:"✓"}` in a `child: Sample` slot | Passes | Fails |
+| `children: [{hot:"✓"}]` in a `children: List<of:Sample>` slot | Fails | Fails |
+
+With a genuine Marker (`{hot}`), both positions pass in Xeto and export to RDF.
+
 For a sugar item type, the second alternative uses the same fitting predicate
 as a [nested sugar slot](ObjectSlots.md#nested-sugar-types). For scalar items
 encoded as literals, the shape uses `sh:datatype`.

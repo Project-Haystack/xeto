@@ -1,6 +1,6 @@
 Xeto defines a standard mapping of specs and instance data to RDF 1.1. The
-mapping uses RDFS for vocabulary relationships, SHACL Core for validation, and
-QUDT identifiers for units and quantity kinds.
+mapping uses RDFS to describe classes, properties, and their relationships,
+SHACL Core for validation, and QUDT identifiers for units and quantity kinds.
 
 This chapter defines three profiles. A profile is a group of related mapping
 rules that an exporter can support:
@@ -44,8 +44,9 @@ a separate nominal type-membership check.
 In this specification, ordinary validation uses the record's declared spec.
 Optional Query Result Validation uses the Query's `of` spec after selection has
 established fitting, including structural sugar matching. In both workflows,
-SHACL checks the applicable field requirements. A matching record can still
-have missing or invalid fields; see
+SHACL checks the applicable field requirements. A record that matches during
+Result Selection can still have missing or invalid fields. Field validation
+is a separate step. See
 [Type Matching and Field Validation](Mappings.md#type-matching-and-field-validation).
 
 # Conformance
@@ -65,9 +66,9 @@ An RDF export conforms to:
   each instance included in the export.
 
 Although this specification aims to cover all Xeto constructs, some do not yet
-have a mapping; see [Deferred Mappings](Deferred.md). Conformance is
-fail-closed, an exporter must reject an unsupported construct rather than
-silently omit it or emit weaker RDF or SHACL.
+have a mapping. Conformance is fail-closed. Unless [Deferred Mappings](Deferred.md)
+explicitly permits export, an exporter must reject an unsupported construct
+rather than silently omit it or emit weaker RDF or SHACL.
 
 Another exporter may support any combination of these profiles and may include
 additional descriptive RDF statements. Those additions must not conflict with
@@ -96,7 +97,7 @@ name, option name, file layout, or named-graph layout is required.
 
 This mapping does not require:
 
-- OWL inference;
+- a separate RDFS or OWL inference step.
 - stored inverse relationship triples;
 - byte-for-byte Turtle compatibility between exporters;
 - copying complete external ontologies into every export; or

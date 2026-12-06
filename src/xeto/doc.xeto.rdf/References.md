@@ -198,7 +198,8 @@ ex:Holder-fields a sh:NodeShape ;
 
 The presence test uses the same `tag:hot` on every record. It accepts a
 stored property value, a Marker, or an explicitly
-stored [empty MultiRef](#empty-multirefs).
+stored [empty MultiRef](#empty-multirefs). A computed Choice selection alone
+does not establish [stored-field presence](QueryResultMatching.md#sugar-matching).
 Invariant requirements instead compare the stored value with the required
 value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
 to reference fitting; the output here is a SHACL constraint, not a Query.
@@ -209,8 +210,8 @@ computed subclass relationships or apply the target's full validation shape.
 
 # Instance Data
 
-A `Ref` becomes one object IRI. A `MultiRef` becomes one triple per referenced
-IRI using the same property.
+A `Ref` becomes one object IRI. A `MultiRef` becomes one triple per distinct
+target IRI using the same property.
 
 ```xeto
 Site : Dict

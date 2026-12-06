@@ -26,7 +26,7 @@ define error codes or prescribe programming-language error types.
 - `List` item types for units and refs, and nested `List` values, pending a
   complete instance and validation mapping.
 - Lists containing Refs outside a declared `MultiRef` slot. This includes
-  `Obj` slots, undeclared fields, and values stored under a Choice slot's name.
+  `Obj` slots and undeclared fields.
   A `MultiRef` declaration tells the exporter to write one link per Ref.
 - Direct `Scalar` slots, pending a SHACL mapping for the abstract family of
   special and custom representations. Concrete custom scalars use the mapping
@@ -42,6 +42,22 @@ define error codes or prescribe programming-language error types.
 Translating a Xeto `Query` into executable SPARQL and companion SHACL is
 specified separately from the three RDF export profiles. See
 [Query Execution](QueryExecution.md).
+
+# Air with Another Gas in a Single Choice
+
+For a single Choice, RDF validation rejects two selected members. Native
+Xeto makes one exception: it accepts exactly `ph::Air` and one other gas.
+Support for that exception is deferred pending clarification from Haxall.
+
+| Stored markers for `mode: ph::Gas` | Native Xeto validation | RDF validation |
+| --- | --- | --- |
+| `co2` | Passes | Passes |
+| `air co2` | Passes | Fails |
+| `co2 o2` | Fails | Fails |
+
+Export can still write the record. The failure occurs when SHACL checks
+the single Choice. A slot declared `multiChoice` already allows several
+members.
 
 # Qualified Ref Validation
 

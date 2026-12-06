@@ -203,21 +203,36 @@ test for each required marker and an `equal` test for each invariant the sugar
 declares or inherits from another sugar type. If the sugar has no required
 markers or invariants, the structural alternative checks only the anchor's type.
 
-`present(hot)` checks for a stored value, a Marker, or an
-[explicitly empty MultiRef](References.md#empty-multirefs). (For another field,
-substitute its [shared field IRI](QueryTraversal.md#resolving-a-field-name) for
-`tag:hot`.)
+`present(mode)` checks for a stored value, a Marker, or an
+[explicitly empty MultiRef](References.md#empty-multirefs). Suppose `Equip`
+is the only candidate type that computes a Choice named `mode`.
 
 ```sparql
 (
-  # An ordinary value is stored directly under tag:hot.
-  EXISTS { ?result tag:hot ?value . }
+  EXISTS {
+    ?result tag:mode ?value .
+    FILTER NOT EXISTS { ?result a ?type . VALUES ?type { ex:Equip } }
+  }
   || EXISTS {
     # A Marker or empty MultiRef names the field.
-    ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot .
+    ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:mode .
   }
 )
 ```
+
+A computed Choice selection does not count as a stored field. Suppose
+`Equip` declares `mode: Mode?` and `autoMode` selects `AutoMode`.
+Both rows below contain `tag:mode ex:AutoMode`.
+
+| Candidate | Stored fields | `present(mode)` |
+| --- | --- | --- |
+| `Equip` | `autoMode` | False. `mode` is computed. |
+| A record whose type declares no Choice named `mode` | `mode: @example::AutoMode` | True. The record stores a Ref. |
+
+For another field, substitute its [shared tag](QueryTraversal.md#resolving-a-field-name)
+and list every candidate type that computes that Choice, including through
+inheritance or a global. If no candidate type computes the field, omit
+the `FILTER NOT EXISTS` line.
 
 `equal(label, value)` checks for a value on `tag:label` that equals the
 invariant under Xeto's [value-equality rules](#invariant-values).

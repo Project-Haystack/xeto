@@ -46,44 +46,9 @@ The same type mapping selects the SHACL datatype:
 | `Uri` | `xsd:anyURI` |
 | `TimeZone` | `xsd:string` |
 
+A `Number` with a unit maps to a [QUDT quantity value](UnitsAndQuantities.md#instance-data).
+
 ## SHACL Validation
-
-A plain `Number` slot accepts a literal or a quantity value. For example, `20` maps to
-an `xsd:double`, and `20°C` maps to a `qudt:QuantityValue` with magnitude 20
-and the Celsius unit. Suppose `Sensor` declares `reading: Number <minVal:10>`.
-The first branch of `sh:or` checks the literal directly. The second checks
-the magnitude and unit of the quantity value.
-
-```turtle
-ex:Sensor-fields sh:property [
-  sh:path tag:reading ;
-  sh:minCount 1 ; sh:maxCount 1 ;
-  sh:or (
-    [ sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ]
-    [ sh:class qudt:QuantityValue ;
-      sh:node xetoRdf:QuantityUnitNameShape ;
-      sh:property [
-        sh:path qudt:numericValue ;
-        sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ;
-        sh:minCount 1 ; sh:maxCount 1
-      ] ;
-      sh:property [
-        sh:path qudt:unit ; sh:class qudt:Unit ;
-        sh:minCount 1 ; sh:maxCount 1
-      ]
-    ]
-  )
-] .
-```
-
-Both `20` and `20°C` pass. A slot that requires Celsius also checks for
-`unit:DEG_C`, as shown in [Units and Quantities](UnitsAndQuantities.md#units-and-quantities).
-
-`Float` is always unitless in Xeto and therefore never uses the QUDT quantity
-mapping. Number and Float share the same finite and special double values:
-`"NaN"^^xsd:double`, `"INF"^^xsd:double`, and `"-INF"^^xsd:double`. Negative
-zero retains its sign. `NaN` cannot be used for `minVal` or `maxVal` because it
-has no numeric order.
 
 Numeric `minVal` and `maxVal` map to inclusive bounds.
 
@@ -155,6 +120,45 @@ ex:Thing-fields a sh:NodeShape ;
     sh:maxCount 1 ;
   ] .
 ```
+
+### Numbers With and Without Units
+
+A plain `Number` slot accepts a literal or a quantity value. For example, `20` maps to
+an `xsd:double`, and `20°C` maps to a `qudt:QuantityValue` with magnitude 20
+and the Celsius unit. Suppose `Sensor` declares `reading: Number <minVal:10>`.
+The first branch of `sh:or` checks the literal directly. The second checks
+the magnitude and unit of the quantity value.
+
+```turtle
+ex:Sensor-fields sh:property [
+  sh:path tag:reading ;
+  sh:minCount 1 ; sh:maxCount 1 ;
+  sh:or (
+    [ sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ]
+    [ sh:class qudt:QuantityValue ;
+      sh:node xetoRdf:QuantityUnitNameShape ;
+      sh:property [
+        sh:path qudt:numericValue ;
+        sh:datatype xsd:double ; sh:minInclusive "10.0"^^xsd:double ;
+        sh:minCount 1 ; sh:maxCount 1
+      ] ;
+      sh:property [
+        sh:path qudt:unit ; sh:class qudt:Unit ;
+        sh:minCount 1 ; sh:maxCount 1
+      ]
+    ]
+  )
+] .
+```
+
+Both `20` and `20°C` pass. A slot that requires Celsius also checks for
+`unit:DEG_C`, as shown in [Units and Quantities](UnitsAndQuantities.md#units-and-quantities).
+
+`Float` is always unitless in Xeto and therefore never uses the QUDT quantity
+mapping. Number and Float share the same finite and special double values:
+`"NaN"^^xsd:double`, `"INF"^^xsd:double`, and `"-INF"^^xsd:double`. Negative
+zero retains its sign. `NaN` cannot be used for `minVal` or `maxVal` because it
+has no numeric order.
 
 ## Instance Data
 
@@ -417,9 +421,6 @@ Card : Dict {
 An ordinary enum defines an RDF datatype. Each value is a literal with the
 entry's key as its text and the enum's IRI as its datatype.
 
-`Unit` and [UnitQuantity](UnitsAndQuantities.md#standalone-unitquantity-values)
-use resource IRIs. `TimeZone` uses `xsd:string`.
-
 ```turtle
 ex:Suit a sys:Class, rdfs:Class, rdfs:Datatype ;
   rdfs:subClassOf sys:Enum ;
@@ -429,9 +430,13 @@ ex:Card.suit a rdf:Property ;
   rdfs:label "suit"@en .
 ```
 
+`Unit` and [UnitQuantity](UnitsAndQuantities.md#standalone-unitquantity-values)
+use resource IRIs. `TimeZone` uses `xsd:string`.
+
 ## SHACL Validation
 
-An enum slot checks the datatype and allows the keys listed in `sh:in`.
+For each slot that uses an ordinary enum, check the enum datatype with
+`sh:datatype` and list its allowed values in `sh:in`.
 
 ```turtle
 ex:Card-fields a sh:NodeShape ;

@@ -22,6 +22,10 @@ ex:Failure a sys:Class, rdfs:Class ;
   rdfs:subClassOf sys:Err ;
   rdfs:label "Failure"@en .
 
+ex:Envelope a sys:Class, rdfs:Class ;
+  rdfs:subClassOf sys:Dict ;
+  rdfs:label "Envelope"@en .
+
 ex:Envelope-fields a sh:NodeShape ;
   sh:property [
     sh:path tag:failure ;
@@ -172,6 +176,26 @@ The separate lookup record at `ex:home` also receives SpecialAddress's field
 checks and fails for missing `note`. A list slot with `of:Address` checks each
 item against Address in the same way.
 
+For a Choice, use the containing slot's contract to select members from the
+inline Dict's stored fields. For example:
+
+```xeto
+Mode: Choice
+AutoMode: Mode { autoMode }
+ManualMode: Mode { manualMode }
+Base: Dict { mode: Mode }
+Child: Base { mode: AutoMode }
+Envelope: Dict { child: Base }
+```
+
+| Value in `child: Base` | Field validation |
+| --- | --- |
+| `{spec:@example::Child autoMode}` | Passes. `Base.mode` selects one member. |
+| `{spec:@example::Child manualMode}` | Passes. `ManualMode` is a member of `Base.mode`. |
+| `{spec:@example::Child autoMode manualMode}` | Fails. Both markers select members of `Base.mode`, which allows only one. |
+
+The same rule applies to each item in `List<of:Base>`.
+
 ## Nested Sugar Types
 
 A nested slot typed as a sugar spec checks both
@@ -224,6 +248,18 @@ fitting does not apply Hot's full field validation; see
 
 Without a `spec` field, a nested dictionary can proceed directly to field
 validation. The missing type declaration alone does not cause failure.
+
+For a sugar example, suppose `Required` requires `mode: Mode`,
+`autoMode` selects `AutoMode`, and `Stored` declares `mode: Obj?`.
+`Stored` fits the sugar's anchor type, and both values carry its required
+`sweet` tag.
+
+| Value in `child: Required` | Field validation |
+| --- | --- |
+| `{spec:@example::Stored sweet mode:@example::AutoMode}` | Fails. The Ref supplies no selecting field. |
+| `{spec:@example::Stored sweet autoMode}` | Passes. The marker selects `AutoMode`. |
+
+Each item in `List<of:Required>` gets the same check.
 
 ## Instance Data
 

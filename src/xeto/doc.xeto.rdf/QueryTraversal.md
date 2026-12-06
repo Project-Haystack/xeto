@@ -67,6 +67,11 @@ identify separate slot declarations. Both records use `tag:next`, so the
 same SPARQL path works across record types, even on records whose spec does not
 declare `next`.
 
+In the [single-member Choice example](MarkersAndChoices.md#selecting-one-member),
+`via:"heatingProcess"` follows `tag:heatingProcess` from `equip1` to
+`ex:HotWaterHeating`. Result Selection returns no record because the link points
+to a member spec, and a [lookup record cannot use that spec's ID](Foundations.md#project-record-ids).
+
 # Forward and Repeated Traversal
 
 Forward traversal uses the shared RDF property for the field named by `via`.

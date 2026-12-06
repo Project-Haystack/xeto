@@ -63,13 +63,10 @@ ex:Asset xetoRdf:hasMarker ex:Asset.temporary .
 
 ex:Asset.temporary a sys:Marker ;
   rdfs:label "temporary"@en .
-
-ex:Asset a sh:NodeShape ;
-  sh:targetClass ex:Asset .
 ```
 
-The marker is part of the exported vocabulary, but an `Asset` instance may
-omit it because the shape has no `sh:hasValue tag:temporary` constraint.
+The optional `temporary` marker adds no field check. `Asset` has no other
+field checks, so the exporter emits no SHACL shape for this spec.
 
 ## Instance Data
 
@@ -110,8 +107,9 @@ A choice groups the members a slot can select.
 
 ## Vocabulary
 
-A choice root is a class, and every choice member is its subclass. Each member
-identifies the field names used to select it in Xeto.
+A choice root is a class, and every choice member is its subclass. The
+vocabulary uses `xetoRdf:hasMarker` to describe a member's marker declarations,
+including markers added by mixins.
 
 ```xeto
 HeatingProcess : Choice
@@ -160,12 +158,12 @@ Point : Dict {
 }
 ```
 
-The `Point.pointFunction` shape contains all three marker-bearing descendants:
+The lookup-record branch for `Point.pointFunction` permits all three marker-bearing descendants:
 
 ```turtle
-ex:Point-fields a sh:NodeShape ;
+[] sh:nodeKind sh:IRI ;
   sh:property [
-    sh:path ex:Point.pointFunction ;
+    sh:path tag:pointFunction ;
     sh:in (
       ex:ComputedSyntheticPointFunction
       ex:SensorPointFunction
@@ -186,11 +184,9 @@ under that branch. Members of sibling branches are not included in its
 
 ## SHACL Validation
 
-The vocabulary mapping above defines the choice root, member classes, and
-member-marker metadata. The validation mapping defines how a slot selects one
-or more of those members. A choice slot uses its ordinary slot property as an
-RDF-native relationship to the selected member. `sh:in` checks exact member
-IRIs; it does not treat the selected member as a nested object.
+A lookup record's shape checks the selected members on the Choice field's
+shared tag. An [inline Dict](ObjectSlots.md#nested-object-slots) checks the
+selecting fields against the type requested by its containing slot.
 
 ```xeto
 Equip : Dict {
@@ -198,10 +194,12 @@ Equip : Dict {
 }
 ```
 
+The lookup-record branch for `Equip` is:
+
 ```turtle
-ex:Equip-fields a sh:NodeShape ;
+[] sh:nodeKind sh:IRI ;
   sh:property [
-    sh:path ex:Equip.heatingProcess ;
+    sh:path tag:heatingProcess ;
     sh:in (ex:HotWaterHeating ex:SteamHeating) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -220,9 +218,29 @@ Choice cardinality follows the call-site metadata:
 Every value, including each value of a multi-choice slot, must appear in the
 `sh:in` list. The list contains all members visible in the active namespace.
 
+Native Xeto accepts `air co2` in a single gas Choice. RDF validation rejects
+that pair. See [Air with Another Gas in a Single Choice](Deferred.md#air-with-another-gas-in-a-single-choice).
+
+[Query Result Validation](QueryResultValidation.md#validating-sugar-results)
+checks which members the returned record's stored fields select for the requested type.
+
 ## Instance Data
 
-The selected choice member is the object of the choice slot property.
+Write one link under the Choice field's shared tag for each selected member.
+An optional Choice with no selection adds no link. The RDF excerpts below show
+the Choice links and the fields that select them.
+
+A Choice member matches when the record has all marker fields declared on the
+member or inherited from its base types. If a mixin adds `enabled` to
+`HotWaterHeating`, `hotWaterHeating` alone still selects that member.
+
+A matching child takes precedence over its parent. Matches from separate
+branches each produce a value. A single Choice allows at most one selection.
+A `multiChoice` allows several.
+
+### Selecting One Member
+
+On the `Equip` defined above, `hotWaterHeating` selects `HotWaterHeating`.
 
 ```xeto
 @equip1: Equip {
@@ -231,81 +249,112 @@ The selected choice member is the object of the choice slot property.
 ```
 
 ```turtle
-ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
+ex:equip1
+  # Computed Choice selection.
+  tag:heatingProcess ex:HotWaterHeating ;
+  # Stored marker that selects the member.
   xetoRdf:hasMarker tag:hotWaterHeating .
 ```
 
-For multi-choice, the subject has one property value for each selected member.
-For example:
+The [vocabulary](#vocabulary-1) describes the marker declaration on
+`HotWaterHeating`. If `Equip` declares `hotWaterHeating: Marker`, its shape
+requires `xetoRdf:hasMarker tag:hotWaterHeating`.
+
+### Selecting Multiple Members
+
+The `multiChoice` slot on `MultiFuelEquip` exports both selected members under
+`tag:heatingProcesses`.
 
 ```xeto
 MultiFuelEquip : Dict {
   heatingProcesses: HeatingProcess <multiChoice>
 }
 
-@boiler1: MultiFuelEquip {
+@multiFuel1: MultiFuelEquip {
   hotWaterHeating
   steamHeating
 }
 ```
 
 ```turtle
-ex:boiler1 a xetoRdf:Record, ex:MultiFuelEquip ;
-  ex:MultiFuelEquip.heatingProcesses ex:HotWaterHeating,
-                                      ex:SteamHeating .
+ex:multiFuel1
+  tag:heatingProcesses ex:HotWaterHeating, ex:SteamHeating ;
+  xetoRdf:hasMarker tag:hotWaterHeating, tag:steamHeating .
 ```
 
-The instance property points to the choice member IRI. The vocabulary graph
-connects that member to the Xeto marker that selects it:
+### Selecting With a Ref Field
 
-```turtle
-ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating .
-ex:HotWaterHeating xetoRdf:hasMarker ex:HotWaterHeating.hotWaterHeating .
-```
+Choice matching checks for the presence of the selecting field. Export each
+stored field using its value type. In this example, `hotWaterHeating` is a Ref
+and still selects `HotWaterHeating`.
 
-To find equipment whose selected member declares `hotWaterHeating`, follow
-the Choice property and check the member in the vocabulary graph:
+```xeto
+EquipWithRef : Dict {
+  heatingProcess: HeatingProcess
+  hotWaterHeating: Ref
+}
 
-```sparql
-SELECT ?equip WHERE {
-  ?equip ex:Equip.heatingProcess ?choice .
-  ?choice xetoRdf:hasMarker ex:HotWaterHeating.hotWaterHeating .
+Boiler: Dict {}
+@boiler1: Boiler {}
+
+@equipWithRef1: EquipWithRef {
+  hotWaterHeating: @boiler1
 }
 ```
 
-A Choice member matches when the record has every field declared as a marker
-on that member. A matching child takes precedence over its parent. Matches
-from separate branches each produce a value. A single Choice allows at most
-one selection. A `multiChoice` allows several.
-
-Export each stored field using its value type. If `Equip` declares
-`hotWaterHeating: Ref`, storing `hotWaterHeating: @boiler1` selects
-`HotWaterHeating` and puts the Ref under `tag:hotWaterHeating`.
-
 ```turtle
-ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
+ex:equipWithRef1
+  tag:heatingProcess ex:HotWaterHeating ;
   tag:hotWaterHeating ex:boiler1 .
 ```
 
-Write a stored Marker as `xetoRdf:hasMarker` with the shared tag as its
-object. Use the same mapping when the marker selects a Choice member.
+### Stored Fields With the Choice Slot's Name
 
-```turtle
-ex:equip1 xetoRdf:hasMarker tag:hotWaterHeating ;
-  ex:Equip.heatingProcess ex:HotWaterHeating .
+If a record stores a field with the same name as a computed Choice slot, report
+an export error with the record ID and the Choice slot name. This applies even
+if no member is selected.
+
+This variant of the single-member example fails because `equip1` now stores a
+value under `heatingProcess`.
+
+```xeto
+@equip1: Equip {
+  hotWaterHeating
+  heatingProcess: @boiler1
+}
 ```
 
-If `Equip` declares `hotWaterHeating: Marker`, its
-[required-marker shape](#shacl-validation) checks for
-`xetoRdf:hasMarker tag:hotWaterHeating`.
-[Sugar matching](QueryResultMatching.md#sugar-matching) checks the shared tag.
+### How the Exporter Identifies Choice Slots
 
-A value stored under the Choice slot's own name goes under the shared tag.
-With `heatingProcess: @boiler1`, a Query using `via:"heatingProcess"` follows
-`tag:heatingProcess` to `boiler1`.
+Use Xeto reflection to determine whether a slot computes a selection.
+This includes globals. For `Holder: Dict { *mode: Mode }`, an `autoMode`
+marker that selects `AutoMode` produces `tag:mode ex:AutoMode`. Storing
+a field named `mode` on that Holder raises the same export error.
+The same rules apply when an active mixin contributes the global.
 
-```turtle
-ex:equip1 ex:Equip.heatingProcess ex:HotWaterHeating ;
-  tag:heatingProcess ex:boiler1 .
+If a subtype narrows an ordinary `Obj` slot to a Choice, reflection still
+treats it as an ordinary field. Its selection markers alone produce no
+Choice link, and a required field remains missing. A stored value under the
+narrowed slot's name is an export error.
+
+### Selecting With an ID
+
+If a Choice member declares `id: Marker`, the record's ID counts as a
+selecting field. In this example, `@holder1` supplies the ID and selects
+`Identified`.
+
+```xeto
+Mode: Choice
+Identified: Mode { id: Marker }
+Holder: Dict { mode: Mode }
+
+@holder1: Holder {}
 ```
 
+```turtle
+ex:holder1 tag:mode ex:Identified .
+```
+
+For a lookup record, the subject IRI carries the ID. An inline `Holder` with
+`id: @nested` also selects `Identified` and carries its ID as `xetoRdf:sourceId`.
+Neither case adds a `tag:id` triple.
