@@ -3,8 +3,9 @@ title:      Checking Xeto Query Constraints
 -->
 
 A Xeto Query can declare named constraints on its results inside `{ ... }`.
-Each constraint is a **body member**. The example below declares
-`temperatureSensor` and `pressureSensor`.
+Each constraint is a **body member**. Schema export declares the Query slot.
+Run the separate body check for a starting record to validate its match counts.
+The example below declares `temperatureSensor` and `pressureSensor`.
 
 ```xeto
 Point: Dict {}

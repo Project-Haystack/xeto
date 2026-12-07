@@ -150,8 +150,8 @@ the referenced path repeats.
 
 Executable inverse Queries require a fully qualified reference, such as
 `example.inverse::Point.equips`. A missing Query or a Query without `via` causes
-an execution error. Local names are accepted only in the
-[schema property-path mapping](QuerySlots.md#inverse-query-and-direct-inverse-property).
+an execution error. Local names are accepted during
+[schema export](QuerySlots.md#inverse-query-and-direct-inverse-property).
 
 Both examples use library `example.inverse`. Each arrow points in the
 direction of the stored `equipRef`.

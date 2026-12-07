@@ -48,8 +48,9 @@ The Haxall exporter also writes two statements about the top of the hierarchy:
 
 A **value-bearing slot** is a slot whose instance value is represented as the
 object of an RDF statement, such as a string, number, reference, nested value,
-choice, or list. This distinguishes it from a marker, which uses
-`xetoRdf:hasMarker`, and a computed `Query`, which may use a property path.
+choice, or list. A marker uses `xetoRdf:hasMarker`. The vocabulary declares
+computed Query slots as RDF properties. Ordinary field validation adds no
+shape for them. See [Query Slot Mapping](QuerySlots.md#vocabulary).
 
 The vocabulary gives each value-bearing slot its own property IRI, such as
 `ex:Equip.siteRef`. The instance uses `tag:siteRef` for the stored value.
@@ -113,7 +114,6 @@ Ordinary Xeto slots use these cardinalities:
 | `maybe`, single-valued | no minimum; `sh:maxCount 1` |
 | required `MultiRef` | At least one link or an [explicitly empty field](References.md#empty-multirefs). No maximum. |
 | `maybe MultiRef` | no minimum or maximum |
-| `Query` | no minimum or maximum |
 
 The type and value constraints still apply when a `maybe` slot is present.
 Additional cardinality rules apply to [markers](MarkersAndChoices.md#markers),

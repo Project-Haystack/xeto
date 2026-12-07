@@ -11,7 +11,7 @@
 - [Object Slots](ObjectSlots.md): core types, unconstrained objects, and nested Dicts
 - [Markers and Choices](MarkersAndChoices.md): marker presence and Choice selection
 - [References](References.md): Ref and MultiRef constraints
-- [Query Slot Mapping](QuerySlots.md): schema paths and contributed Query definitions
+- [Query Slot Mapping](QuerySlots.md): schema vocabulary and contributed Query definitions
 - [Lists](Lists.md): ordered collections and item constraints
 - [Units and Quantities](UnitsAndQuantities.md): QUDT correspondence and value mappings
 - [Type Composition](TypeComposition.md): intersections, unions, globals, sealed specs, and mixins

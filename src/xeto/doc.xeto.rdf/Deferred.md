@@ -8,9 +8,6 @@ RDF or SHACL. The error identifies the unsupported construct and, when it is
 available, the affected qualified spec or slot. This specification does not
 define error codes or prescribe programming-language error types.
 
-- Query constraint checks in schema-only exports.
-  [Checking Xeto Query Constraints](QueryBodyValidation.md) describes the
-  separate SPARQL and SHACL used to check match counts.
 - Named-result assignment through `queryNamed`, including its selection-order
   policy when several records match the same name or one record matches several
   names. Query constraint checks report match-count violations.
