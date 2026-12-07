@@ -489,3 +489,7 @@ ex:person1 a sys:Entity, ex:Person ;
 
 An undeclared field uses the same tag as a declared field with that name.
 These extra fields are allowed by the open SHACL shape.
+
+If a top-level or nested data record stores `of`, the RDF exporter must report
+an error unless the record's effective type declares `of`, including through
+inheritance or a mixin.
