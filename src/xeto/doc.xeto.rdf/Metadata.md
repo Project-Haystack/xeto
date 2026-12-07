@@ -2,33 +2,12 @@
 title:      Metadata and External Vocabularies
 -->
 
-The RDF mapping does not require OWL reasoning. An exporter may describe a
-library resource as an `owl:Ontology` and may use `owl:imports` as packaging
-metadata, but these statements are not required for vocabulary, SHACL, or
-instance-profile conformance.
+Xeto names and documentation become RDF labels and comments. Exports can also
+refer to terms defined by external vocabularies such as QUDT.
 
-Each value-bearing Xeto slot becomes an RDF property that connects an instance
-to a value. For example, `siteRef` connects an equipment instance to its site:
+# Labels and Documentation
 
-```turtle
-lib:equip1 lib:Equip.siteRef lib:site1 .
-```
-
-The vocabulary export also describes that property so RDF tools can recognize
-and display it:
-
-```turtle
-lib:Equip.siteRef a rdf:Property ;
-  rdfs:label "siteRef"@en .
-```
-
-The first statement contains instance data. The second identifies
-`lib:Equip.siteRef` as an RDF property and gives it the English label
-`siteRef`; the `@en` suffix marks the label as English. Every exported slot
-property includes this description. Its SHACL constraints are defined
-separately.
-
-Xeto names and documentation map like this:
+Use `rdfs:label` for the spec name and `rdfs:comment` for its `doc` text.
 
 ```xeto
 Person : Dict <doc:"A person">
@@ -42,6 +21,17 @@ lib:Person rdfs:label "Person"@en ;
 In an RDF statement, the predicate names the relationship between the subject
 and object. In this example, `rdfs:label` and `rdfs:comment` are the predicates.
 They relate `lib:Person` to its display label and documentation text.
+
+Give each exported slot property its own IRI, declare it as `rdf:Property`,
+and use the slot name as its English `rdfs:label`.
+
+```turtle
+lib:Equip.siteRef a rdf:Property ;
+  rdfs:label "siteRef"@en .
+```
+
+The `@en` suffix marks the labels and comments as English. SHACL defines the
+slot's constraints separately.
 
 # Metadata Without an RDF Mapping
 
@@ -84,10 +74,11 @@ example, `minVal`, `of`, `via`, `quantity`, and `unit` affect the generated
 SHACL graph. An exporter reports an error when mapped metadata has an invalid
 type or value; it does not ignore that error and emit a weaker constraint.
 
-References to external vocabularies use their canonical published IRIs. Xeto
-vocabulary, SHACL, and instance exports do not copy declarations or
-classification facts owned by those vocabularies. A validation environment
-loads the required external vocabulary graphs separately.
+# External Vocabularies
+
+References to external vocabularies retain their published IRIs during export.
+The external vocabulary's declarations and facts stay in its own graph. The
+validator loads the external graphs it needs separately.
 
 For example, a temperature unit shape may require a QUDT unit with the
 temperature quantity kind:
@@ -95,7 +86,7 @@ temperature quantity kind:
 ```turtle
 lib:Sensor a sh:NodeShape ;
   sh:property [
-    sh:path lib:Sensor.unit ;
+    sh:path tag:unit ;
     sh:class qudt:Unit ;
     sh:node [
       sh:property [
@@ -109,8 +100,8 @@ lib:Sensor a sh:NodeShape ;
   ] .
 ```
 
-During validation, the validator also needs the relevant facts from QUDT, such
-as the unit's type and quantity-kind relationship:
+To validate Fahrenheit, SHACL needs the QUDT facts that identify `unit:DEG_F`
+as a unit and give it the temperature quantity kind.
 
 ```turtle
 unit:DEG_F a qudt:Unit ;
@@ -121,13 +112,15 @@ The path also accepts more specific QUDT quantity kinds. This rule and its
 required QUDT data are explained under
 [Units and Quantities](UnitsAndQuantities.md#quantity-kind-hierarchy).
 
-The validator loads these facts from QUDT separately. It loads both the unit
-graph and, when currency values are present, the currency graph. An instance
-export may refer to `unit:DEG_F` or `currency:USD`, but it does not copy
-QUDT-owned facts into the instance graph. The exact correspondence is defined
-by the canonical machine-readable
+Load the QUDT unit graph, and load the currency graph when the data contains
+currency values. Xeto's `sys.rdf` library provides the
 [unit mapping](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/qudt-units.props)
 and
-[quantity-kind mapping](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/qudt-quantities.props)
-packaged by Xeto's `sys.rdf` library.
+[quantity-kind mapping](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/qudt-quantities.props).
 
+## Optional OWL Packaging
+
+The RDF mapping does not require OWL reasoning. An exporter may describe a
+library resource as an `owl:Ontology` and may use `owl:imports` as packaging
+metadata, but these statements are not required for vocabulary, SHACL, or
+instance-profile conformance.

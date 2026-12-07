@@ -8,15 +8,13 @@ SPARQL query that performs that selection over exported RDF data a
 **SPARQL selection query**. The term Query refers to the Xeto definition;
 SPARQL selection query refers to its SPARQL translation.
 
-Query traversal uses the [reference-field metadata](References.md#reference-field-metadata)
-in exported instance data to distinguish Refs from other IRI-valued fields.
+Query traversal follows the [links in the instance graph](References.md#reference-values).
 
-# SHACL Validation
+# Vocabulary
 
-Query slots without named body requirements impose no validation constraints. Their
-`via` or `inverse` metadata is retained as a SHACL property path, without
-`sh:class`, `sh:minCount`, or `sh:maxCount`. The `of` type selects query results;
-it does not require every record along the path to have that type.
+Export each Query slot as an RDF property in the vocabulary. A computed Query
+adds no property shape to ordinary field validation, whether its body is empty
+or declares named requirements.
 
 ## Supported Query Paths
 
@@ -28,7 +26,7 @@ Equip : Dict {
 
 Point : Dict {
   equipRef: Ref<of:Equip>
-  equips: Query<of:Equip, via:"equipRef+">
+  equips: Query<of:Equip, via:"equipRef+"> { primary: Equip }
 }
 
 Node : Dict {
@@ -37,86 +35,31 @@ Node : Dict {
 }
 ```
 
-```turtle
-ex:Equip a sh:NodeShape ;
-  sh:targetClass ex:Equip ;
-  sh:property [
-    # Equip.plainPoints
-    sh:path ex:Equip.plainPoints ;
-  ] ;
-  sh:property [
-    # Equip.points: inverse of Point.equips
-    sh:path [
-      sh:oneOrMorePath [ sh:inversePath ex:Point.equipRef ]
-    ] ;
-  ] .
-
-ex:Point a sh:NodeShape ;
-  sh:targetClass ex:Point ;
-  sh:property [
-    sh:path ex:Point.equipRef ;
-    sh:class ex:Equip ;
-    sh:nodeKind sh:IRI ;
-    sh:minCount 1 ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    # Point.equips: follows equipRef one or more times
-    sh:path [ sh:oneOrMorePath ex:Point.equipRef ] ;
-  ] .
-
-ex:Node a sh:NodeShape ;
-  sh:targetClass ex:Node ;
-  sh:property [
-    sh:path ex:Node.next ;
-    sh:class ex:Node ;
-    sh:nodeKind sh:IRI ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    # Node.reachable: follows next zero or more times
-    sh:path [ sh:zeroOrMorePath ex:Node.next ] ;
-  ] .
-```
-
-A Query without named body requirements does not require a particular number
-of matches. Its path may reach no records, one record, or many records. Only
-records that fit the Query's `of` type are returned; reaching other types does
-not invalidate the record containing the Query. A `+` path follows one or more
-references and may pass through records that do not fit `of`. Cycles are allowed,
-and each matching record is returned once.
-
-The Query's SHACL property path imposes no class or cardinality constraint.
-Constraints on the stored Ref or MultiRef remain unchanged: `Ref<of:Point>`
-still requires its referenced record to have class Point. Query execution and
-validation of the returned records are separate operations.
-
-Given only this instance relationship:
+The vocabulary names the Query, its body member, and the stored field it follows.
 
 ```turtle
-ex:point1 ex:Point.equipRef ex:equip1 .
+ex:Point.equips a rdf:Property ; rdfs:label "equips"@en .
+ex:Point.equips.primary a rdfs:Class ; rdfs:subClassOf ex:Equip .
+ex:Point.equipRef a rdf:Property ; rdfs:label "equipRef"@en .
 ```
 
-the inverse path can navigate from `ex:equip1` to `ex:point1`. The instance
-graph does not need this materialized reverse triple:
+The ordinary Point shape checks the required stored `equipRef`. To check the
+`primary` requirement of `Point.equips` for a particular Point, run
+[Query-body validation](QueryBodyValidation.md). Zero matches fail that check,
+one passes, and two fail.
 
-```turtle
-ex:equip1 ex:Equip.points ex:point1 .
-```
+[Query execution](QueryExecution.md) compiles the traversal and its input checks
+from the Xeto definition in the resolved namespace.
 
-A plain query without `via` or `inverse` uses its slot property as `sh:path`,
-but still has no cardinality constraint. Exporting schema SHACL and compiling
-Query-body validation are separate operations. The schema-only exporter does
-not yet support Query bodies; the Query compiler produces the SPARQL and SHACL
-needed to check required and optional body members. See
-[Query-Body Validation](QueryBodyValidation.md) and
-[Deferred Mappings](Deferred.md).
+Schema export accepts an unqualified slot name, `Spec.slot`, or
+`lib::Spec.slot` for `via`, optionally followed by `+` or `*`. An `inverse`
+reference uses the same name forms without a suffix. Empty paths, malformed
+names, repeated suffixes, and a Query declaring both `via` and `inverse` are
+export errors.
 
-`via` and `inverse` are mutually exclusive. A `via` path is an unqualified
-slot name, a `Spec.slot` name, or a fully qualified `lib::Spec.slot` name,
-optionally followed by `+` or `*`. An `inverse` reference uses the same name
-forms without a path suffix. Empty paths, malformed names, repeated suffixes,
-and a Query declaring both forms are export errors.
+Query execution accepts a single field name for `via`, optionally followed by
+`+`. For example, `via:"next"` follows one link and `via:"next+"` follows one
+or more. A qualified name or a `*` suffix is rejected at execution.
 
 ## Rejected Query Metadata
 
@@ -159,12 +102,10 @@ The exporter reports an invalid Query path for
 
 ## Inverse Query and Direct Inverse Property
 
-An inverse reference is resolved in the library that declares the Query. If
-the referenced name identifies another Query, that Query must declare `via`;
-the exporter reverses its `via` path. If the name identifies an ordinary
-property, or no Query declaration with that name is present, the exporter
-reverses the named property directly. These two cases are deliberately
-distinct:
+During schema export, resolve an inverse name relative to the library that
+declares the Query. The name can identify a Query with a `via` path or name
+a field directly. [Executable inverse traversal](QueryTraversal.md#inverse-traversal)
+requires a fully qualified Query reference.
 
 ```xeto
 Equip : Dict {
@@ -181,23 +122,6 @@ Point : Dict {
 }
 ```
 
-```turtle
-ex:Equip a sh:NodeShape ;
-  sh:targetClass ex:Equip ;
-  sh:property [
-    sh:path [
-      sh:oneOrMorePath [ sh:inversePath ex:Point.equipRef ]
-    ] ;
-  ] ;
-  sh:property [
-    sh:path [ sh:inversePath ex:Point.equipRef ] ;
-  ] .
-```
-
-`Equip.points` reverses the referenced Query's `equipRef+` traversal, so its
-path retains `sh:oneOrMorePath`. `Equip.directPoints` reverses the ordinary
-`Point.equipRef` property directly, so its path has no repetition operator.
-
 A referenced Query without `via` does not contain enough traversal metadata
 to invert and is therefore an export error. It is not silently treated as an
 ordinary stored property.
@@ -205,12 +129,9 @@ ordinary stored property.
 # Queries Contributed by Mixins
 
 A query contributed by a mixin may traverse a slot from the contributing
-library or a slot from the target spec's library. The path name determines
-which RDF predicate SHACL follows.
+library or a slot from the target spec's library. The schema declares each contributed Query as a property.
 
-**Example: `mixin-query-paths`.**
-
-Suppose `base.equips` defines:
+For example, `base.equips` defines `Equip` and `Point`.
 
 ```xeto
 Equip : Dict {
@@ -220,7 +141,7 @@ Equip : Dict {
 Point : Dict
 ```
 
-and `app.equips` contributes:
+The `app.equips` library contributes the following slots.
 
 ```xeto
 +base.equips::Equip {
@@ -237,28 +158,8 @@ and `app.equips` contributes:
 }
 ```
 
-The relevant part of the resulting target shape is:
-
-```turtle
-base:Equip a sh:NodeShape ;
-  sh:targetClass base:Equip ;
-  sh:property [
-    sh:path app:Equip.pointRef ;
-  ] ;
-  sh:property [
-    sh:path base:Equip.basePointRef ;
-  ] ;
-  sh:property [
-    sh:path [ sh:inversePath app:Point.equipRef ] ;
-  ] .
-```
-
-For `pointsVia`, the unqualified `pointRef` resolves in the contributing
-`app.equips` library, producing `app:Equip.pointRef`. For `pointsViaBase`, the
-full name explicitly selects `base:Equip.basePointRef`. This determines which
-RDF relationships SHACL follows; the two paths are not interchangeable.
-
-For `pointsInverse`, `Point.equips` first resolves to the query contributed by
-`app.equips`. That query traverses `app:Point.equipRef`, so reversing it
-produces `[ sh:inversePath app:Point.equipRef ]`.
-
+The vocabulary includes `app:Equip.pointsVia`, `app:Equip.pointsViaBase`,
+and `app:Equip.pointsInverse`. The stored `pointRef` and `equipRef`
+contributions add ordinary field constraints. Schema export accepts both
+`via` declarations. To run `pointsViaBase`, use `via:"basePointRef"`, which
+follows `tag:basePointRef`.

@@ -39,13 +39,21 @@ The `rdfs:subClassOf` direction follows Xeto inheritance: every `Employee` is a
 `Person`. References to specs in another library use that library's versioned
 RDF namespace.
 
+The Haxall exporter also writes two statements about the top of the hierarchy:
+
+- `sys:Class rdfs:subClassOf rdfs:Class` identifies the class of exported Xeto
+  specs. For example, `ex:Person a sys:Class` identifies `Person` as a Xeto spec.
+- `sys:Obj rdfs:subClassOf rdfs:Resource` gives the root Xeto type an RDF
+  superclass. `Obj` has no Xeto base type.
+
 A **value-bearing slot** is a slot whose instance value is represented as the
 object of an RDF statement, such as a string, number, reference, nested value,
-choice, or list. This distinguishes it from a marker, which uses
-`sys:hasMarker`, and a computed `Query`, which may use a property path.
+choice, or list. A marker uses `xetoRdf:hasMarker`. The vocabulary declares
+computed Query slots as RDF properties. Ordinary field validation adds no
+shape for them. See [Query Slot Mapping](QuerySlots.md#vocabulary).
 
-Every value-bearing slot has its own property IRI. The local part combines the
-spec name and slot name so slots with the same short name remain distinct.
+The vocabulary gives each value-bearing slot its own property IRI, such as
+`ex:Equip.siteRef`. The instance uses `tag:siteRef` for the stored value.
 
 ```xeto
 Site : Dict {
@@ -62,7 +70,7 @@ Equip : Dict {
 ex:Site a sys:Class, rdfs:Class ;
   rdfs:subClassOf sys:Dict ;
   rdfs:label "Site"@en ;
-  sys:hasMarker ex:Site.site .
+  xetoRdf:hasMarker ex:Site.site .
 
 ex:Site.site a sys:Marker ;
   rdfs:label "site"@en .
@@ -81,24 +89,22 @@ ex:Equip.siteRef a rdf:Property ;
 
 The output preserves both classes and both slot properties. Property
 declarations do not add an RDF domain or range: the
-[SHACL Ref mapping](References.md) states that `ex:Equip.siteRef`
+[SHACL Ref mapping](References.md) states that an Equip's `tag:siteRef`
 must point to an `ex:Site`, while the class declarations identify `Equip` and
 `Site` themselves.
 
 ## SHACL Validation
 
-A spec with instance constraints is a `sh:NodeShape` targeting the same IRI as
-its RDF class.
-
-```turtle
-ex:Equip a sh:NodeShape ;
-  sh:targetClass ex:Equip .
-```
+A spec with instance constraints has a SHACL shape that targets its RDF class.
 
 Vocabulary relationships determine which shapes apply. For example, a subtype
 inherits its supertypes' constraints, an intersection is a subtype of every
 member, and mixin properties are attached directly to the target shape. The corresponding RDF statements are shown under
 [Intersections](TypeComposition.md#intersections), [Unions](TypeComposition.md#unions), and [Mixins](TypeComposition.md#mixins).
+
+Entity field constraints apply to every lookup record. For example,
+`+Entity { serial: Str }` requires `serial` on both a named `Asset: Entity`
+and a named `Address: Dict` in RDF. Native Xeto allows the Address to omit it.
 
 Ordinary Xeto slots use these cardinalities:
 
@@ -106,13 +112,125 @@ Ordinary Xeto slots use these cardinalities:
 | --- | --- |
 | required, single-valued | `sh:minCount 1`; `sh:maxCount 1` |
 | `maybe`, single-valued | no minimum; `sh:maxCount 1` |
-| required `MultiRef` | `sh:minCount 1`; no maximum |
+| required `MultiRef` | At least one link or an [explicitly empty field](References.md#empty-multirefs). No maximum. |
 | `maybe MultiRef` | no minimum or maximum |
-| `Query` | no minimum or maximum |
 
 The type and value constraints still apply when a `maybe` slot is present.
 Additional cardinality rules apply to [markers](MarkersAndChoices.md#markers),
 [choices](MarkersAndChoices.md#choices), and [lists](Lists.md).
+
+### Reusable Field Shapes
+
+An inline Dict gets its field checks from the slot that contains it. A
+lookup record gets field checks from its own type and from `sys:Entity`.
+
+```xeto
+Address: Dict { city: Str }
+SpecialAddress: Address { note: Str }
+Person: Dict { address: Address }
+```
+
+The `person` record contains an inline address. The `home` record is a
+separate address available for lookup.
+
+```trio
+id: @person
+spec: @example::Person
+address: {spec:@example::SpecialAddress city:"Here"}
+---
+id: @home
+spec: @example::SpecialAddress
+city: "Here"
+```
+
+Both addresses declare `SpecialAddress` and omit `note`. Xeto uses the
+containing slot's type to check `person.address`. The slot asks for an
+`Address`, and `SpecialAddress` fits because it's a subtype. The inline value
+has the required `city`, so it passes. For `home`, Xeto checks the record
+against its declared type, `SpecialAddress`. That type requires `note`, so
+`home` fails.
+
+In RDF, both addresses have type `ex:SpecialAddress`.
+A bare `sh:targetClass ex:SpecialAddress` shape with a required `note` check
+would reject both. The `sh:or` lets the inline address pass the class-targeted
+shape so its containing slot can apply `ex:Address-fields`. The class-targeted
+shape applies `ex:SpecialAddress-fields` to `home`.
+
+The excerpt combines vocabulary and SHACL statements for all three specs.
+The vocabulary declares `sys:Class` and `rdfs:Class`. SHACL declares
+`sh:NodeShape` for the shape that validates the class's instances. Both
+profiles use the same IRI because the class and shape come from the same Xeto
+spec.
+
+```turtle
+ex:Address a sys:Class, rdfs:Class, sh:NodeShape ;
+  rdfs:subClassOf sys:Dict ;
+  sh:targetClass ex:Address ;
+  sh:or (
+    # Inline values pass this branch. The containing slot checks their fields.
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
+    [ sh:node ex:Address-fields ]
+  ) .
+
+ex:Address-fields a sh:NodeShape ;
+  sh:property [
+    sh:path tag:city ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ; sh:maxCount 1
+  ] .
+
+ex:Person a sys:Class, rdfs:Class, sh:NodeShape ;
+  rdfs:subClassOf sys:Dict ;
+  sh:targetClass ex:Person ;
+  sh:or (
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
+    # Check the fields of the lookup Person record.
+    [ sh:node ex:Person-fields ]
+  ) .
+
+ex:Person-fields a sh:NodeShape ;
+  sh:property [
+    # Read the address stored on the Person record.
+    sh:path tag:address ;
+    sh:nodeKind sh:BlankNode ;
+    sh:or (
+      [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
+      [ sh:class ex:Address ]
+    ) ;
+    # Check for the required city on the address value.
+    sh:node ex:Address-fields ;
+    sh:minCount 1 ; sh:maxCount 1
+  ] .
+
+ex:SpecialAddress a sys:Class, rdfs:Class, sh:NodeShape ;
+  rdfs:subClassOf ex:Address ;
+  sh:targetClass ex:SpecialAddress ;
+  sh:or (
+    # The inline address passes this branch.
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
+    # The lookup record must satisfy SpecialAddress's field requirements.
+    [ sh:node ex:SpecialAddress-fields ]
+  ) .
+
+ex:SpecialAddress-fields a sh:NodeShape ;
+  sh:property [
+    sh:path tag:city ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ; sh:maxCount 1
+  ] ;
+  sh:property [
+    sh:path tag:note ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ; sh:maxCount 1
+  ] .
+```
+
+For every spec with field constraints, append `-fields` to the spec's IRI
+to name its field shape. The class shape or containing slot chooses the
+value to check. The field shape supplies only the checks, applied with
+`sh:node`. See
+[Nested Object Slots](ObjectSlots.md#nested-object-slots) for the RDF
+instance mapping and the slot shape.
 
 ### Type Matching and Field Validation
 
@@ -129,7 +247,7 @@ structural sugar matching establishes that a record passes field validation:
   lacks a required field. *Field validation* reports the missing field.
 - For required markers, *structural sugar matching* requires the tag to be present
   but accepts any value type. *Field validation* requires a Marker value.
-  For example, in the [nested sugar example](ObjectSlots.md#nested-sugar-types),
+  For example, in the [nested sugar example](TypeComposition.md#nested-sugar-types),
   a Target record with `hot: "oops"` structurally matches Hot because the `hot`
   tag exists, but fails field validation because the value is a string.
 
@@ -148,10 +266,9 @@ Abstract: Dict <abstract> { label: Str }
 ```
 translates to:
 ```turtle
-ex:Abstract a sh:NodeShape ;
-  sh:targetClass ex:Abstract ;
+ex:Abstract-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Abstract.label ;
+    sh:path tag:label ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -173,8 +290,7 @@ Record: Dict {
 The slot constraint translates to:
 
 ```turtle
-ex:Record a sh:NodeShape ;
-  sh:targetClass ex:Record ;
+ex:Record-fields a sh:NodeShape ;
   sh:property [
     sh:path sys:spec ;
     sh:nodeKind sh:IRI ;
@@ -191,10 +307,49 @@ for the instance mapping.
 
 ## Instance Data
 
-A Xeto instance id becomes the subject IRI. A local id uses the instance
-library's versioned namespace; a qualified id uses the named library's
-versioned namespace. The instance is both a `sys:Entity` and an instance of its
-effective spec.
+Each ordinary stored value becomes one RDF triple. Use the lookup record's
+IRI or the inline Dict's blank node as the subject. Use
+[`tag:`](Foundations.md#namespaces-and-iris) plus the URI-encoded field name as
+the property and the exported value as the object. The same rule applies to
+inherited, overridden, and undeclared fields.
+
+**Xeto**
+
+```xeto
+@site1: Site { site }
+@equip1: Equip { dis: "AHU-1", siteRef: @site1 }
+```
+
+**RDF for `siteRef`**
+
+```turtle
+ex:equip1 tag:siteRef ex:site1 .
+```
+
+Xeto Queries follow fields by name, so `via:"siteRef"` follows `tag:siteRef`
+across record types. See the [worked traversal example](QueryTraversal.md#worked-example).
+The vocabulary names the slot `ex:Equip.siteRef`, and Equip's shape applies that
+slot's constraints to `tag:siteRef`.
+
+The mappings for [MultiRefs](References.md#instance-data),
+[Markers](MarkersAndChoices.md#instance-data), and
+[Choice selections](MarkersAndChoices.md#choices) show how those fields use
+shared tags.
+
+Give each lookup record both `sys:Entity` and its effective RDF type.
+For `@home: Address {}` where `Address: Dict {}`:
+
+```turtle
+ex:home    a ex:Address, sys:Entity .
+ex:Address rdfs:subClassOf sys:Dict .
+```
+
+The instance graph gives `home` both types. The vocabulary gives the
+`Address` class its declared superclass, `Dict`.
+
+In the full example below, the [record ID](Foundations.md#namespaces-and-iris)
+supplies the subject IRI, and the [`spec` Ref](#the-spec-field) supplies the
+`sys:spec` link.
 
 ```xeto
 @site1: Site {
@@ -210,18 +365,18 @@ effective spec.
 ```turtle
 ex:site1 a sys:Entity, ex:Site ;
   sys:spec ex:Site ;
-  sys:hasRefField sys:spec ;
-  sys:hasMarker ex:Site.site .
+  xetoRdf:hasMarker tag:site .
 
 ex:equip1 a sys:Entity, ex:Equip ;
   sys:spec ex:Equip ;
-  sys:hasRefField sys:spec ;
-  ex:Equip.dis "AHU-1"^^xsd:string ;
-  ex:Equip.siteRef ex:site1 .
+  tag:dis "AHU-1"^^xsd:string ;
+  tag:siteRef ex:site1 .
 ```
 
-The subject IRI carries the Xeto id. No additional id predicate is required by
-this profile.
+A required `id: Ref`, including `id: Ref<of:Person>`, accepts an IRI subject
+or a nested blank node with exactly one IRI-valued `tag:id`. An
+optional id permits the blank node to omit that property. See
+[nested object slots](ObjectSlots.md#instance-data).
 
 ### The `spec` Field
 
@@ -235,23 +390,13 @@ id: @example::equip1
 spec: @example::Equip
 ```
 
-The field identifies this record's declared type. Other Ref fields can also
-refer to schema definitions; the special meaning of `spec` is that it names
-the record's own type.
-
-A Query can follow this Ref with `via:"spec"`. To preserve that traversal,
-RDF needs a property containing the exact Ref in the field. `rdf:type` cannot
-serve that purpose: it records type membership, which may include supertypes
-or other type assertions. Following those memberships would introduce
-traversal destinations that are not in the `spec` field.
-
-The field therefore uses the shared RDF property `sys:spec`, separately from
-`rdf:type`. The corresponding type and reference statements are:
+Export the Ref in `spec` as a `sys:spec` link so a Query with `via:"spec"`
+can follow it. In the example below, `sys:spec` points from `equip1` to
+`ex:Equip`.
 
 ```turtle
 ex:equip1 a sys:Entity, ex:Equip ;
-  sys:spec ex:Equip ;
-  sys:hasRefField sys:spec .
+  sys:spec ex:Equip .
 ```
 
 An instance declared as a subtype identifies that subtype in its `spec` field,
@@ -274,10 +419,8 @@ nested Dicts.
 ### Effective Instance Values
 
 Before exporting an instance, the exporter looks up the complete definition of
-its spec in the active namespace. That definition includes inherited and global
-slots, defaults supplied by Xeto, implied markers, choices, and slots added by
-mixins. Using it ensures that RDF export interprets each entry the same way as
-Xeto validation.
+its spec in the active namespace. Using that definition ensures that RDF export
+interprets each entry the same way as Xeto validation.
 
 During RDF export, each compiled Xeto instance is resolved against its effective
 spec. Required default values and implied markers from that spec are included
@@ -308,15 +451,13 @@ statement:
 
 ```turtle
 ex:defaults1 a sys:Entity, ex:Defaults ;
-  ex:Defaults.label "ready"^^xsd:string ;
-  sys:hasMarker ex:Defaults.implied .
+  tag:label "ready"^^xsd:string ;
+  xetoRdf:hasMarker tag:implied .
 ```
 
-This rule is the same for strings and other scalars, enums, units, references,
-nested dictionaries, lists, and Choices. It also applies to defaults inherited
-from a base spec, declared by a global slot, or contributed by a mixin. The
-exporter writes such a default only when it is present in the resolved instance
-values.
+The same rule applies to defaults inherited from a base spec, declared by a
+global slot, or contributed by a mixin. The exporter writes such a default only
+when it is present in the resolved instance values.
 
 ### Undeclared Fields
 
@@ -341,12 +482,14 @@ string-valued entry, and `imported` is an undeclared marker entry:
 
 ```turtle
 ex:person1 a sys:Entity, ex:Person ;
-  ex:Person.dis "Ann"^^xsd:string ;
-  ex:Person.nickname "Annie"^^xsd:string ;
-  sys:hasMarker ex:Person.imported .
+  tag:dis "Ann"^^xsd:string ;
+  tag:nickname "Annie"^^xsd:string ;
+  xetoRdf:hasMarker tag:imported .
 ```
 
-An undeclared value-bearing entry uses a property IRI formed from the
-instance's concrete spec and entry name. An undeclared marker uses
-`sys:hasMarker` and the corresponding marker IRI. These extra entries do not
-cause the open SHACL shape to reject an otherwise valid instance.
+An undeclared field uses the same tag as a declared field with that name.
+These extra fields are allowed by the open SHACL shape.
+
+If a top-level or nested data record stores `of`, the RDF exporter must report
+an error unless the record's effective type declares `of`, including through
+inheritance or a mixin.

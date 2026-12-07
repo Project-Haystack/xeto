@@ -1,10 +1,11 @@
 <!--
-title:      Query-Body Validation
+title:      Checking Xeto Query Constraints
 -->
 
-A Query body declares requirements on the result set. Each declaration inside
-the braces is a **body member**. For example, this Query has two body members,
-`temperatureSensor` and `pressureSensor`:
+A Xeto Query can declare named constraints on its results inside `{ ... }`.
+Each constraint is a **body member**. Schema export declares the Query slot.
+Run the separate body check for a starting record to validate its match counts.
+The example below declares `temperatureSensor` and `pressureSensor`.
 
 ```xeto
 Point: Dict {}
@@ -41,13 +42,12 @@ result even though it satisfies neither requirement.
 
 Each body member counts distinct matching records independently. Repeating a
 Ref does not increase the count. One record can satisfy two members if the
-record fits both requirements. Query-Body Validation does not assign records
-to names as `queryNamed` does, or establish that matching records pass Result
-Validation.
+record fits both requirements. Named assignment through `queryNamed` and
+field checks through Result Validation are separate operations.
 
-# Composing Body Validation
+# Matching Records to Constraints
 
-Query-Body Validation reuses Result Selection's traversal and `of`
+Checking Xeto Query constraints reuses Result Selection's traversal and `of`
 matching. The checks on each *body member* are described by the
 following rules. Let `R` be the Query's result set, and let `M` be one body-member
 declaration, such as `temperatureSensor: Temperature`.
@@ -56,7 +56,7 @@ declaration, such as `temperatureSensor: Temperature`.
 Result Selection:
     starting record + traversal + of matching → result set R
 
-Query-Body Validation, for each declaration M:
+Check each Xeto Query constraint M:
     R + member matching and claim rules → matches(R, M)
     matches(R, M) → temporary RDF links
     temporary RDF links + required/optional count → SHACL verdict
@@ -70,8 +70,8 @@ A result's `spec` field can name an ordinary type or a particular body member.
 This determines whether the record is **free** or **claimed**.
 
 In the sensor example, a record with the following `spec` is **free**: it does
-not name a body member. Query-Body Validation considers it for each member whose
-requirements it fits:
+not name a body member. Count the record for each member whose requirements it
+fits, subject to the claim rules below.
 
 ```trio
 spec: @example.body::Temperature
@@ -114,8 +114,8 @@ free record does not replace it. Result Validation checks record fields separate
 Once the matching records for each body member are known, SHACL needs RDF
 links it can count. A SPARQL `CONSTRUCT` creates these links: where a `SELECT`
 returns rows, a `CONSTRUCT` produces triples using the bindings from its
-`WHERE` clause. For Query-Body Validation, each triple links the starting record
-to a matching result through the body member's IRI:
+`WHERE` clause. Each triple links the starting record to a matching result
+through the body member's IRI.
 
 ```sparql
 CONSTRUCT { ?subject ?requirement ?result }
@@ -125,7 +125,7 @@ Here, `?subject` is the starting record, `?requirement` is the body member's
 IRI, and `?result` is one record in `matches(R, M)`. The template does not
 introduce new traversal or fitting rules. The `WHERE` clause combines the
 existing Result Selection with the member-matching and claim rules in
-[Composing Body Validation](#composing-body-validation).
+[Matching Records to Constraints](#matching-records-to-constraints).
 
 For the sensor example, the temporary graph contains:
 
@@ -159,8 +159,7 @@ The required/optional distinction changes only the minimum count:
 A minimum-count violation corresponds to `sys::missingQuery`; a maximum-count
 violation corresponds to `sys::ambiguousQuery`. The report identifies the
 affected body member. A Query without body members imposes no member counts.
-Input or traversal failures remain execution errors and must not become a
-successful Query-Body Validation report.
+Report input or traversal failures as execution errors.
 
 # Complete Match Projection
 
@@ -174,7 +173,7 @@ CONSTRUCT { ?subject ?requirement ?result }
 WHERE {
   # Existing traversal and of:Point matching produce R.
   VALUES ?subject { ex:equip }
-  ?subject ex:Equipment.pointRefs ?result .
+  ?subject tag:pointRefs ?result .
   ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER EXISTS {
@@ -203,7 +202,7 @@ WHERE {
       }
       && EXISTS { ?result a ?matchingType }
       && NOT EXISTS {
-        ?subject ex:Equipment.pointRefs ?claim .
+        ?subject tag:pointRefs ?claim .
         ?claim a sys:Entity ; sys:spec ?requirement .
         FILTER(isIRI(?claim))
         FILTER EXISTS {
@@ -219,11 +218,10 @@ WHERE {
 }
 ```
 
-The property and type lists show only the definitions needed for this example.
-A translation must resolve the complete sets using the
-[field-name](QueryTraversal.md#resolving-a-field-name) and [type-membership](QueryResultMatching.md#type-membership)
-rules. Claim tests must also include subtypes that claim a member through their
-nominal base chain, as described in [Composing Body Validation](#composing-body-validation).
+Both traversals follow `tag:pointRefs`. The type lists are abbreviated. Include
+all types required by the [type-membership rules](QueryResultMatching.md#type-membership).
+Claim tests must also include subtypes that claim a member through their
+nominal base chain, as described in [Matching Records to Constraints](#matching-records-to-constraints).
 
 For a member with sugar constraints, replace `EXISTS { ?result a ?matchingType }`
 with the full [sugar-matching predicate](QueryResultMatching.md#sugar-matching).

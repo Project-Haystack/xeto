@@ -38,30 +38,31 @@ such as `ex:NamedLocation.dis`.
 
 ## Intersection Validation
 
-The member shapes define the constraints inherited by an intersection:
+The targeted shapes for `Named` and `Located` each use the
+[lookup-record check](Mappings.md#reusable-field-shapes) to apply their
+field shape. These are the two field shapes:
 
 ```turtle
-ex:Named a sh:NodeShape ;
-  sh:targetClass ex:Named ;
+ex:Named-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Named.dis ;
+    sh:path tag:dis ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
 
-ex:Located a sh:NodeShape ;
-  sh:targetClass ex:Located ;
+ex:Located-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:Located.geoCity ;
+    sh:path tag:geoCity ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
 ```
 
-Because `NamedLocation` is a subtype of both `Named` and `Located`, its
-instances must satisfy both shapes.
+A `NamedLocation` lookup record matches the class targets for `Named` and
+`Located`. The record must satisfy both field shapes, so the record needs
+a string `dis` and a string `geoCity`.
 
 # Unions
 
@@ -124,6 +125,25 @@ ex:process1 a sys:Entity, ex:ThermalProcess .
 
 Nested union-typed slots are not supported.
 
+A `Dict` slot accepts an [inline value](ObjectSlots.md#nested-object-slots)
+whose `spec` names a union when every member of the union is a Dict type.
+This value passes the type check for `Holder: Dict { process: Dict }`.
+
+```trio
+process: {spec:@example::ThermalProcess}
+```
+
+The stored-spec branch checks either class.
+
+```turtle
+sh:or (
+  [ sh:class sys:Dict ]
+  [ sh:class ex:ThermalProcess ]
+)
+```
+
+Apply the same type check to each item in [`List<of:Dict>`](Lists.md#shacl-validation).
+
 ## Fields Declared on a Union
 
 A union can declare required fields of its own:
@@ -156,18 +176,21 @@ ex:Contact a sh:NodeShape ;
   sh:targetClass ex:Contact ;
   sh:nodeKind sh:BlankNodeOrIRI ;
   sh:or (
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
     # Skip Contact's fields when the record has another declared type.
     [ sh:not [ sh:property [
         sh:path sys:spec ; sh:in ( ex:Contact ) ; sh:minCount 1
     ] ] ]
-    # A record declared as Contact must supply Contact's required field.
-    [ sh:property [
-        sh:path ex:Contact.label ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:maxCount 1
-    ] ]
+    [ sh:node ex:Contact-fields ]
   ) .
+
+ex:Contact-fields a sh:NodeShape ;
+  sh:property [
+    sh:path tag:label ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1
+  ] .
 ```
 
 The `sh:in` list includes Contact and types that inherit from it, such as
@@ -176,17 +199,15 @@ The `sh:in` list includes Contact and types that inherit from it, such as
 and Phone.
 
 **Query Result Validation with `of:Contact`** checks Contact's `label`
-requirement on every selected record. It omits the `sys:spec` condition and
-uses the applicable field-property alternatives; see
-[Nested Sugar Types](ObjectSlots.md#nested-sugar-types) for an alternative
-property-path example.
+requirement on every selected record. It omits the `sys:spec` condition.
 
 # Globals and Covariant Overrides
 
 A global slot defines a contract for uses of the same slot name on descendant
-specs. A global is implicitly optional and cannot declare `maybe`. Any
-descendant that declares or supplies the slot must preserve the global
-contract:
+specs. A global is implicitly optional and cannot declare `maybe`. A
+descendant that declares the slot must preserve the global contract visible
+when it is compiled. For globals contributed by independent libraries, see
+[Mixins](#mixins).
 
 ```xeto
 Person : Dict {
@@ -234,10 +255,9 @@ The effective `TallPerson.height` shape combines the override with inherited
 global metadata:
 
 ```turtle
-ex:TallPerson a sh:NodeShape ;
-  sh:targetClass ex:TallPerson ;
+ex:TallPerson-fields a sh:NodeShape ;
   sh:property [
-    sh:path ex:TallPerson.height ;
+    sh:path tag:height ;
     sh:datatype xsd:integer ;
     sh:minInclusive 100 ;
     sh:maxInclusive 300 ;
@@ -255,7 +275,7 @@ override only narrows the slot it overrides.
 
 ## Instance Data
 
-Global-backed values use the concrete slot property of the instance's spec:
+The narrowed slot validates the shared field on the instance:
 
 ```xeto
 @tall1: TallPerson {
@@ -265,7 +285,7 @@ Global-backed values use the concrete slot property of the instance's spec:
 
 ```turtle
 ex:tall1 a sys:Entity, ex:TallPerson ;
-  ex:TallPerson.height "175"^^xsd:integer .
+  tag:height "175"^^xsd:integer .
 ```
 
 The same RDF structure with a value above 300 fails the inherited
@@ -291,6 +311,20 @@ subtype of `Command`; it does not emit a weaker graph for that invalid schema.
 A mixin adds slots to an existing spec in the active namespace. It does not
 become a second RDF class. The target spec receives the mixin constraints, while
 each contributed slot keeps the IRI of the library that contributed it.
+
+When validating a record against its own type, a mixin global checks a stored
+field only if that type neither declares nor inherits a concrete slot for the
+field. Suppose one library declares `+Entity { *serial: Str }` and an
+independent library declares these types:
+
+| Record type | No `serial` | `serial: "ABC"` | `serial: true` |
+| --- | --- | --- | --- |
+| `Valve: Entity {}` | Passes | Passes the global's string check | Fails |
+| `Switch: Entity { serial: Bool? }` | Passes | Fails | Passes the slot's Bool check |
+
+[Query Result Validation](QueryResultValidation.md) uses the Query's `of`
+type. A `Switch` with `serial: true` passes validation as `Switch` but fails
+Result Validation for `of:Entity`, where `serial` must be a string.
 
 `base.people` defines:
 
@@ -325,7 +359,7 @@ app:Person.badge a rdf:Property ;
 app:Person.staff a sys:Marker ;
   rdfs:label "staff"@en .
 
-base:Person sys:hasMarker app:Person.staff .
+base:Person xetoRdf:hasMarker app:Person.staff .
 
 app:Person.orgRef a rdf:Property ;
   rdfs:label "orgRef"@en .
@@ -341,25 +375,25 @@ In a namespace containing both libraries, the mixin constraints are added to
 the effective target shape:
 
 ```turtle
-base:Person a sh:NodeShape ;
-  sh:targetClass base:Person ;
+base:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path base:Person.dis ;
+    sh:path tag:dis ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path app:Person.badge ;
+    sh:path tag:badge ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path sys:hasMarker ;
-    sh:hasValue app:Person.staff ;
+    sh:path xetoRdf:hasMarker ;
+    sh:hasValue tag:staff ;
   ] ;
   sh:property [
-    sh:path app:Person.orgRef ;
+    sh:path tag:orgRef ;
+    sh:class sys:Entity ;
     sh:class app:Org ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
@@ -376,7 +410,8 @@ Mixin query-path ownership is defined under
 
 ## Instance Data
 
-An instance uses the target spec's class and the contributed slots' own IRIs:
+The instance has type `base:Person`. Its mixin fields use the shared tags
+`tag:badge`, `tag:staff`, and `tag:orgRef`.
 
 ```xeto
 @o1: Org {}
@@ -393,8 +428,57 @@ An instance uses the target spec's class and the contributed slots' own IRIs:
 app:o1 a sys:Entity, app:Org .
 
 app:p1 a sys:Entity, base:Person ;
-  base:Person.dis "Ann"^^xsd:string ;
-  app:Person.badge "A-17"^^xsd:string ;
-  sys:hasMarker app:Person.staff ;
-  app:Person.orgRef app:o1 .
+  tag:dis "Ann"^^xsd:string ;
+  tag:badge "A-17"^^xsd:string ;
+  xetoRdf:hasMarker tag:staff ;
+  tag:orgRef app:o1 .
 ```
+
+# Nested Sugar Types
+
+A nested slot typed as a sugar spec applies the sugar's
+[type matching and field validation](Mappings.md#type-matching-and-field-validation)
+rules. If the inline Dict stores a `spec`, the value must fit the sugar type.
+The field shape applies even when `spec` is absent.
+
+```xeto
+Target: Dict { *hot: Marker, *label: Str }
+Hot: Target <sugar> { hot, label: Str "default" }
+Envelope: Dict { value: Hot }
+```
+
+This value declares Target, fits Hot through its `hot` field, and supplies the
+required `label`:
+
+```trio
+id: @envelope
+spec: @example::Envelope
+value: {spec:@example::Target hot label:"ok"}
+```
+
+The excerpt shows how the slot applies Hot's field checks. The full slot shape
+also checks that the value is an inline Dict that fits Hot.
+
+```turtle
+ex:Envelope-fields sh:property [
+  sh:path tag:value ;
+  sh:node ex:Hot-fields ;
+  sh:minCount 1 ;
+  sh:maxCount 1
+] .
+
+ex:Hot-fields
+  sh:property [
+    sh:path xetoRdf:hasMarker ;
+    sh:hasValue tag:hot
+  ] ;
+  sh:property [
+    sh:path tag:label ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1
+  ] .
+```
+
+If the RDF omits `tag:label`, the inline value still fits `Hot` because
+`hot` is present. Field validation fails because `Hot` requires `label`.
