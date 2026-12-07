@@ -240,7 +240,7 @@ A unit-bearing number becomes a `qudt:QuantityValue` node:
 ```
 
 ```turtle
-ex:meter1 a xetoRdf:Record, ex:Meter ;
+ex:meter1 a sys:Entity, ex:Meter ;
   tag:percent [
     a qudt:QuantityValue ;
     qudt:numericValue "50.0"^^xsd:double ;
@@ -299,7 +299,7 @@ Reading : Dict {
 ```
 
 ```turtle
-ex:reading1 a xetoRdf:Record, ex:Reading ;
+ex:reading1 a sys:Entity, ex:Reading ;
   tag:quantity sys:UnitQuantity.energy .
 
 sys:UnitQuantity.energy a sys:UnitQuantity ;

@@ -51,7 +51,7 @@ and [Namespaces and IRIs](doc.xeto.rdf::Foundations#namespaces-and-iris).
 The same `@ada` instance becomes:
 
 ```turtle
-ex:ada a xetoRdf:Record, ex:Person ;
+ex:ada a sys:Entity, ex:Person ;
   tag:name "Ada" ;
   sys:spec ex:Person .
 ```
@@ -79,14 +79,14 @@ See [The spec Field](doc.xeto.rdf::Mappings#the-spec-field).
 # Constraints Become SHACL Shapes
 
 `name: Str` requires one string value. The `ex:Person` shape targets Person
-nodes. Ada has type `xetoRdf:Record`, so `sh:node ex:Person-fields` applies
+nodes. Ada has type `sys:Entity`, so `sh:node ex:Person-fields` applies
 the name check.
 
 ```turtle
 ex:Person a sh:NodeShape ;
   sh:targetClass ex:Person ;
   sh:or (
-    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
     [ sh:node ex:Person-fields ]
   ) .
 
@@ -128,7 +128,7 @@ Starting `Directory.people` at `directory1` returns `ada`. The stored link is
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:directory1 }
   ?subject tag:personRef ?result .
-  ?result a xetoRdf:Record .
+  ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER EXISTS {
     ?result a ?type . VALUES ?type { ex:Person }

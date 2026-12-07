@@ -24,7 +24,7 @@ Reading : Dict {
 ```
 
 ```turtle
-ex:reading1 a xetoRdf:Record, ex:Reading ;
+ex:reading1 a sys:Entity, ex:Reading ;
   tag:label "5"^^xsd:string ;
   tag:count "5"^^xsd:integer ;
   tag:value "5.0"^^xsd:double ;
@@ -181,7 +181,7 @@ Sensor : Dict {
 ```
 
 ```turtle
-ex:sensor1 a xetoRdf:Record, ex:Sensor ;
+ex:sensor1 a sys:Entity, ex:Sensor ;
   tag:dis "Zone Temp"^^xsd:string ;
   tag:priority "5"^^xsd:integer ;
   tag:enabled "true"^^xsd:boolean ;
@@ -329,7 +329,7 @@ Using the `Code` and `Asset` declarations above:
 ```
 
 ```turtle
-ex:asset1 a xetoRdf:Record, ex:Asset ;
+ex:asset1 a sys:Entity, ex:Asset ;
   tag:code "AB"^^ex:Code .
 ```
 
@@ -358,10 +358,10 @@ Envelope : Dict {
 ```
 
 ```turtle
-ex:coded a xetoRdf:Record, ex:Envelope ;
+ex:coded a sys:Entity, ex:Envelope ;
   tag:value "AB"^^ex:Code .
 
-ex:plain a xetoRdf:Record, ex:Envelope ;
+ex:plain a sys:Entity, ex:Envelope ;
   tag:value "AB"^^xsd:string .
 ```
 
@@ -494,7 +494,7 @@ In this Xeto declaration, the slot type tells the compiler to read `"clubs"` as 
 ```
 
 ```turtle
-ex:card1 a xetoRdf:Record, ex:Card ;
+ex:card1 a sys:Entity, ex:Card ;
   tag:suit "clubs"^^ex:Suit .
 ```
 
@@ -507,7 +507,7 @@ For the keyed definition, the instance and RDF literal use the explicit key:
 ```
 
 ```turtle
-ex:card2 a xetoRdf:Record, ex:Card ;
+ex:card2 a sys:Entity, ex:Card ;
   tag:suit "Clubs"^^ex:Suit .
 ```
 

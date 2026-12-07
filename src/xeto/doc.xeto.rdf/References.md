@@ -9,11 +9,19 @@ Reference constraints apply to a single Ref target or to each target in a MultiR
 ## Ordinary Reference Targets
 
 SHACL requires an ordinary Ref's RDF value to be an IRI identifying a lookup
-record of class `xetoRdf:Record`. With `of`, the target must also fit the
+record of class `sys:Entity`. With `of`, the target must also fit the
 specified type. Ordinary types use nominal matching, expressed as RDF class
 membership. A sugar target accepts either a matching type or a compatible base
 type with fields satisfying its sugar requirements. The
 [`spec` field](Mappings.md#constraints-on-the-spec-field) identifies a schema class.
+
+For `target: Ref<of:Entity>`, SHACL accepts a Ref to any exported lookup
+record. For example, `@home: Address {}` carries `sys:Entity` in RDF.
+Native Xeto rejects that target when `Address` extends `Dict` directly.
+A dangling Ref still fails in both systems.
+
+For `EntityOrSite: Entity | Site`, a Ref to the same Address also passes
+`Ref<of:EntityOrSite>` in RDF because it fits the Entity member of the union.
 
 ```xeto
 Site : Dict
@@ -30,7 +38,7 @@ ex:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path tag:siteRef ;
     sh:nodeKind sh:IRI ;
-    sh:class xetoRdf:Record ;
+    sh:class sys:Entity ;
     sh:class ex:Site ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -38,13 +46,13 @@ ex:Equip-fields a sh:NodeShape ;
   sh:property [
     sh:path tag:related ;
     sh:nodeKind sh:IRI ;
-    sh:class xetoRdf:Record ;
+    sh:class sys:Entity ;
     sh:class ex:Equip ;
   ] ;
   sh:property [
     sh:path tag:auxRef ;
     sh:nodeKind sh:IRI ;
-    sh:class xetoRdf:Record ;
+    sh:class sys:Entity ;
     sh:maxCount 1 ;
   ] .
 ```
@@ -172,7 +180,7 @@ ex:Holder-fields a sh:NodeShape ;
   sh:property [
     sh:path tag:targetRef ; # The targetRef slot declared above.
     sh:nodeKind sh:IRI ;         # A Ref is represented by an IRI.
-    sh:class xetoRdf:Record ;    # The target is available for lookup.
+    sh:class sys:Entity ;    # The target is available for lookup.
     sh:minCount 1 ;              # targetRef is required.
     sh:maxCount 1 ;              # Ref holds one value, unlike MultiRef.
     sh:or (
@@ -235,21 +243,21 @@ Equip : Dict {
 ```
 
 ```turtle
-ex:site1 a xetoRdf:Record, ex:Site .
+ex:site1 a sys:Entity, ex:Site .
 
-ex:equip2 a xetoRdf:Record, ex:Equip ;
+ex:equip2 a sys:Entity, ex:Equip ;
   tag:siteRef ex:site1 .
 
-ex:equip3 a xetoRdf:Record, ex:Equip ;
+ex:equip3 a sys:Entity, ex:Equip ;
   tag:siteRef ex:site1 .
 
-ex:equip1 a xetoRdf:Record, ex:Equip ;
+ex:equip1 a sys:Entity, ex:Equip ;
   tag:siteRef ex:site1 ;
   tag:related ex:equip2, ex:equip3 .
 ```
 
 On `ex:equip1`, `siteRef` produces one link and `related` produces two links. Referenced Xeto
-entities are exported with their own `xetoRdf:Record` and concrete spec types so
+entities are exported with their own `sys:Entity` and concrete spec types so
 typed and untyped reference shapes can validate them.
 
 ## Reference Values
@@ -262,13 +270,13 @@ Person: Dict { address: Ref }
 ```
 
 ```turtle
-ex:person1 a xetoRdf:Record, ex:Person ;
+ex:person1 a sys:Entity, ex:Person ;
   tag:address ex:missingAddress .
 # No record for ex:missingAddress is present in this graph.
 ```
 
 Record validation can report the dangling address because `ex:missingAddress`
-has no `xetoRdf:Record` declaration.
+has no `sys:Entity` declaration.
 
 When an override narrows an inherited reference slot, the field still uses `tag:address`. Employee's shape checks that its target fits Address:
 
@@ -281,8 +289,8 @@ Employee: Person { address: Ref<of:Address> }
 ```
 
 ```turtle
-ex:address1 a xetoRdf:Record, ex:Address .
-ex:employee1 a xetoRdf:Record, ex:Employee ;
+ex:address1 a sys:Entity, ex:Address .
+ex:employee1 a sys:Entity, ex:Employee ;
   tag:address ex:address1 .
 ```
 
@@ -297,7 +305,7 @@ Group: Dict { members: MultiRef }
 ```
 
 ```turtle
-ex:group1 a xetoRdf:Record, ex:Group ;
+ex:group1 a sys:Entity, ex:Group ;
   sys:spec ex:Group ;
   xetoRdf:emptyMultiRef tag:members .
 ```

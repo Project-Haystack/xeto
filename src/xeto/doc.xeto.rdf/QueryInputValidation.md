@@ -24,7 +24,7 @@ abbreviates the generated SHACL. The opening `[]` is a blank node for the shape.
 
   # Require ex:a to be an IRI identifying an exported record.
   sh:nodeKind sh:IRI ;
-  sh:property [ sh:path rdf:type ; sh:hasValue xetoRdf:Record ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue sys:Entity ] ;
 
   # Require each next value to be an IRI.
   sh:property [ sh:path tag:next ; sh:nodeKind sh:IRI ] ;
@@ -103,22 +103,29 @@ stored as a Marker before the SELECT runs.
 The example record has no path to `equip1`. The string fails the check and
 causes an execution error.
 
-The following shape runs alongside the starting-record check. `sh:targetClass`
-applies the field checks to every exported lookup record.
+The following shape runs alongside the starting-record check. It checks the
+field on lookup records. An inline Entity subtype is a blank node and passes
+the first branch.
 
 ```turtle
 [] a sh:NodeShape ;
-  # Check equipRef on every exported lookup record.
-  sh:targetClass xetoRdf:Record ;
+  # Target Entity instances, including lookup records.
+  sh:targetClass sys:Entity ;
 
-  # Require every stored equipRef value to be an IRI.
-  sh:property [ sh:path tag:equipRef ; sh:nodeKind sh:IRI ] ;
+  sh:or (
+    # An inline Dict passes this branch.
+    [ sh:nodeKind sh:BlankNode ]
+    [
+      # Require every stored equipRef value on a lookup record to be an IRI.
+      sh:property [ sh:path tag:equipRef ; sh:nodeKind sh:IRI ] ;
 
-  # Reject equipRef stored as a Marker.
-  sh:property [
-    sh:path xetoRdf:hasMarker ;
-    sh:not [ sh:in ( tag:equipRef ) ]
-  ] .
+      # Reject equipRef stored as a Marker.
+      sh:property [
+        sh:path xetoRdf:hasMarker ;
+        sh:not [ sh:in ( tag:equipRef ) ]
+      ]
+    ]
+  ) .
 ```
 
 # Identity Paths
@@ -140,7 +147,7 @@ In the [spec-reference example](QueryTraversal.md#spec-reference-traversal),
 
   # Require ex:reading to be an IRI identifying an exported record.
   sh:nodeKind sh:IRI ;
-  sh:property [ sh:path rdf:type ; sh:hasValue xetoRdf:Record ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue sys:Entity ] ;
 
   # Check spec on the starting record and every record reached through sys:spec.
   sh:property [

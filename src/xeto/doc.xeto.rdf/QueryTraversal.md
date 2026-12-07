@@ -47,7 +47,7 @@ Use the [forward traversal table](#forward-and-repeated-traversal) to fill in
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:a }
   [traversal]
-  ?result a xetoRdf:Record .
+  ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER EXISTS {
     ?result a ?resultType .
@@ -260,7 +260,7 @@ its SPARQL path property. The stored `spec` Ref serves two purposes.
 
 In the RDF below, `sys:spec` links `ex:reading` to `ex:Child`, the record's
 declared Xeto type. Do not use `rdf:type` as the path because it would also
-reach `xetoRdf:Record`, the class the exporter adds to identify lookup records.
+reach `sys:Entity`, the class the exporter adds to identify lookup records.
 
 A missing `spec` ends a forward branch. An inverse branch can continue as
 long as a record's `spec` points to the current record.
@@ -289,7 +289,7 @@ hit
 Its instance RDF is:
 
 ```turtle
-ex:reading a xetoRdf:Record, ex:Child ;
+ex:reading a sys:Entity, ex:Child ;
   sys:spec ex:Child ;
   xetoRdf:hasMarker tag:hit .
 ```

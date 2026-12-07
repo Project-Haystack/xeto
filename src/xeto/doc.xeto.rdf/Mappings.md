@@ -101,6 +101,10 @@ inherits its supertypes' constraints, an intersection is a subtype of every
 member, and mixin properties are attached directly to the target shape. The corresponding RDF statements are shown under
 [Intersections](TypeComposition.md#intersections), [Unions](TypeComposition.md#unions), and [Mixins](TypeComposition.md#mixins).
 
+Entity field constraints apply to every lookup record. For example,
+`+Entity { serial: Str }` requires `serial` on both a named `Asset: Entity`
+and a named `Address: Dict` in RDF. Native Xeto allows the Address to omit it.
+
 Ordinary Xeto slots use these cardinalities:
 
 | Xeto slot | SHACL cardinality |
@@ -118,7 +122,7 @@ Additional cardinality rules apply to [markers](MarkersAndChoices.md#markers),
 ### Reusable Field Shapes
 
 An inline Dict gets its field checks from the slot that contains it. A
-lookup record gets its field checks from its declared type.
+lookup record gets field checks from its own type and from `sys:Entity`.
 
 ```xeto
 Address: Dict { city: Str }
@@ -164,7 +168,7 @@ ex:Address a sys:Class, rdfs:Class, sh:NodeShape ;
   sh:targetClass ex:Address ;
   sh:or (
     # Inline values pass this branch. The containing slot checks their fields.
-    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
     [ sh:node ex:Address-fields ]
   ) .
 
@@ -179,7 +183,7 @@ ex:Person a sys:Class, rdfs:Class, sh:NodeShape ;
   rdfs:subClassOf sys:Dict ;
   sh:targetClass ex:Person ;
   sh:or (
-    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
     # Check the fields of the lookup Person record.
     [ sh:node ex:Person-fields ]
   ) .
@@ -203,7 +207,7 @@ ex:SpecialAddress a sys:Class, rdfs:Class, sh:NodeShape ;
   sh:targetClass ex:SpecialAddress ;
   sh:or (
     # The inline address passes this branch.
-    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
     # The lookup record must satisfy SpecialAddress's field requirements.
     [ sh:node ex:SpecialAddress-fields ]
   ) .
@@ -243,7 +247,7 @@ structural sugar matching establishes that a record passes field validation:
   lacks a required field. *Field validation* reports the missing field.
 - For required markers, *structural sugar matching* requires the tag to be present
   but accepts any value type. *Field validation* requires a Marker value.
-  For example, in the [nested sugar example](ObjectSlots.md#nested-sugar-types),
+  For example, in the [nested sugar example](TypeComposition.md#nested-sugar-types),
   a Target record with `hot: "oops"` structurally matches Hot because the `hot`
   tag exists, but fails field validation because the value is a string.
 
@@ -303,11 +307,11 @@ for the instance mapping.
 
 ## Instance Data
 
-Each ordinary stored value becomes one RDF triple. Use the record's IRI as the
-subject, [`tag:`](Foundations.md#namespaces-and-iris) plus the URI-encoded field
-name as the property, and the exported value as the object. The same rule
-applies to inherited, overridden, and undeclared fields, including fields in
-inline Dicts.
+Each ordinary stored value becomes one RDF triple. Use the lookup record's
+IRI or the inline Dict's blank node as the subject. Use
+[`tag:`](Foundations.md#namespaces-and-iris) plus the URI-encoded field name as
+the property and the exported value as the object. The same rule applies to
+inherited, overridden, and undeclared fields.
 
 **Xeto**
 
@@ -332,9 +336,16 @@ The mappings for [MultiRefs](References.md#instance-data),
 [Choice selections](MarkersAndChoices.md#choices) show how those fields use
 shared tags.
 
-Each lookup record carries the RDF class `xetoRdf:Record`
-and its effective spec. Ordinary Refs and Query execution use `xetoRdf:Record`
-to recognize records available for lookup.
+Give each lookup record both `sys:Entity` and its effective RDF type.
+For `@home: Address {}` where `Address: Dict {}`:
+
+```turtle
+ex:home    a ex:Address, sys:Entity .
+ex:Address rdfs:subClassOf sys:Dict .
+```
+
+The instance graph gives `home` both types. The vocabulary gives the
+`Address` class its declared superclass, `Dict`.
 
 In the full example below, the [record ID](Foundations.md#namespaces-and-iris)
 supplies the subject IRI, and the [`spec` Ref](#the-spec-field) supplies the
@@ -352,18 +363,18 @@ supplies the subject IRI, and the [`spec` Ref](#the-spec-field) supplies the
 ```
 
 ```turtle
-ex:site1 a xetoRdf:Record, ex:Site ;
+ex:site1 a sys:Entity, ex:Site ;
   sys:spec ex:Site ;
   xetoRdf:hasMarker tag:site .
 
-ex:equip1 a xetoRdf:Record, ex:Equip ;
+ex:equip1 a sys:Entity, ex:Equip ;
   sys:spec ex:Equip ;
   tag:dis "AHU-1"^^xsd:string ;
   tag:siteRef ex:site1 .
 ```
 
 A required `id: Ref`, including `id: Ref<of:Person>`, accepts an IRI subject
-or a nested blank node with exactly one IRI-valued `xetoRdf:sourceId`. An
+or a nested blank node with exactly one IRI-valued `tag:id`. An
 optional id permits the blank node to omit that property. See
 [nested object slots](ObjectSlots.md#instance-data).
 
@@ -384,7 +395,7 @@ can follow it. In the example below, `sys:spec` points from `equip1` to
 `ex:Equip`.
 
 ```turtle
-ex:equip1 a xetoRdf:Record, ex:Equip ;
+ex:equip1 a sys:Entity, ex:Equip ;
   sys:spec ex:Equip .
 ```
 
@@ -439,7 +450,7 @@ required `label` default and the `implied` marker. Both therefore appear in RDF.
 statement:
 
 ```turtle
-ex:defaults1 a xetoRdf:Record, ex:Defaults ;
+ex:defaults1 a sys:Entity, ex:Defaults ;
   tag:label "ready"^^xsd:string ;
   xetoRdf:hasMarker tag:implied .
 ```
@@ -470,7 +481,7 @@ string-valued entry, and `imported` is an undeclared marker entry:
 ```
 
 ```turtle
-ex:person1 a xetoRdf:Record, ex:Person ;
+ex:person1 a sys:Entity, ex:Person ;
   tag:dis "Ann"^^xsd:string ;
   tag:nickname "Annie"^^xsd:string ;
   xetoRdf:hasMarker tag:imported .

@@ -97,7 +97,7 @@ The `equip` marker is required by `Equip`, so the exported instance includes
 it once:
 
 ```turtle
-ex:equip1 a xetoRdf:Record, ex:Equip ;
+ex:equip1 a sys:Entity, ex:Equip ;
   xetoRdf:hasMarker tag:equip .
 ```
 
@@ -332,6 +332,14 @@ marker that selects `AutoMode` produces `tag:mode ex:AutoMode`. Storing
 a field named `mode` on that Holder raises the same export error.
 The same rules apply when an active mixin contributes the global.
 
+For every lookup record, also compute Choices contributed to `sys:Entity`,
+even when the record’s Xeto type extends `Dict` directly.
+A concrete slot on the record's type takes precedence over an Entity global
+with the same name. When both the record and Entity declare concrete Choices
+with that name, compute each selection. Emit their shared selection once.
+Report an export error if the selections differ or the exporter lacks the
+library model needed to determine them.
+
 If a subtype narrows an ordinary `Obj` slot to a Choice, reflection still
 treats it as an ordinary field. Its selection markers alone produce no
 Choice link, and a required field remains missing. A stored value under the
@@ -355,6 +363,6 @@ Holder: Dict { mode: Mode }
 ex:holder1 tag:mode ex:Identified .
 ```
 
-For a lookup record, the subject IRI carries the ID. An inline `Holder` with
-`id: @nested` also selects `Identified` and carries its ID as `xetoRdf:sourceId`.
-Neither case adds a `tag:id` triple.
+For a lookup record, the subject IRI supplies the ID. On an inline `Holder`,
+the presence of `tag:id` selects `Identified`. If the slot declares `id: Ref`,
+its shape separately checks that the value is an IRI.

@@ -52,7 +52,7 @@ ex:Equip-fields a sh:NodeShape ;
 ex:Point-fields a sh:NodeShape ;
   sh:property [
     sh:path tag:equipRef ;
-    sh:class xetoRdf:Record ;
+    sh:class sys:Entity ;
     sh:class ex:Equip ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
@@ -66,7 +66,7 @@ ex:Point-fields a sh:NodeShape ;
 ex:Node-fields a sh:NodeShape ;
   sh:property [
     sh:path tag:next ;
-    sh:class xetoRdf:Record ;
+    sh:class sys:Entity ;
     sh:class ex:Node ;
     sh:nodeKind sh:IRI ;
     sh:maxCount 1 ;

@@ -110,7 +110,7 @@ base:Person a rdfs:Class, sh:NodeShape ;
   # Apply this shape to instances of the Person class.
   sh:targetClass base:Person ;
   sh:or (
-    [ sh:not [ sh:class xetoRdf:Record ] ]
+    [ sh:not [ sh:nodeKind sh:IRI ; sh:class sys:Entity ] ]
     [ sh:node base:Person-fields ]
   ) .
 ```
@@ -217,8 +217,11 @@ this specification:
 
 The `sys.rdf` library includes an optional
 [Turtle vocabulary](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/vocabulary.ttl)
-with definitions for `xetoRdf:Record`, `xetoRdf:hasMarker`, `xetoRdf:markerValue`,
-and `xetoRdf:emptyMultiRef`.
+with definitions for `xetoRdf:hasMarker`, `xetoRdf:markerValue`, and
+`xetoRdf:emptyMultiRef`.
+
+The class for lookup records, `sys:Entity`, comes from the selected version
+of the Xeto `sys` library. See [Instance Data](Mappings.md#instance-data).
 
 The `sys:` and `ex:` versions above are examples. An actual export uses the
 concrete versions selected by its Xeto namespace. The `owl:` prefix is used only
@@ -340,7 +343,7 @@ Reading : Dict {
 ```
 
 ```turtle
-ex:reading1 a xetoRdf:Record, ex:Reading ;
+ex:reading1 a sys:Entity, ex:Reading ;
   tag:value "0.1"^^xsd:double ;
   tag:ratio "1.0E-7"^^xsd:double ;
   tag:count "5"^^xsd:integer .

@@ -173,7 +173,7 @@ WHERE {
   # Existing traversal and of:Point matching produce R.
   VALUES ?subject { ex:equip }
   ?subject tag:pointRefs ?result .
-  ?result a xetoRdf:Record .
+  ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER EXISTS {
     ?result a ?resultType .
@@ -202,7 +202,7 @@ WHERE {
       && EXISTS { ?result a ?matchingType }
       && NOT EXISTS {
         ?subject tag:pointRefs ?claim .
-        ?claim a xetoRdf:Record ; sys:spec ?requirement .
+        ?claim a sys:Entity ; sys:spec ?requirement .
         FILTER(isIRI(?claim))
         FILTER EXISTS {
           ?claim a ?claimType .

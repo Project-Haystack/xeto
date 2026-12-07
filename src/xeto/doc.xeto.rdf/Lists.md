@@ -124,7 +124,7 @@ differently:
 With a genuine Marker (`{hot}`), both positions pass in Xeto and export to RDF.
 
 For a sugar item type, the second alternative uses the same fitting predicate
-as a [nested sugar slot](ObjectSlots.md#nested-sugar-types). For scalar items
+as a [nested sugar slot](TypeComposition.md#nested-sugar-types). For scalar items
 encoded as literals, the shape uses `sh:datatype`.
 
 Lists of enum values, Choice selections, units, references, or other lists are
@@ -168,7 +168,7 @@ stored in an ordinary slot. See [Object Slots](ObjectSlots.md#instance-data).
 ```
 
 ```turtle
-ex:batch1 a xetoRdf:Record, ex:Batch ;
+ex:batch1 a sys:Entity, ex:Batch ;
   tag:names ("alpha"^^xsd:string "beta"^^xsd:string) .
 ```
 

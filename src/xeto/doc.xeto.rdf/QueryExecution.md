@@ -111,9 +111,9 @@ concrete versioned namespace. See [Namespaces and IRIs](Foundations.md#namespace
 for the standard prefixes.
 
 ```turtle
-ex:a a xetoRdf:Record, ex:Holder ;
+ex:a a sys:Entity, ex:Holder ;
   tag:next ex:t .
-ex:t a xetoRdf:Record, ex:Target ;
+ex:t a sys:Entity, ex:Target ;
   xetoRdf:hasMarker tag:hit .
 ```
 
@@ -147,7 +147,7 @@ The class list for `of:Target` is abbreviated.
 SELECT DISTINCT ?result WHERE {            # Return each matching IRI once.
   VALUES ?subject { ex:a }                 # Start at @a.
   ?subject tag:next ?result .               # via:"next" follows tag:next.
-  ?result a xetoRdf:Record .                # Require a lookup record.
+  ?result a sys:Entity .                # Require a lookup record.
   FILTER(isIRI(?result))                    # Require an IRI for that record.
   FILTER EXISTS {                          # of:Target tests the reached record's type.
     ?result a ?resultType . VALUES ?resultType { ex:Target }

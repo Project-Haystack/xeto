@@ -15,7 +15,7 @@ together.
 | --- | --- | --- |
 | Starting-record binding | Bind `?subject` to the supplied record IRI, using an RDF-term binding or a safely serialized `VALUES` clause. | The execution request |
 | [Traversal](QueryTraversal.md) | Relate `?subject` to `?result`, or bind them to the same identity for `id`. | The Query's path, direction, repetition, and field name |
-| Record restriction | Require `?result a xetoRdf:Record` and `isIRI(?result)`. | Fixed structure; the record class uses the RDF mapping namespace |
+| Record restriction | Require `?result a sys:Entity` and `isIRI(?result)`. | The selected version of the `sys` library supplies the Entity IRI |
 | [Result matching](QueryResultMatching.md) | Require the reached record to fit the Query's `of` type. | The target type and resolved schemas |
 | Unique-result projection | Return `SELECT DISTINCT ?result`, with no ordering guarantee. | Fixed structure |
 
@@ -25,7 +25,7 @@ Fill in the bracketed parts of the SELECT template using the rules in the table.
 SELECT DISTINCT ?result WHERE {
   [starting-record binding]
   [traversal]
-  ?result a xetoRdf:Record .
+  ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER([result-matching predicate])
 }

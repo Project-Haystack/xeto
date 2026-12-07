@@ -4,7 +4,7 @@ title:      Query Result Matching
 
 The SELECT's result filter uses the Query's `of` type to decide which reached
 records to return. [Type Membership](#type-membership) checks the record's
-declared type. A target that resolves to sugar also allows
+RDF types. A target that resolves to sugar also allows
 [Sugar Matching](#sugar-matching) through the record's fields.
 [Result Validation](QueryResultValidation.md) checks the returned records
 against the target's full field requirements.
@@ -12,7 +12,7 @@ against the target's full field requirements.
 # Type Membership
 
 For ordinary named types, Choices, unions, and ordinary intersections, the
-SELECT checks the record's declared RDF type against a list of matching class
+SELECT checks the record's RDF types against a list of matching class
 IRIs.
 
 ```sparql
@@ -26,6 +26,12 @@ Fill `VALUES` with the class IRIs of all types in the resolved namespace that
 fit the `of` type, including computed sugar subtypes. For
 `Query<of:Target, via:"next">`, include `ex:Target` and the class IRIs of
 `Target`'s subtypes.
+
+Every lookup record has the RDF type `sys:Entity`. For example, a reached
+`@home: Address {}` matches both `of:Entity` and `of:EntityOrSite` when
+`EntityOrSite: Entity | Site`. Native Xeto skips it in both Queries when
+`Address` extends `Dict` directly.
+See [Instance Data](Mappings.md#instance-data).
 
 The rules below refer to this check as `type_match(T)`, where `T` is the target
 type. In the [worked example](QueryExecution.md#worked-example),
@@ -65,8 +71,8 @@ outcomes:
 
 ## Union Targets
 
-A declared type fits a union target if it fits any member. The union itself
-and its subtypes also fit.
+A record matches a union target if any of its RDF types fits a member of the
+union. The union itself and its subtypes also qualify.
 The compound and sugar examples use the library `example.fitting`. The `ex:`
 prefix denotes its versioned RDF namespace.
 
@@ -111,9 +117,9 @@ other
 Their relevant RDF is:
 
 ```turtle
-ex:baseRecord a xetoRdf:Record, ex:Base ;
+ex:baseRecord a sys:Entity, ex:Base ;
   xetoRdf:hasMarker tag:required, tag:other .
-ex:bothRecord a xetoRdf:Record, ex:Both ;
+ex:bothRecord a sys:Entity, ex:Both ;
   xetoRdf:hasMarker tag:required, tag:other .
 ```
 
@@ -129,7 +135,7 @@ not the fields:
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:bothRecord }
   BIND(?subject AS ?result)
-  ?result a xetoRdf:Record .
+  ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER EXISTS {
     ?result a ?type .
@@ -178,10 +184,13 @@ establish type membership.
 
 # Sugar Matching
 
-A record matches a sugar target if its declared type fits the target.
-A record declared as the sugar's anchor (the underlying named type under
-the sugar) or a subtype of the anchor can also match if its fields satisfy the
-sugar's requirements.
+A record matches a sugar target if one of its RDF types fits the target.
+A record that fits the sugar's anchor (its underlying named type) can also
+match if its fields satisfy the sugar's requirements.
+
+Use the record's RDF types to check the anchor and identify Choice owners.
+A lookup record of type `Address: Dict` carrying `hot` matches
+`HotEntity: Entity <sugar> { hot }` in RDF. Native Xeto skips it.
 
 For `Sweet: Base <sugar>`, `Base` is the anchor. In the formula below, `S` is
 the sugar target and `anchor(S)` is the anchor.
@@ -198,7 +207,8 @@ sugar_match(S)
 ```
 
 Use the `EXISTS` expression from [Type Membership](#type-membership) for
-`type_match(T)`. Wrap the complete predicate in one `FILTER`. Add a `present`
+`type_match(T)`.
+Wrap the complete predicate in one `FILTER`. Add a `present`
 test for each required marker and an `equal` test for each invariant the sugar
 declares or inherits from another sugar type. If the sugar has no required
 markers or invariants, the structural alternative checks only the anchor's type.
@@ -229,9 +239,16 @@ Both rows below contain `tag:mode ex:AutoMode`.
 | `Equip` | `autoMode` | False. `mode` is computed. |
 | A record whose type declares no Choice named `mode` | `mode: @example::AutoMode` | True. The record stores a Ref. |
 
+A computed Choice link does not count toward `present(mode)`. If `+Entity`
+contributes `*mode: Mode` but `Asset` declares `mode: Str?`, the concrete
+slot takes precedence. An Asset that stores `mode: "manual"` satisfies
+`present(mode)`.
+
 For another field, substitute its [shared tag](QueryTraversal.md#resolving-a-field-name)
 and list every candidate type that computes that Choice, including through
-inheritance or a global. If no candidate type computes the field, omit
+inheritance or a global. If a concrete slot shadows a Choice global and stores
+the field, let records of that slot's owning types pass the Choice-owner check.
+If no candidate type computes the field, omit
 the `FILTER NOT EXISTS` line.
 
 `equal(label, value)` checks for a value on `tag:label` that equals the
@@ -252,7 +269,7 @@ Queries: Dict {
 The relevant instance RDF is:
 
 ```turtle
-ex:candidate a xetoRdf:Record, ex:Base ;
+ex:candidate a sys:Entity, ex:Base ;
   xetoRdf:hasMarker tag:required, tag:hot .
 ```
 
@@ -275,7 +292,7 @@ lists using the [type-membership rules](#type-membership).
 SELECT DISTINCT ?result WHERE {
   VALUES ?subject { ex:candidate }
   BIND(?subject AS ?result)
-  ?result a xetoRdf:Record .
+  ?result a sys:Entity .
   FILTER(isIRI(?result))
   FILTER(
     # type_match(Sweet)

@@ -31,6 +31,7 @@ ex:Envelope-fields a sh:NodeShape ;
     sh:path tag:failure ;
     # RDF represents the inline Failure dictionary as a blank node.
     sh:nodeKind sh:BlankNode ;
+    # Allow an omitted spec or a declared type that fits Failure.
     sh:or ( [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
             [ sh:class ex:Failure ] ) ;
     # Apply Failure's field checks to the inline dictionary.
@@ -89,18 +90,10 @@ A slot can also specify the type of a nested dictionary.
 
 ## SHACL Validation
 
-A slot typed as another dictionary spec uses `sh:node` to apply that spec's
-field requirements to the nested value. The property also checks that the value
-is a Dict and that its stored spec, when present, fits the slot's type.
-This also applies to a slot declared directly as `Dict`. Its value must be
-an inline blank node. A Ref to a dictionary record fails that check.
-
-For a bare `Dict` slot, a declared union also fits when every alternative is a
-dictionary type. Given `Either: Left | Right` with two Dict alternatives,
-`loose: {spec:@example::Either}` fits `loose: Dict`. The fitting predicate
-includes `[ sh:class ex:Either ]` alongside `[ sh:class sys:Dict ]` because
-the vocabulary links each alternative to the union. The same predicate applies
-to each item of `List<of:Dict>`.
+A slot typed as a dictionary requires an inline blank node. A Ref to a
+dictionary record fails that check. If the inline Dict stores a `spec`, its
+declared type must fit the slot's type. An inline Dict may omit `spec`.
+In either case, `sh:node` applies the field requirements of the slot's type.
 
 ```xeto
 Address : Dict {
@@ -143,9 +136,6 @@ the same rule applies using the dependency library's RDF namespace. A loaded
 `addresses::PostalAddress`, for example, becomes
 `sh:node addresses:PostalAddress-fields`.
 
-The nested node may itself contain scalar, ref, marker, unit, list, choice, or
-further nested values supported by this specification.
-
 For example, let `SpecialAddress: Address { note: Str }`. These two addresses
 have the same fields and declare the same type:
 
@@ -162,104 +152,25 @@ city: "Here"
 The relevant RDF is:
 
 ```turtle
-ex:person tag:address [
-  a ex:SpecialAddress ; xetoRdf:sourceId ex:home ;
+ex:person a sys:Entity, ex:Person ;
+  sys:spec ex:Person ;
+  tag:address [
+    a ex:SpecialAddress ;
+    tag:id ex:home ;
+    sys:spec ex:SpecialAddress ;
+    tag:city "Here"^^xsd:string
+  ] .
+
+ex:home a sys:Entity, ex:SpecialAddress ;
   sys:spec ex:SpecialAddress ;
-  tag:city "Here"^^xsd:string
-] .
-ex:home a xetoRdf:Record, ex:SpecialAddress ;
   tag:city "Here"^^xsd:string .
 ```
 
+The inline blank node keeps its stored ID as `tag:id`. That ID
+alone does not create a lookup record at `ex:home`.
 Person's slot asks for Address, so the inline value passes with its `city`.
-The separate lookup record at `ex:home` also receives SpecialAddress's field
-checks and fails for missing `note`. A list slot with `of:Address` checks each
-item against Address in the same way.
-
-For a Choice, use the containing slot's contract to select members from the
-inline Dict's stored fields. For example:
-
-```xeto
-Mode: Choice
-AutoMode: Mode { autoMode }
-ManualMode: Mode { manualMode }
-Base: Dict { mode: Mode }
-Child: Base { mode: AutoMode }
-Envelope: Dict { child: Base }
-```
-
-| Value in `child: Base` | Field validation |
-| --- | --- |
-| `{spec:@example::Child autoMode}` | Passes. `Base.mode` selects one member. |
-| `{spec:@example::Child manualMode}` | Passes. `ManualMode` is a member of `Base.mode`. |
-| `{spec:@example::Child autoMode manualMode}` | Fails. Both markers select members of `Base.mode`, which allows only one. |
-
-The same rule applies to each item in `List<of:Base>`.
-
-## Nested Sugar Types
-
-A nested slot typed as a sugar spec checks both
-[type matching and field validation](Mappings.md#type-matching-and-field-validation).
-For example:
-
-```xeto
-Target: Dict { *hot: Marker, *label: Str }
-Hot: Target <sugar> { hot, label: Str "default" }
-Envelope: Dict { value: Hot }
-```
-
-The following runtime value fits Hot through its `hot` tag and passes Hot's
-field checks:
-
-```trio
-id: @envelope
-spec: @example::Envelope
-value: {spec:@example::Target hot label:"ok"}
-```
-
-These excerpts show field validation only. The complete constraints also
-include the fitting predicate and Hot's marker check:
-
-```turtle
-ex:Envelope-fields sh:property [
-  sh:path tag:value ;
-  sh:node ex:Hot-fields ;
-  sh:minCount 1 ;
-  sh:maxCount 1
-] .
-
-ex:Hot-fields sh:property [
-  sh:path tag:label ;
-  sh:datatype xsd:string ;
-  sh:minCount 1 ;
-  sh:maxCount 1
-] .
-```
-
-Both Target and Hot store the field under `tag:label`. Hot's shape checks that value.
-
-Removing `label` makes the nested `value` invalid: Hot requires a string field
-named `label`, even though the default does not participate in sugar matching.
-A non-Marker `hot` value can satisfy the presence test but fails field validation.
-If the slot were instead `value: Ref<of:Hot>`, a referenced Target record with
-`hot` but no `label` would still satisfy the reference constraint. Reference
-fitting does not apply Hot's full field validation; see
-[Ref Slots](References.md#shacl-validation).
-
-Without a `spec` field, a nested dictionary can proceed directly to field
-validation. The missing type declaration alone does not cause failure.
-
-For a sugar example, suppose `Required` requires `mode: Mode`,
-`autoMode` selects `AutoMode`, and `Stored` declares `mode: Obj?`.
-`Stored` fits the sugar's anchor type, and both values carry its required
-`sweet` tag.
-
-| Value in `child: Required` | Field validation |
-| --- | --- |
-| `{spec:@example::Stored sweet mode:@example::AutoMode}` | Fails. The Ref supplies no selecting field. |
-| `{spec:@example::Stored sweet autoMode}` | Passes. The marker selects `AutoMode`. |
-
-Each item in `List<of:Required>` gets the same check.
+The separate lookup record at `ex:home` receives SpecialAddress's field checks
+and fails for missing `note`.
 
 ## Instance Data
 
@@ -278,7 +189,7 @@ a stored `spec` Ref for each address:
 ```
 
 ```turtle
-ex:person1 a xetoRdf:Record, ex:Person ;
+ex:person1 a sys:Entity, ex:Person ;
   sys:spec ex:Person ;
   tag:address [
     a ex:Address ;
@@ -309,7 +220,7 @@ ex:person1 tag:address [
 Only a stored `spec` produces a `sys:spec` triple.
 
 When the dictionary contains a Ref-valued `id`, the blank node carries that
-IRI as `xetoRdf:sourceId`. An absent `id` produces no triple. A malformed
+IRI as `tag:id`. An absent `id` produces no triple. A malformed
 literal ID retains its value. For example:
 
 ```trio
@@ -318,7 +229,7 @@ address: {id:42 city:"Here"}
 
 ```turtle
 ex:person1 tag:address [
-  a ex:Address ; xetoRdf:sourceId "4.2E1"^^xsd:double ;
+  a ex:Address ; tag:id "4.2E1"^^xsd:double ;
   tag:city "Here"^^xsd:string
 ] .
 ```
@@ -329,7 +240,7 @@ If Address declares `id: Ref?`, its ID constraint is:
 ex:Address-fields sh:or (
   [ sh:nodeKind sh:IRI ]
   [ sh:nodeKind sh:BlankNode ;
-    sh:property [ sh:path xetoRdf:sourceId ; sh:nodeKind sh:IRI ; sh:maxCount 1 ] ]
+    sh:property [ sh:path tag:id ; sh:nodeKind sh:IRI ; sh:maxCount 1 ] ]
 ) .
 ```
 
@@ -354,11 +265,11 @@ collection, so the exporter also describes the lookup record once at its IRI.
 ex:person1 tag:address [
   a ex:Address ;
   sys:spec ex:Address ;
-  xetoRdf:sourceId ex:address1 ;
+  tag:id ex:address1 ;
   tag:city "Richmond"^^xsd:string
 ] .
 
-ex:address1 a xetoRdf:Record, ex:Address ;
+ex:address1 a sys:Entity, ex:Address ;
   sys:spec ex:Address ;
   tag:city "Richmond"^^xsd:string .
 ```

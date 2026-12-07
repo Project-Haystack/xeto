@@ -72,7 +72,7 @@ For `target: @example::ada`, suppose the library defines no spec named `ada`:
 | Only the input Trio file supplies it. | Fails. |
 
 The library declaration and the Trio record can produce the same subject IRI
-and `xetoRdf:Record` triple. Once the graphs are merged, ordinary SHACL Ref
+and `sys:Entity` triple. Once the graphs are merged, ordinary SHACL Ref
 validation accepts the Trio record too. See
 [References to Schema Definitions](References.md#references-to-schema-definitions)
 for a case where Xeto accepts a Ref that SHACL rejects.
