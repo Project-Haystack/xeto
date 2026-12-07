@@ -377,6 +377,21 @@ The `Base` record [`candidate`](#sugar-matching) matches `of:Named` after adding
 Use Xeto's value-equality rules. For example, `"2"^^xsd:integer` and
 `"02"^^xsd:integer` both satisfy an invariant requiring integer `2`.
 
+For a finite `Number` with a unit, such as `power: Number <invariant> 1kW`,
+compare the magnitude and unit on the same RDF node.
+
+```sparql
+EXISTS {
+  ?result tag:power [ qudt:unit unit:KiloW ; qudt:numericValue ?power ] .
+  FILTER(datatype(?power) = xsd:double && ?power = 1e0)
+}
+```
+
+This selects a meter storing `1kW`. A meter storing `1000W` or unitless `1` is
+skipped. For `20K` and `20Δ°C`, both units use `unit:K`, so the Query also
+matches `xetoRdf:unitName` against `"kelvin"` or `"celsius_degrees"`,
+respectively. See [Units and Quantities](UnitsAndQuantities.md#shacl-validation).
+
 An enum invariant also matches a stored string equal to its key during
 structural sugar matching. Here the invariant requires `Color "red"`.
 

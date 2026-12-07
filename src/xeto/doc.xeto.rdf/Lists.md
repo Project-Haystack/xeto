@@ -27,6 +27,7 @@ ex:Batch-fields a sh:NodeShape ;
     # The required names slot holds one list.
     sh:minCount 1 ;
     sh:maxCount 1 ;
+    # Start the item and chain checks at the list head.
     sh:node [
       # Check the item at rdf:first on each list cell.
       sh:property [
@@ -34,13 +35,17 @@ ex:Batch-fields a sh:NodeShape ;
         sh:datatype xsd:string ;
       ] ;
       sh:property [
+        # Zero hops includes the head. Further hops visit the rest of the chain.
         sh:path [ sh:zeroOrMorePath rdf:rest ] ;
         # Require the chain to reach rdf:nil.
         sh:hasValue rdf:nil ;
-        # Each item cell has one item and one link. rdf:nil has neither.
+        # Apply one of these two checks to each node reached.
         sh:or (
+          # Terminator: rdf:nil has no item and no next link.
           [ sh:in ( rdf:nil ) ;
-            sh:property [ sh:path rdf:first ; sh:maxCount 0 ], [ sh:path rdf:rest ; sh:maxCount 0 ] ]
+            sh:property [ sh:path rdf:first ; sh:maxCount 0 ],
+                        [ sh:path rdf:rest ; sh:maxCount 0 ] ]
+          # Item cell: require exactly one item and one next link.
           [ sh:not [ sh:in ( rdf:nil ) ] ;
             sh:property [ sh:path rdf:first ; sh:minCount 1 ; sh:maxCount 1 ],
                         [ sh:path rdf:rest ; sh:minCount 1 ; sh:maxCount 1 ] ]
