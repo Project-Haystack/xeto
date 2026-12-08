@@ -23,7 +23,7 @@ Networks are modeled with the [ph::Network] spec.  Devices on a network should
 model their network relationship with the [ph::PhEntity.networkRef] tag.
 
 Devices where the main function is networking should subtype from
-the [ph::NetworkingDevice] conjuct.  Haystack defines the following networking
+the [ph::NetworkingDevice] conjunct.  Haystack defines the following networking
 device types:
 
   - [ph::NetworkingRouter]: device used to route data between different networks

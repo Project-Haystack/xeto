@@ -37,8 +37,8 @@
 - [Filetypes](Filetypes.md): Data encoding formats
 - [Zinc](Zinc.md): Zinc plain text format
 - [Hayson](Hayson.md): Haystack JSON format
-- [Trio](Trio.md): Tag record I/O format
-- [Csv](Csv.md): Comma separated valus format
+- [Trio](Trio.md): Tag Record Input/Output format
+- [Csv](Csv.md): Comma separated values format
 
 # HTTP API
 

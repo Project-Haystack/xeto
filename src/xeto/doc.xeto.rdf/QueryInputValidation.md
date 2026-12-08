@@ -67,6 +67,7 @@ enforcing the field's declared count.
 For `via:"next+"`, apply the `next` field checks shown above to the starting
 record and every record reached by following `next`. Use `sh:zeroOrMorePath`
 to include the starting record, where the Query reads the first `next` link.
+
 ```text
 sh:property [
   sh:path [ sh:zeroOrMorePath tag:next ] ;

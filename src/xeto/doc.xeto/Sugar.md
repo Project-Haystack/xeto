@@ -301,7 +301,7 @@ plain spec, as filters do by name, uses only its declared constraints.
 # Sugar Libs
 
 By convention, sugar specs for a core ontology library are distributed
-in a companion library with the `sugar` suffix.  For example the sugar
+in a companion library with the `.x` suffix.  For example the sugar
 vocabulary over `ph.points` is published as `ph.points.x`.
 
 The convention carries a contract:

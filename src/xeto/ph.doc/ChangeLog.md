@@ -20,8 +20,8 @@ license:    Licensed under the Academic Free License version 3.0
 - #1109: rework elec phase modeling to use new suite of tags
 - #1056: batch hisRead and hisWrite API operations
 - #1125: add synthetics tags
-- Flush out more HTTP API examples (in both Zinc and JSON)
-- Formalize Filter specify for comparison of Numbers with units
+- Flesh out more HTTP API examples (in both Zinc and JSON)
+- Formalize Filter spec for comparison of Numbers with units
 - Add Xeto specs to Filter syntax
 - Rename computed to computedFromReciprocal for associations
 - Rework docHaystack Meters chapter
@@ -183,11 +183,11 @@ license:    Licensed under the Academic Free License version 3.0
 - Rework mixins to use mixinOn/mixins tags
 - Rework fan, damper, pump, valve to be both point and equip
 - Add motor/vfd as supertype/mixin for fan/pump
-- Add actuator as supertyper of damper/valve
+- Add actuator as supertype of damper/valve
 - Rename uv to unitVent and subtype from fcu
 - Add movingWalkway
 - Add coils and associated subtypes as a type of heatExchanger
-- Flush out pointFunction, pointSubject, and pointQuantity
+- Flesh out pointFunction, pointSubject, and pointQuantity
 
 **Version 3.9.3 (26 Apr 2019)**
 - Remove generics
@@ -198,7 +198,7 @@ license:    Licensed under the Academic Free License version 3.0
 - Add ac-elec-meter, dc-elec-meter subtypes
 - Add fan, damper, pump, valve
 - Rename meterSphere to meterScope
-- Flush out submeterOf relationship
+- Flesh out submeterOf relationship
 - Add ground-floor, roof-floor, subterranean-floor, and floorNum
 - Add equipFunction aspects
 - Add airTerminalUnit and cav equip types
@@ -213,8 +213,8 @@ license:    Licensed under the Academic Free License version 3.0
 - Public review of new Haystack 4.0 docs and defs
 
 **Version 3.0.2 (16-Jan-2017)**
-- Elec model enhancments
-- Updated tags: apparent, current, pf, phase, power, volt,
+- Elec model enhancements
+- Updated tags: apparent, current, pf, phase, power, volt
 - New tags: ac, active, angle, avg, export, dc, imbalance, import,
   mag, net, reactive, total, thd
 
@@ -226,7 +226,7 @@ license:    Licensed under the Academic Free License version 3.0
 - Add Trio chapter
 - Renamed chillerPlant to chilledWaterPlant
 - Renamed boilerPlant to hotWaterPlant/steamPlant
-- Change pump to work as equop or point (like fan)
+- Change pump to work as equip or point (like fan)
 - New Tanks chapter
 - Beef up curStatus enumeration
 - 258: JSON new encoding
@@ -264,7 +264,7 @@ license:    Licensed under the Academic Free License version 3.0
 - #146: change tags in formats op
 - #181: minVal and maxVal
 - French localization provided by Christian Tremblay
-- Rework doc engine to use new new fandoc APIs
+- Rework doc engine to use new fandoc APIs
 - File downloads
 
 **Version 2.0.4 (13-Jan-2014)**
@@ -278,7 +278,7 @@ license:    Licensed under the Academic Free License version 3.0
 - #35: Add `primaryLoop` and `secondaryLoop`
 - #80: ElecPanels
 - #85: AHU enhancements
-- #119: Add `wetBulb`, clarify `air` as dry-blub
+- #119: Add `wetBulb`, clarify `air` as dry-bulb
 - #134: new units PUE, DCIE
 
 **Version 2.0.2 (15-Jul-2013)**
@@ -293,7 +293,7 @@ license:    Licensed under the Academic Free License version 3.0
 - #50 Add Json chapter
 - #52 Add Str/enum points
 - #64 Add cur, writable, his point tags
-- #63 Add hisInterpoalte, hisTotalized
+- #63 Add hisInterpolate, hisTotalized
 - #66 Add Coord tag value type, replace geoLat/geoLon with geoCoord
 - #76 Add geoCounty
 
@@ -329,7 +329,7 @@ license:    Licensed under the Academic Free License version 3.0
 - #9: Added zoneTempHeatSp, zoneTempCoolSp, heatWheel
 - #9: Added outsideTemp, outsideTempRef, outsideHumidity, outsideHumidityRef
 - #10: Added faceBypass, freezeState, fanDiffPressure
-- #10: Updated filterDiffPresssure
+- #10: Updated filterDiffPressure
 
 **Version 1.0.1 (4-Apr-2011)**
 - Initial version

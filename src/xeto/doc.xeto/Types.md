@@ -22,7 +22,7 @@ The scalar atomic types:
   - [Number](#number): integer or floating point number with an
     optional unit of measurement
   - [Str](#str): string of Unicode characters
-  - [Uri](#uri): Universal Resource Identifier
+  - [Uri](#uri): Uniform Resource Identifier
   - [Ref](#ref): reference used to identify an entity instance
   - [Date](#date): an ISO 8601 date as year, month, day
   - [Time](#time): an ISO 8601 time as hour, minute, seconds
@@ -142,7 +142,7 @@ backslash escapes, triple quoted strings, or heredocs - see
 [Grammar](Grammar.md#scalars).
 
 # Uri
-[sys::Uri] is the data type used to represent Universal Resource
+[sys::Uri] is the data type used to represent Uniform Resource
 Identifiers according to
 [RFC 3986](http://tools.ietf.org/html/rfc3986).  Uris are written
 as quoted strings with their type inferred or declared explicitly:

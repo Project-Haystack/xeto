@@ -56,7 +56,7 @@ Grids may declare types for their cells in three places:
   a type to that column's cells
 - A grid may declare an `of` slot, which gives a default spec to
   every row
-- A row may declare its own type via `spec` tag, which overrides the
+- A row may declare its own type via a `spec` tag, which overrides the
   default row spec for that row.  The rows of a grid need not all be the same type.
 
 The `of` slots sit beside the thing they describe rather than inside
@@ -86,8 +86,8 @@ Grid {
 ```
 
 The `of` values are spec names, not `@` refs: an `@` ref resolves in
-the instance space.  A simple name resolves against the namespace or
-use the qualified name such as `sys::DateTime`.
+the instance space.  A simple name resolves against the namespace, or
+use a qualified name such as `sys::DateTime`.
 
 # Jeto
 

@@ -66,7 +66,7 @@ Permission from [ph.points::FanEnableCmd] may be required for [ph.points::FanRun
 take effect.
 
 ## Fan Equips
-When the fan motor is a VFD, it should be modeled as an [ph::PhEntity.equip] entity
+When the fan motor is driven by a VFD, it should be modeled as an [ph::PhEntity.equip] entity
 using the standard VFD points described above. If you wish to standardize
 modeling all fans as equip, then simple single speed fans should define
 their state via a [ph::PhEntity.run] point.
@@ -79,13 +79,13 @@ Example of a VFD fan on an AHU:
     id:@ahu-fan-status equipRef:@ahu-fan discharge fan run status point
     id:@ahu-fan-speed  equipRef:@ahu-fan discharge fan drive speed cmd unit:"%" point
 
-Note that the fan is modeled as an sub-equip of the AHU via the [ph::PhEntity.equipRef]
+Note that the fan is modeled as a sub-equip of the AHU via the [ph::PhEntity.equipRef]
 tag.  The VFD points are defined under the fan itself, however we must
 *flatten* the `discharge` and  `fan` tags into the points.
 
 # Pumps
 Pumps may optionally be defined as either an [ph::PhEntity.equip] or a [ph::PhEntity.point].  If
-the pump is a VFD, then it is recommended to make it an equip level entity.
+the pump is driven by a VFD, then it is recommended to make it an equip level entity.
 However, if the pump is modeled as a simple on/off point as a component within
 a large piece of equipment such as a [ph::PhEntity.boiler], then it is modeled as just a
 [ph::PhEntity.point].  Pumps should follow the same point and equip level modeling

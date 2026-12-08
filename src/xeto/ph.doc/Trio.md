@@ -7,7 +7,7 @@ license:    Licensed under the Academic Free License version 3.0
 -->
 
 # Overview
-Trio stands for "Text Record Input/Output".  Trio is a simple plain text
+Trio stands for "Tag Record Input/Output".  Trio is a simple plain text
 format used for hand authoring Haystack data.  It is derived as a semi-subset
 of [YAML](https://en.wikipedia.org/wiki/YAML).  It is the primary format
 for authoring the tag definitions on the Project Haystack site itself.
@@ -34,7 +34,7 @@ Trio uses a simple plain text format designed for easy editing by hand:
     or underbar
 
   - booleans may be encoded as true/false or Zinc T/F; however
-    if using nested lists/dicts then you must the Zinc T/F syntax
+    if using nested lists/dicts then you must use the Zinc T/F syntax
 
   - if a newline follows the colon, then the value is an indented
     multi-line string terminated by the first non-indented line
@@ -65,7 +65,7 @@ Here is a simple example:
     name: "Site 2"
     site
     summary:
-      Entities are separated by one more dashes
+      Entities are separated by one or more dashes
 
 Here are examples with nested data values:
 

@@ -6,7 +6,7 @@ copyright:  Copyright (c) 2023, Project-Haystack
 -->
 
 # Systems
-Systems are modeled with the [ph::System] spec. Systems the logical structure
+Systems are modeled with the [ph::System] spec. Systems are the logical structure
 of buildings meant to group multiple [equips](Equips.md) that serve a similar purpose.
 The members of a system do not necessarily have to be in the same physical
 [ph::Space]. For example, a Chilled Water System may consist of equipment within
@@ -16,7 +16,7 @@ with an [ph::PhEntity.equip] tag (e.g., if [ph::PhEntity.system] is used in
 conjunction with a `plant-equip`).
 
 # Tags
-System entities should define a `siteRef` tag for their parent tag. All systems
+System entities should define a `siteRef` tag for their parent site. All systems
 subtype from [ph::System] and are then kebab cased with other valid tags to create
 the conjunct (e.g., [ph::ChilledWaterSystem]).
 
@@ -30,7 +30,7 @@ Here are examples of a properly tagged system and member equipment:
 
     //chilled water system for a building
     id: @chwSys
-    dis: “Chilled Water System”
+    dis: "Chilled Water System"
     chilled
     water
     system
@@ -39,7 +39,7 @@ Here are examples of a properly tagged system and member equipment:
 
     //condenser water system for a building
     id: @cwSys
-    dis: “Condenser Water System”
+    dis: "Condenser Water System"
     condenser
     water
     system
@@ -48,7 +48,7 @@ Here are examples of a properly tagged system and member equipment:
 
     //chilled water plant
     id: @chwPlant
-    dis: “Chilled Water Plant”
+    dis: "Chilled Water Plant"
     chilled
     water
     plant
@@ -59,7 +59,7 @@ Here are examples of a properly tagged system and member equipment:
 
     //condenser water plant
     id: @cwPlant
-    dis: “Condenser Water Plant”
+    dis: "Condenser Water Plant"
     condenser
     water
     plant
@@ -70,7 +70,7 @@ Here are examples of a properly tagged system and member equipment:
 
     //water cooled chiller, co-membership in both systems
     id: @chiller
-    dis: “Chiller ##”
+    dis: "Chiller ##"
     chiller
     equip
     siteRef: @site
@@ -82,7 +82,7 @@ Here are examples of a properly tagged system and member equipment:
 
     //heat exchanger, co-membership in both systems
     id: @hx
-    dis: “Heat Exchanger ##”
+    dis: "Heat Exchanger ##"
     heatExchanger
     equip
     siteRef: @site
@@ -94,30 +94,28 @@ Here are examples of a properly tagged system and member equipment:
 
     //chilled water pump
     id: @chwp
-    dis: “Chilled Water Pump ##"
+    dis: "Chilled Water Pump ##"
     chilled
     water
     pump
     motor
     equip
     siteRef: @site
-    systemRef: [@chwSys, @cwSys]
+    systemRef: @chwSys
     equipRef: @chwPlant
     chilledWaterRef: @chwPlant
-    condenserWaterRef: @cwPlant
 
 
     //condenser water pump
-    id: @chwp
-    dis: “Chilled Water Pump ##"
-    chilled
+    id: @cwp
+    dis: "Condenser Water Pump ##"
+    condenser
     water
     pump
     motor
     equip
     siteRef: @site
-    systemRef: [@chwSys, @cwSys]
-    equipRef: @chwPlant
-    chilledWaterRef: @chwPlant
+    systemRef: @cwSys
+    equipRef: @cwPlant
     condenserWaterRef: @cwPlant
 

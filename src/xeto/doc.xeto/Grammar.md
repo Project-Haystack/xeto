@@ -10,7 +10,7 @@ The formal BNF grammar for Xeto:
 <mixinDef>     :=  "+" <type> ":" [<meta>] [<specSlots>] <nl> // must have at least one
 <instance>     :=  <ref> ":" <dict> <nl>
 
-<spec>         :=  [<type>] [<meta>] [<specBody>] // must have at one
+<spec>         :=  [<type>] [<meta>] [<specBody>] // must have at least one
 <meta>         :=  "<" <dictTags> ">"
 <specBody>     :=  <specSlots> | <specVal>
 <specVal>      :=  <scalar>
@@ -72,11 +72,11 @@ Scalar values may take one of the following formats:
   - numbers with embedded units/symbols such as 123% or 2023-03-04
   - refs that start with "@" (see above)
 
-Quoted strings use the same backslash escape sequence as C languages:
-  - '\n'  for newline
-  - '\\'  for backslash itself
-  - '\"' for double-quote itself (triple quoted string does not require escaping)
-  - '\u2023" unicode hex value
+Quoted strings use the same backslash escape sequences as C languages:
+  - `\n`  for newline
+  - `\\`  for backslash itself
+  - `\"` for double-quote itself (triple quoted string does not require escaping)
+  - `\u2023` for unicode hex value
 
 Triple quoted strings follow these indentation normalization rules:
   - If opening triple quote line is empty, then next line is the first line
@@ -84,7 +84,7 @@ Triple quoted strings follow these indentation normalization rules:
   - Any leading spaces are trimmed based on inferred indentation
 
 Heredocs use three or more "-" and are closed with an equal number of dashes.
-The work just like triple quoted strings regarding indentation normalization
+They work just like triple quoted strings regarding indentation normalization
 rules. But heredocs ignore backslash escape sequences.
 
 Number literals must start with an ASCII digit or "-" followed by an ASCII digit.
@@ -124,9 +124,9 @@ for this format are:
 - Name/value pairs formatted as logical line: `<name>=<value>`
 - Any Unicode character allowed in name or value
 - Leading and trailing whitespace trimmed from both name and value
-- Duplicate name keys within one file is an error condition
+- Duplicate name keys within one file are an error condition
 - Lines starting with `#` are comments
-- Comment to end of line is `//` if start of line or preceeded whitespace
+- Comment to end of line is `//` if start of line or preceded by whitespace
 - Block comment is `/* */` (may be nested)
 - Use trailing `\` to continue logical line to another actual line,
   any leading whitespace (space or tab char) is trimmed from beginning

@@ -88,17 +88,17 @@ more [ph::SyntheticPoint]s.
 
 The term [ph::PhEntity.syntheticModel] is used instead of the more generic term model to avoid confusion
 or overlap with other concepts. Synthetic model is then extended to different types of
-**fooModel** for each kind of synthetic subtytpe. For all models, [ph::PhEntity.syntheticModelRef] is
-used as to point a [ph::SyntheticPoint] (of any subtype) back to its respective model.
+**fooModel** for each kind of synthetic subtype. For all models, [ph::PhEntity.syntheticModelRef] is
+used to point a [ph::SyntheticPoint] (of any subtype) back to its respective model.
 
 A [ph::SyntheticPoint] should only ever have one [ph::PhEntity.syntheticModelRef] target.
 
 Synthetic Models are a container for relevant information that generated any
 [ph::SyntheticPoint] related to it. This relevant information will differ greatly depending on
-the sub-type of model, the application, and even practitioner's preferences or tookits.
+the sub-type of model, the application, and even practitioner's preferences or toolkits.
 As such, there are no generic tags that apply across each model type.
 
-Current [ph::PhEntity.syntheticModel] subtypes incldue:
+Current [ph::PhEntity.syntheticModel] subtypes include:
 
 - [ph::PhEntity.simModel]
 - [ph::PhEntity.mlModel]
@@ -150,7 +150,7 @@ updated in the future to reflect the community's adoption/implementation of this
 
 [ph::SimScenario] is used as a choice to identify different simulation options, tagged on the [ph::PhEntity.simModel].
 
-For example, a physics-based whole-building sustainability modeling can create numerous
+For example, a physics-based whole-building sustainability model can create numerous
 decarbonization scenarios of energy conservation measures and bundles of measures for consideration.
 
 Right now, [ph::SimScenario] is the only introduced tag for [ph::PhEntity.simModel]s.
@@ -187,9 +187,9 @@ information, including:
  - [ph::PhEntity.mlModelMetrics]: Goodness-of-fit metrics provided in the form of a simple dictionary.
 
 Additionally, [ph::PhEntity.mlModel] includes references to both input and output variables through
-[ph::PhEntity.mlInputVarRefs] and [ph::PhEntity.mlOutputVarRef], respectively. These utilize [ph::PhEntity.mlVar] tag.
+[ph::PhEntity.mlInputVarRefs] and [ph::PhEntity.mlOutputVarRef], respectively. These utilize the [ph::PhEntity.mlVar] tag.
 
 The [ph::PhEntity.mlVar] entity serves as a reference for the model's input variables (also known as
 independent variables) and the model's output variable (also known as the dependent variable
-or target). Each [ph::PhEntity.mlVar] is linked to a specific point via [ph::PhEntity.mlVarPoint] tag.
+or target). Each [ph::PhEntity.mlVar] is linked to a specific point via the [ph::PhEntity.mlVarPoint] tag.
 Alternatively [ph::PhEntity.mlVarFilter] can be used for referencing a point.

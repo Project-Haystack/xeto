@@ -46,13 +46,13 @@ identifier used by the CLI and error messages; the URI identifies
 the transport and is recorded in the lib provenance origin file. Names
 are stable across machines only by convention; URIs are stable globally.
 
-Remotes are configured in a `etc/xeto/config.props` file in any
+Remotes are configured in an `etc/xeto/config.props` file in any
 level of the [env path](Setup.md#env-path).  Config files may be edited by
 hand, but the recommended approach is to use the `xeto remote-*` commands
 to manage the remote configuration.
 
 Haxall ships with a built-in remote named `xetodev` used to install libs
-from central repository hosted at [https://xeto.dev/](https://xeto.dev/).
+from the central repository hosted at [https://xeto.dev/](https://xeto.dev/).
 
 # Auth Tokens
 
@@ -99,7 +99,7 @@ xeto repo -full      // list full details of all libs
 
 ## remote-list
 
-List all configured remotes repos:
+List all configured remote repos:
 
 ```
 xeto remote-list  // list the configured remote repos
@@ -139,7 +139,7 @@ Use this command to add an [auth token](#auth-tokens) to your fan.props:
 ```
 xeto remote-login            // configure token for default repo
 xeto remote-login -r acme    // configure token for repo named 'acme'
-xeto remote-login -t github  // configure default token use for all github repos
+xeto remote-login -t github  // configure default token to use for all github repos
 ```
 
 ## remote-logout
@@ -149,7 +149,7 @@ Use this command to remove an [auth token](#auth-tokens) from your fan.props:
 ```
 xeto remote-logout            // remove token for default repo
 xeto remote-logout -r acme    // remove token for repo named 'acme'
-xeto remote-logout -t github  // remove default token use for all github repos
+xeto remote-logout -t github  // remove default token to use for all github repos
 ```
 
 ## remote-ping

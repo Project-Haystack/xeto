@@ -66,7 +66,7 @@ is an example:
     "Site 2", 463.028kW
 
 It is common to have sparse tables where rows have a null value for a given
-column.  This is indicated either using the `N` literal or by omitting a
+column.  This is indicated either using the `N` literal or by omitting
 the cell entirely.  For example these two rows are semantically identical:
 
     "a",N,2,N,N,"z"
@@ -175,7 +175,7 @@ Zinc tokens:
 The space character 0x20 is allowed between tokens.
 
 # Notes
-The following are notes for implementators:
+The following are notes for implementers:
 
 ## Identifiers vs Keywords
 Identifiers must start with a lower case letter. Keywords begin with

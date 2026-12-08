@@ -11,7 +11,7 @@ The [ph::PhEntity.vav] tag is used to model variable air volume terminal units. 
 are supplied conditioned air from an [AHU](AHUs) and use a damper to
 modulate the air flow to the zone.  Typically VAVs are supplied cool
 air at a temperature of around 55°F (13°C).  Some VAVs support *reheat*
-that allow them to heat this cool air to a warmer temperature.
+that allows them to heat this cool air to a warmer temperature.
 
 A VAV without reheat must be defined with the [ph::PhEntity.coolingOnly] tag. Otherwise, it
 must define one of the [heating process](#heating-process) tags.  Some reheat
@@ -22,7 +22,7 @@ there are multiple supply AHUs, then the `airRef` tag should be a list
 of all the upstream AHUs.
 
 # Choices
-AHUs define a suite of [choices](doc.xeto::Choices) that should be made on
+VAVs define a suite of [choices](doc.xeto::Choices) that should be made on
 a per instance basis.
 
 ## Heating Process

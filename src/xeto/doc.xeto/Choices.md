@@ -1,6 +1,6 @@
 # Overview
 
-Choices define exclusive relationship between a set of marker tags.
+Choices define an exclusive relationship between a set of marker tags.
 They are used as "adjectives" in an ontology to add additional constraints
 that work in conjunction with the primary inheritance hierarchy. For
 example, a sensor measures the `ph::Quantity` of a specific `ph::Phenomenon`.
@@ -12,7 +12,7 @@ single current value that is one or the other.
 
 Choices leverage spec inheritance to build out a taxonomy of the
 choices.  The root of the taxonomy extends `sys::Choice`.  Choice
-specs can define only marker type slots.  For example to build a
+specs can define only marker type slots.  For example to build an
 exclusive set of markers to model color:
 
 ```xeto
@@ -42,7 +42,7 @@ You can use a [maybe](TypeSystem.md#maybe) choice to define zero
 or one choice selection:
 
 ```xeto
-// color is required
+// color is optional
 Car: {
   color: Color?
 }
@@ -56,7 +56,7 @@ Car {red, blue}    // invalid, red and blue are mutually exclusive
 # MultiChoice
 
 If the choice is not mutually exclusive then add the 'multiChoice'
-marker to call site.  This allows instances to make multiple selections
+marker to the call site.  This allows instances to make multiple selections
 of the choice.  Extending our car example from above:
 
 ```xeto

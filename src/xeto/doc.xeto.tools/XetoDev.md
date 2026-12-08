@@ -175,7 +175,7 @@ pragma: Lib <
     uri: "https://acme.com/"
   }
   depends: {
-    { lib: "sys", versions: "5.x" }
+    { lib: "sys", versions: "5.x.x" }
   }
 >
 ```

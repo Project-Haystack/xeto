@@ -29,8 +29,8 @@ The Haxall reference implementation uses the following strategy:
    class that tracks the type qname and string encoding
 
 This design allows us to track all objects in memory back to their Xeto specs
-with no loss of fidelity. This strategy is non-normative, other implementations
-are free to tackle the problem however they they see fit.
+with no loss of fidelity. This strategy is non-normative; other implementations
+are free to tackle the problem however they see fit.
 
 # Haystack Fidelity
 

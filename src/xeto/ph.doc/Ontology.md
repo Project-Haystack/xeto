@@ -15,7 +15,7 @@ Project Haystack's semantic model is structured into three layers:
 
 Each standardized tag name used by Haystack data has a [global](doc.xeto::Globals)
 definition in the [ph::PhEntity] spec.  This ensures that all Haystacks use a
-consistent [controlled vocublary](https://en.wikipedia.org/wiki/Controlled_vocabulary).
+consistent [controlled vocabulary](https://en.wikipedia.org/wiki/Controlled_vocabulary).
 
 These tags are organized into a [taxonomy](https://en.wikipedia.org/wiki/Taxonomy)
 tree of type specs that organizes concepts from most general to most specific via
@@ -32,7 +32,7 @@ across applications.
 The ontology defines the *meta model* which is used to model *concepts*.  We
 use the term *instance model* when we build a Haystack data model for
 specific buildings and systems.  One good way to think of instances is as
-proper nouns with a unique names and identities.  For example, the Empire
+proper nouns with unique names and identities.  For example, the Empire
 State Building is an instance of a site, as opposed to the [ph::Site] type
 which models the concept of all buildings.
 

@@ -18,7 +18,7 @@ typically reference their parent panel via `elecRef`.  In any case,
 the `elecRef` tag should always reference the most direct upstream source
 of electricity.
 
-Here is an example of a electrical panel directly downstream of the
+Here is an example of an electrical panel directly downstream of the
 main site meter:
 
     id: @main-elec-panel

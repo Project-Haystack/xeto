@@ -114,7 +114,7 @@ room
 Note that the `space` and `floor`/`room` markers are implied
 from the instance specs `ph::Floor` and `ph::Room`.
 
-The instances above map the following JSON representation:
+The instances above map to the following JSON representation:
 
 ```json
 {
@@ -218,7 +218,7 @@ spec: @acme::Toolbar
   }
 ```
 
-In many use cases if we don't care about the slot name, only
+In many use cases we don't care about the slot name, only
 the nested id, in which case we can omit the slot name and
 one is auto-generated for us:
 

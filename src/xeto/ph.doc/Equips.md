@@ -30,7 +30,7 @@ Here are examples for the proper tagging of equipment:
     equip
     siteMeter
     siteRef: @site
-    spaceRef: @site.utility-closest
+    spaceRef: @site.utility-closet
 
     // chilled water plant
     id: @site.chillerPlant

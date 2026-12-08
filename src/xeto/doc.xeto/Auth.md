@@ -182,7 +182,7 @@ The cryptographic hash function to use is specified as an auth parameter
 in the server's response to the hello message. Regardless of which
 hash function is used, the authentication
 exchange messages are the same, and defined below. The approach used in this
-document is based on the experimental "Salted Challenged Response HTTP
+document is based on the experimental "Salted Challenge Response HTTP
 Authentication Mechanism" [RFC7804](#references).
 
 In this example, the username is “user" and the password is “pencil". SHA-256
@@ -218,7 +218,7 @@ The client initiates the authentication exchange.
 The Authorization header specifies SCRAM as the authentication
 scheme. The following attributes are specified:
 
-- The "handshakeToken" is included since the server included one its response
+- The "handshakeToken" is included since the server included one in its response
 to the hello message.
 - The “data" attribute contains the base64url-encoded “client-first-message".
 

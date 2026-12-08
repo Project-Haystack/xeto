@@ -113,7 +113,7 @@ It is an error for two blocks of the same mixin to declare meta.
 }
 ```
 
-Note this features applies *only* to mixins (the `+` form).  A normal type
+Note this feature applies *only* to mixins (the `+` form).  A normal type
 definition may not be split: declaring the same `Foo:` type in two places
 is still a duplicate error.
 

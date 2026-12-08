@@ -52,7 +52,7 @@ A JSON Schema for this encoding can be found on
 [GitHub](https://raw.githubusercontent.com/j2inn/hayson/master/hayson-json-schema.json).
 
 ## Number
-A JSON number. If the number is special or has a unit, it is encoded an object with
+A JSON number. If the number is special or has a unit, it is encoded as an object with
 the following keys:
   - `_kind`: "number"
   - `val`: the JSON Number, `INF`, `-INF`, or `NaN`.
@@ -100,7 +100,7 @@ A Haystack Ref is encoded as an object with the following keys:
   - `dis`: (optional) the String display name for the ref
 
 ```
-// no diplay name
+// no display name
 { "_kind": "ref", "val": "abc-def"}
 
 // with a display name
@@ -125,7 +125,7 @@ A Haystack Time is encoded as an object with the following keys:
 A Haystack DateTime is encoded as an object with the following keys:
   - `_kind`: "dateTime"
   - `val`: the ISO 8601 String encoding of the date and time
-  - `tz`: (optional) the Olsen timezone database city name of the time zone. If
+  - `tz`: (optional) the Olson timezone database city name of the time zone. If
     this key is missing, 'GMT' is the default.
 
 ```
@@ -167,7 +167,7 @@ A Haystack Symbol is encoded as an object with the following keys:
     { "_kind": "symbol", "val": "site" }
 
 ## List
-A Haystack List is encoded as a JSON Array, Elements of the array can be of any
+A Haystack List is encoded as a JSON Array. Elements of the array can be of any
 Haystack type.
 
 ```
@@ -330,7 +330,7 @@ The following is the mapping between Haystack (version 3) and JSON types:
 Notes:
   - Number encodings use a space between the floating point value and unit for easier parsing (in Zinc there is no space)
   - Number specials use same values as Zinc: "INF", "-INF", and "NaN"
-  - Refs strings use first space to separate id from dis portions of the string
+  - Ref strings use first space to separate id from dis portions of the string
   - DateTime, Date, and Time use ISO 8601 formats exactly as specified by Zinc
   - DateTime has required timezone name
   - Strings that contain a colon **must** be encoded with "s:" prefix
@@ -384,7 +384,7 @@ Example:
       ],
       "rows":[
         {"dis":"RTU-1", "equip":"m:", "siteRef":"r:153c-699a HQ", "installed":"d:2005-06-01"},
-        {"dis":"RTU-2", "equip":"m:", "siteRef":"r:153c-699a HQ", "installed":"d:999-07-12"}
+        {"dis":"RTU-2", "equip":"m:", "siteRef":"r:153c-699a HQ", "installed":"d:1999-07-12"}
       ]
     }
 

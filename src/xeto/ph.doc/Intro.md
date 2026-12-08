@@ -7,7 +7,7 @@ copyright:  Copyright (c) 2019, Project-Haystack
 
 # Overview
 Project Haystack is an ontology defined in Xeto for the built environment
-and sensor systems.  It is composed:
+and sensor systems.  It is composed of:
 
   - [Data Types](#data-types): a fixed set of data types for modeling information
   - [File Types](#file-types): a set of text formats to encode and exchange those data types
@@ -40,7 +40,7 @@ Haystack includes a special data type we call *marker*.  Markers are tag names
 without a value.  Instead it is the presence of the marker name that is semantically
 meaningful.  Markers are used for typing dicts.  For example if a dict models
 a building then we use the marker tag [ph::PhEntity.site]; or if a dict models an electric
-meter than we use the combination of markers tags [ph::ElecMeter].
+meter then we use the combination of marker tags [ph::ElecMeter].
 
 These data types are discussed in detail in the [Kinds] chapter.
 
@@ -60,7 +60,7 @@ The file types are discussed further in the [Filetypes] chapter.
 # HTTP API
 A simple HTTP protocol is specified by Haystack to facilitate exchanging
 data between servers and devices.  The protocol is based on a set of
-*ops* (short for operations) that provide a RPC mechanism to send a request
+*ops* (short for operations) that provide an RPC mechanism to send a request
 and receive a response as grids encoded in one of the supported file types.
 Included in the specification is a pluggable SCRAM based [authentication](doc.xeto::Auth)
 protocol.
@@ -90,7 +90,7 @@ For example, the term *space* is the root of the taxonomy that includes floor,
 room, and zones.  All the concepts modeled in our ontology are formalized
 into a vocabulary of terms that map to the tags used in dicts.
 
-Let's illustrate with a simple example.  This a dict that models a building:
+Let's illustrate with a simple example.  This is a dict that models a building:
 
     id: @whitehouse
     dis: "White House"
@@ -100,7 +100,7 @@ Let's illustrate with a simple example.  This a dict that models a building:
     tz: "New_York"
     weatherStationRef: @weather.washington
 
-Each line represents a tag (name/value) pair. Each tags tells us
+Each line represents a tag (name/value) pair. Each tag tells us
 something about this entity:
   - [sys::Entity.id]: primary key for this data item (within its data set)
   - [ph::PhEntity.dis]: human display name for the data item

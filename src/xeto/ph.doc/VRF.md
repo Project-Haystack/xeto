@@ -17,7 +17,7 @@ There are three basic types of VRF systems:
   - [ph::VrfCoolingOnlySystem]: Cooling only VRF systems can only cool;
     heating is not available
 
-  - [ph::VrfHeatPumpSystem]: Heat pump VRF system can reverse the direction of
+  - [ph::VrfHeatPumpSystem]: Heat pump VRF systems can reverse the direction of
     the refrigerant flow to provide heating or cooling to the indoor space.
     All indoor units connected to a heat pump system can use individual control
     and set points, but they operate in the same mode of either heating or cooling
@@ -30,10 +30,10 @@ There are three basic types of VRF systems:
     at any given time.
 
 # VRF Equipment
-VRF system consists of the following equipment:
+A VRF system consists of the following equipment:
 
   - [Outdoor Units](#outdoor-units): Outdoor unit has one or more compressors.
-    As each indoor unit sends a demand to the outdoor unit, outdoor unit
+    As each indoor unit sends a demand to the outdoor unit, the outdoor unit
     delivers the amount of refrigerant needed to meet the individual requirements
     of each indoor unit.
 
@@ -51,23 +51,23 @@ VRF system consists of the following equipment:
 Outdoor units are modeled with the [ph::VrfOutdoorUnit] tags. They can be water or
 air cooled. An outdoor unit contains a compressor, circuit board and a heat
 exchange coil. In case of air cooled units they also have a propeller fan.
-These units are typically situated outside the condtitioned space, and pump
+These units are typically situated outside the conditioned space, and pump
 refrigerant to and from its companion indoor units.
 
 # Indoor Units
 Indoor units are modeled with the [ph::VrfIndoorUnit] tags.  Indoor units are
-located inside the conditioned space and provide conditioned air to the spacs.
-This unit generallycontains a heat exchange coil, filters, remote signal
+located inside the conditioned space and provide conditioned air to the space.
+This unit generally contains a heat exchange coil, filters, remote signal
 receiver, and fan.
 
 # Branch Selector
 Branch selectors are modeled with the [ph::PhEntity.branchSelector] tag.  Branch selectors
-are used for heat recovery VRF system as control devices directing the liquid
+are used for heat recovery VRF systems as control devices directing the liquid
 refrigerant or gas refrigerant to zones requiring cooling or heating.
 
 # Refrigerant Plant
 Refrigerant plants are modeled with the [ph::VrfRefrigPlant] tags.  They
 model a group of outdoor units as a single black box.  If one VRF system
 has multiple outdoor units, refrigerant plants work as heat-source side
-for the entire VRF systems, combining multiple outdoor units. These plants
+for the entire VRF system, combining multiple outdoor units. These plants
 are composed of outdoor units as sub-equipment.

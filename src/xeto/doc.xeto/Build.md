@@ -2,7 +2,7 @@
 
 This chapter covers topics for building a lib:
 
-- [build vars](#build-vars): share metadata across project
+- [build vars](#build-vars): share metadata across a project
 - [packaging](#packaging): select resource files to bundle into the xetolib
 
 # Build Vars

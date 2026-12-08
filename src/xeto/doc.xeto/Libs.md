@@ -51,9 +51,9 @@ This same convention is also followed by the Java community for package naming.
 Note: there is a plethora of TLDs now, we currently only standardize a
 limited set (the most common ones).
 
-If you are vendor or have a project with a name such as FooBar, then
-you can request a top level prefix for "foobar" at https://xeto.dev.  Or if
-developing a community contribution for a vendor named "Baz", you
+If you are a vendor or have a project with a name such as FooBar, then
+you can request a top level prefix for "foobar" at [xeto.dev](https://xeto.dev).
+Or if developing a community contribution for a vendor named "Baz", you
 can request "cc.baz".  Top-level prefixes that would conflict with
 DNS top level domains such as country codes will not be granted.
 
@@ -119,7 +119,7 @@ must not collide with type or instance names; see [Xetodoc](Xetodoc.md#overview)
 
 # Pragma
 
-All libs must define their metadata file in a file named "lib.xeto".
+All libs must define their metadata in a file named "lib.xeto".
 Lib meta includes:
   - version
   - dependencies
@@ -136,7 +136,7 @@ pragma: Lib <
   version: "2.0.6"
   depends: {
     { lib: "sys", versions: "1.0.x" }
-    { lib: "foo.bar", versions "2.x.x" }
+    { lib: "foo.bar", versions: "2.x.x" }
   }
   org: {
     dis: "Acme, Inc"
@@ -156,16 +156,16 @@ first sentence will be used for the lib in documentation indexes.
 ## Version
 
 The pragma [sys::Lib.version] tag declares the library version.  This must be
-string formatted as three decimal digits separated by a dot.
+a string formatted as three decimal digits separated by a dot.
 
 ## Depends
 
 The pragma [sys::Lib.depends] tag specifies a list of lib dependencies that are
 formatted as lib name and version constraints.  Depends are used
 to define the dependency graph of a lib which imports all spec and
-instance names from the dependencies in to the library's namespace.
+instance names from the dependencies into the library's namespace.
 
-Version constraints are formatted a string with the following BNF grammar
+Version constraints are formatted as a string with the following BNF grammar
 
 ```
 <range>    :=  <ver> "-" <ver>
@@ -205,7 +205,7 @@ into build variables shared by every lib in a source environment.  See
 
 # Xetolib
 
-Xeto libraries are distributed as zip file named as `{name}.xetolib`.
+Xeto libraries are distributed as a zip file named as `{name}.xetolib`.
 This file zips the lib's xeto source, its markdown chapters, and
 the [included](Build.md#packaging) resource files, plus the following system
 level files:
@@ -219,9 +219,9 @@ others, so new system files may be added without breaking older readers.
 
 ## xeto-meta.props
 
-The `xeto-meta.props` file is required to optimize reading out critcal
+The `xeto-meta.props` file is required to optimize reading out critical
 metadata in local repositories without a full compile.  It is formatted as
-a [props file](Grammar.md#props-file) with following names:
+a [props file](Grammar.md#props-file) with the following names:
 
   - `name`: name of the lib
   - `version`: version of the lib

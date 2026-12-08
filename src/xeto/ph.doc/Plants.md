@@ -12,7 +12,7 @@ heating.  Haystack standardizes the following types of plants:
 
   - [ph::ChilledWaterPlant]: produces chilled water for cooling
   - [ph::HotWaterPlant]: produces hot water for heating
-  - [ph::SteamPlant]: produces steam water
+  - [ph::SteamPlant]: produces steam
 
 Typically, these plants supply [AHUs] and [VAVs] for HVAC
 applications.  But they can also be used for industrial processes.

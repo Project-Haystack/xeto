@@ -83,7 +83,7 @@ We also use the 'of' type to perform [type inference](Specs.md#lists) for lists.
 
 # Covariance
 
-Covariance is the set rules for narrowing a spec definition.  Covariance
+Covariance is the set of rules for narrowing a spec definition.  Covariance
 rules are checked when subtyping via inheritance or overriding a slot
 from a supertype.  The primary idea of covariance is that we are
 narrowing the possible set of values, but never widening it.  This ensures
@@ -113,7 +113,7 @@ Bar: Foo {
 ```
 
 However, this example is not covariant because the subtype is widening the
-value space of the 'a' slot resulting in compile time error:
+value space of the 'a' slot resulting in a compile time error:
 
 ```xeto
 Foo: {

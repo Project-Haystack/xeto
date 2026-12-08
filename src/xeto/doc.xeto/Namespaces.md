@@ -36,7 +36,7 @@ definitions.  It is a compile time error to use a name not defined in the
 lib namespace.
 
 Code within a lib may use fully qualified names or simple names.  The rules
-for resolving names is discussed below in [name resolution](#name-resolution).
+for resolving names are discussed below in [name resolution](#name-resolution).
 
 # Project Namespaces
 
@@ -47,7 +47,7 @@ libs, and project specific libs. It is outside the scope of this specification
 to define how libs are included or enabled for project namespaces.
 
 It is recommended that project applications always use fully qualified names
-for referencing specs and instances.  But it if an application choses to allow
+for referencing specs and instances.  But if an application chooses to allow
 simple names, then it should follow the standard [name resolution](#name-resolution)
 rules discussed below.
 
@@ -55,7 +55,7 @@ rules discussed below.
 
 Names are used to reference a spec or instance.  Names come in four flavors:
   - Fully qualified spec names (qnames)
-  - Simple spec name
+  - Simple spec names
   - Fully qualified instance identifiers
   - Simple instance identifiers
 
@@ -68,7 +68,7 @@ AirTempSensor             // spec simple name
 @filetype:json            // simple instance id
 ```
 
-The rules for resolving spec names and instances identifiers are identical;
+The rules for resolving spec names and instance identifiers are identical;
 the only difference is what kind of definition is resolved.
 
 If the name contains a "::" double colon then it is assumed to be a qname
@@ -83,7 +83,7 @@ To resolve a simple name:
   - check all libs in the namespace for an appropriate definition
   - if exactly one definition is found then use it
   - if zero definitions are found it is an unresolved name error
-  - if multiple definitions are found it is ambiguous name error
+  - if multiple definitions are found it is an ambiguous name error
 
 In the case of an ambiguous name error, the code can be fixed by
 replacing the simple name with a qname to the correct library.

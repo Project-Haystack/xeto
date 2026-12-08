@@ -22,7 +22,7 @@ The slots must not define a type - they are implied to be items for the parent
 enum type. The enum above specifies any value typed as Suit must be one of the
 following string values: "clubs", "diamonds", "hearts", or "spades".
 
-In the case when the range of string values are not valid slot names, then
+In the case when the string values are not valid slot names, then
 define the string value via 'key' in the slot metadata:
 
 ```xeto
@@ -35,8 +35,8 @@ Suit: Enum {
 ```
 
 The enum spec above has a valid range of "Clubs", "Diamonds", "Hearts",
-or "Spades".  Note in this case the slot names such as "clubs" is **not**
-a valid string value for the enum.
+or "Spades".  Note in this case the slot names such as "clubs" are **not**
+valid string values for the enum.
 
 You can also add arbitrary metadata to the enum and slots:
 

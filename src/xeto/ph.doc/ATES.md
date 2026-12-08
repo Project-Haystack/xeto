@@ -35,7 +35,7 @@ addition, it must define one of the [ph::AtesDesign] choices.
 Wells should always be marked as [ph::PhEntity.well] and [ph::PhEntity.equip].  They are modeled
 as the children of an ates equip.
 
-In an ATES, each well should tagged with exactly one of the following
+In an ATES, each well should be tagged with exactly one of the following
 markers:
 
   - [ph::PhEntity.warm]: well stores heating energy

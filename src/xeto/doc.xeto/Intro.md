@@ -18,7 +18,7 @@ Xeto is built around the following key concepts:
 Specs are used to define new scalar or collection data types.  The
 primary collection type is called *dict* - a map of key/value
 pairs called *slots*.  Dicts are the same thing as JSON objects.
-Here is a simple example of dict spec:
+Here is a simple example of a dict spec:
 
 ```xeto
 // User account object
@@ -28,13 +28,13 @@ User: Dict <sealed> {
   email: Str?         // optional string field
 }
 
-Username: Scalar <pattern:" ^[a-zA-Z0-9]+$.">
+Username: Scalar <pattern:"^[a-zA-Z0-9]+$">
 ```
 
 Features of the syntax in the example:
   - Defines a dict type named "User"
   - Defines a scalar type named "Username"
-  - Define metadata between angle brackets <>
+  - Defines metadata between angle brackets <>
   - User adds sealed metadata marker to prevent subtyping
   - Username adds pattern metadata for a regex constraint
   - User defines three typed fields or *slots*
@@ -66,7 +66,7 @@ data.  Vanilla JSON data only provides a few data primitives (objects,
 arrays, strings, numbers, and booleans).  But we can use Xeto's richer
 type system to enforce constraints for objects and string scalars.
 
-For example we can validate that the following JSON object against
+For example we can validate the following JSON object against
 the 'User' spec from above:
 
 ```json
@@ -128,6 +128,6 @@ Xeto is developed by Project Haystack, a non-profit founded to
 define ontologies for the built environment and IoT.  Xeto
 is the foundational layer for the Project Haystack 5.0 ontology,
 but designed to be universally suitable for any type of data modeling
-and validation.  The 'ph.*' suite of libs are managed in the
+and validation.  The 'ph.*' suite of libs is managed in the
 core Xeto GitHub repo and used for many of the examples.
 

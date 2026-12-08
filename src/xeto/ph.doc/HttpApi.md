@@ -12,13 +12,13 @@ tagged data over HTTP.
 
 A haystack HTTP API server implements a set of *ops* or *operations*.  An
 operation is a URI that receives a request and returns a response.
-[Standard operations](Ops) are defined to query the entity database, setup
+[Standard operations](Ops) are defined to query the entity database, set up
 subscriptions, or read/write history time-series data.  Operations are pluggable
 so that vendors can enhance their API interface with their own customized,
 value-added functionality.
 
 Both requests and responses are modeled as [grids](Kinds#grid).  Grids
-are encoded using one the standard MIME types for grid serialization,
+are encoded using one of the standard MIME types for grid serialization,
 or may be pluggable using HTTP content negotiation.
 
 This chapter specifies version 4 of the protocol.  [Version 5](doc.xeto::HttpApi)
@@ -39,7 +39,7 @@ Compliant HTTP API implementations must implement the authentication
 protocol specified in the [Auth](doc.xeto::Auth) chapter.
 
 # URI Namespace
-A haystack server defines a HTTP URI as its base address.  Operations
+A haystack server defines an HTTP URI as its base address.  Operations
 are then mapped as path names under that address.  Example:
 
      http://server/haystack/           // base URI
@@ -57,7 +57,7 @@ but the actual encoding used is pluggable using [content negotiation](#content-n
 
 ## GET Requests
 If an op is tagged with the [ph::PhEntity.noSideEffects] marker, then it may be called
-with a HTTP GET request as long as the operation requires no arguments or a
+with an HTTP GET request as long as the operation requires no arguments or a
 single row request.  The request grid is encoded in the HTTP query string
 where each query parameter is mapped to tags in a single row.  The tag value
 must be Zinc encoded, otherwise it is assumed to be of a Str type.  Using a
@@ -91,7 +91,7 @@ Example of request with single Str tag:
     filter
     "site"
 
-    // POST reqeust grid in JSON
+    // POST request grid in JSON
     {
     "_kind": "grid",
     "meta": {"ver":"3.0"},
@@ -119,8 +119,8 @@ Example of request with multiple tags encoded as Zinc:
 
 ## POST Requests
 If an op is not tagged [ph::PhEntity.noSideEffects] or the request grid is anything other
-than a single row of name/value pairs, then it must be be sent using HTTP POST.
-The client must encode the grid using a MIME type supported by server.  The
+than a single row of name/value pairs, then it must be sent using HTTP POST.
+The client must encode the grid using a MIME type supported by the server.  The
 client can query the supported MIME types using the [filetypes op](Ops#filetypes).
 The following is an example of posting to the [hisRead](Ops.md#hisread) op using Zinc:
 
@@ -138,7 +138,7 @@ processes the operation and returns the HTTP status code 200 and
 serializes the response result as a MIME encoded grid.
 
 # Error Handling
-There are three type of errors that may occur when a client makes a
+There are three types of errors that may occur when a client makes a
 request to a server:
   - Network I/O errors
   - HTTP errors
@@ -153,7 +153,7 @@ HTTP errors occur when TCP connections can be successfully established,
 but the server cannot successfully handle the URI or request grid at
 the HTTP layer.  The following HTTP status codes must be used in
 these cases:
-  - 400: the client failed to specify a required header such "Content-Type"
+  - 400: the client failed to specify a required header such as "Content-Type"
   - 403: the client is not authorized to access the op
   - 404: the URI does not map to a valid operation URI
   - 405: attempt to use GET with an op not tagged `noSideEffects`
@@ -163,7 +163,7 @@ these cases:
 
 Request errors occur after the server has successfully read the request
 grid.  If the server cannot fulfill the request for any reason, then it
-must return HTTP response code of 200 with a [error grid](#error-grid) as
+must return HTTP response code of 200 with an [error grid](#error-grid) as
 the body.  HTTP error codes must only be used if the request grid itself
 cannot be read.  Request errors include but are not limited to:
   - invalid request grid data columns
@@ -177,7 +177,7 @@ If an operation failed after a request grid is successfully read by a
 server, then the server returns an *error grid*.  An error grid is indicated
 by the presence of the `err` marker tag in the grid metadata.  All
 error grids must also include a `dis` tag in the grid metadata with
-a human readable descripton of the problem.  If the server runtime supports
+a human readable description of the problem.  If the server runtime supports
 stack traces, this should be reported as a multi-line string via
 the `errTrace` tag in the grid metadata.
 
@@ -186,11 +186,11 @@ Example of an error grid:
     ver:"3.0" err dis:"Cannot resolve id: badId" errTrace:"UnknownRecErr: badId\n  ...."
     empty
 
-Clients must always check for the present of the `err` grid marker tag
-to determine if the reponse is an error or a valid result.
+Clients must always check for the presence of the `err` grid marker tag
+to determine if the response is an error or a valid result.
 
 # Incomplete Data
-Sometimes a HTTP request will be successfully processed, but will return
+Sometimes an HTTP request will be successfully processed, but will return
 incomplete data.  This will often happen because of throttling based on
 timeouts or limits on the amount of data returned by one request. When this
 occurs, the response should add an `incomplete` tag to the response grid meta.
@@ -239,7 +239,7 @@ Response:
     Site A,2000ft²,"1000 Main St,Richmond,VA"
     Site B,3000ft²,"2000 Cary St,Richmond,VA"
 
-All text media type must be be encoded using UTF-8.
+All text media types must be encoded using UTF-8.
 
 # Watches
 Haystack adopts the watch design from oBIX to handle real-time subscriptions.

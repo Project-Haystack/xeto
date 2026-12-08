@@ -36,7 +36,7 @@ and `unocc temp sp`.
 The [ph::HvacZoneSpace] conjunct models an HVAC zone for the conditioning
 of space comfort and air quality.
 
-The sensor and setpoints associated with temperature control include:
+The sensors and setpoints associated with temperature control include:
 
   - [ph::PhEntity.hvacMode] [ph::PhEntity.sp]: current mode such as "cooling" or "heating"
   - [ph::PhEntity.temp] [ph::PhEntity.sensor]: actual sensed temperature of the space
@@ -53,7 +53,7 @@ Whenever possible, there should be one effective temperature setpoint
 that takes all the various modes into account.  This provides the simplest
 model to perform analysis of HVAC operations.  However in some cases
 a thermostat will provide two effective setpoints - one for cooling
-and one for heating.  In this case, there must also be a `hvacMode` point
+and one for heating.  In this case, there must also be an `hvacMode` point
 to determine which one is the true effective setpoint.  That setup should
 look like this:
 
@@ -74,7 +74,7 @@ In addition, we might also find the following points:
 All the points above must also be tagged with [ph::PhEntity.zone], [ph::PhEntity.air], and [ph::PhEntity.point].
 
 # Air Quality
-It is also common in an HVAC zone to also measure and control air quality
+It is also common in an HVAC zone to measure and control air quality
 using a [ph::ZoneMonitor].  Typical air quality points include:
 
   - [ph::Ch2oConcentration] [ph::PhEntity.sensor]: measured formaldehyde (CH₂O)
@@ -92,7 +92,7 @@ using a [ph::ZoneMonitor].  Typical air quality points include:
 All the points above must also be tagged with [ph::PhEntity.zone], [ph::PhEntity.air], and [ph::PhEntity.point].
 
 # Lighting
-The [ph::LightingZoneSpace] conjuct models lighting zones.  Typical points used
+The [ph::LightingZoneSpace] conjunct models lighting zones.  Typical points used
 for lighting measurement and control include:
 
   - [ph::LightLevel] [ph::PhEntity.sensor]: brightness level status as percentage

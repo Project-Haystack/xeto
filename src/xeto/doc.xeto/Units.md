@@ -55,7 +55,7 @@ by the [sys::Unit] enum.
     square_meter, m²
     square_foot, ft²
 
-    -- Currency ---
+    --- Currency ---
     australian_dollar, AUD
     british_pound, GBP, £
     canadian_dollar, CAD

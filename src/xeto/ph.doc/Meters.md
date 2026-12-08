@@ -95,7 +95,7 @@ following electrical primary quantities:
     - For `ac` measurements, represents an electrical phasor: a sinusoidal
       voltage wave that can be described by a root-mean-square (RMS) average
       voltage `magnitude` and a phase `angle` at a constant frequency.
-  - [ph::PhEntity.current]: Electric current (flow of electroncs).  Typically measured
+  - [ph::PhEntity.current]: Electric current (flow of electrons).  Typically measured
     in "A" for both 'ac' and 'dc' electricity.
     - For `dc` measurements, represents an instantaneous current.
     - For `ac` measurements, represents an electrical phasor: a sinusoidal
@@ -204,7 +204,7 @@ Electric meter manufacturers commonly encode the direction of power flow using
 Some expose `net` points that can report positive or negative values; others
 expose only `import` and `export` points that each report unidirectional power
 flow; and still others only `import` points.  The following subsections describe
-how Haystack recommends to normalize these conventions by power subtype.
+how Haystack recommends normalizing these conventions by power subtype.
 
 Note:  This section applies to AC electric `power` point entities that have
 either the `magnitude` or `demand` tag.
@@ -434,7 +434,7 @@ Let's illustrate a more complete example using a "tree" of meters and loads:
 The entities and their tags would look like this:
 
     id:@A, dis: "Main Elec Meter", ac, elec, meter, siteMeter, equip
-           dis: "Main Elec Meter Demand", equipRef @A, elec, power, unit:"kW", sensor, point, ...
+           dis: "Main Elec Meter Demand", equipRef:@A, elec, power, unit:"kW", sensor, point, ...
            dis: "Main Elec Meter Consumption", equipRef:@A, elec, energy, unit:"kWh", sensor, point, ...
 
     id:@B, dis: "Luminaire", equip, elecRef:@A, luminaire
@@ -452,7 +452,7 @@ The entities and their tags would look like this:
 
 In the example above we have a top-level main electrical meter with
 the id `@A`.  Note it is tagged as [ph::AcElecMeter] to model an AC electric
-meter.  It is also tagged as [ph::PhEntity.siteMeter] to indicate its the main site-level meter.
+meter.  It is also tagged as [ph::PhEntity.siteMeter] to indicate it's the main site-level meter.
 It has two associated points for power (kW) and energy (kWh).
 
 Next, since we don't have a lighting submeter, the lighting load references
@@ -465,7 +465,7 @@ model submeter trees of arbitrary depth (submeters of submeters).  It also has
 two points for kW and kWh.
 
 Lastly, we have three electrical equipment loads defined.  The two RTUs are associated
-with HVAC submeter via [ph::PhEntity.elecRef] which references the HVAC submeter via
+with the HVAC submeter via [ph::PhEntity.elecRef] which references the HVAC submeter via
 id.  We also tag one or more points under the equipment that are meaningful
 for the load.  Motors would often be tagged as loads since they draw energy, but
 sensors would typically not be considered loads.

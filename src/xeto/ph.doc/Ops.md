@@ -17,7 +17,7 @@ The `about` op queries basic information about the server.
 **Request**: empty grid
 
 **Response**: single row grid with following columns:
-  - `haystackVersion`: Str version `ph` library
+  - `haystackVersion`: Str version of `ph` library
   - `tz`: Str of server's default [timezone](doc.xeto::TimeZones)
   - `serverName`: Str name of the server or project database
   - `serverTime`: current DateTime of server's clock
@@ -28,7 +28,7 @@ The `about` op queries basic information about the server.
   - `vendorName`: Str name of product's company
   - `vendorUri`: Uri of the vendor's web site
   - `moduleName`: module that implements Haystack server protocol if
-    its a plug-in to the product
+    it's a plug-in to the product
   - `moduleVersion`: Str version of moduleName
 
 Example:
@@ -63,7 +63,7 @@ the bearer token.
 
 **Request**: empty grid
 
-** Response**: empty grid
+**Response**: empty grid
 
 Example close request using Zinc:
 
@@ -90,10 +90,10 @@ Example close request using JSON:
     }
 
 # Ops
-The `ops` op queries [ph::PhEntity.op] defs from current namspace.
+The `ops` op queries [ph::PhEntity.op] defs from current namespace.
 
 # Filetypes
-The `filetypes` op queries [ph::PhEntity.filetype] defs from current namspace.
+The `filetypes` op queries [ph::PhEntity.filetype] defs from current namespace.
 
 # Read
 The `read` op is used to read a set of entity records either by their
@@ -141,7 +141,7 @@ data sources.  For those cases you must use the [watchSub](#watchsub)
 operation.
 
 # Nav
-The `nav` op is used navigate a project for learning and discovery.
+The `nav` op is used to navigate a project for learning and discovery.
 This operation allows servers to expose the database in a human-friendly
 tree (or graph) that can be explored.
 
@@ -179,7 +179,7 @@ grid metadata is specified:
   - `watchId`: Str watch identifier, which is required to add entities
 to existing watch.  If omitted, the server must open a new watch.
   - `lease`: optional Number with duration unit for desired lease
-period (server is free it ignore)
+period (server is free to ignore)
 
 **Response**: rows correspond to the current entity state of the
 requested identifiers using same rules as [read op](#read): each
@@ -190,7 +190,7 @@ includes a row of all null cells.  Grid metadata is:
   - `lease`: required Number with duration unit for server assigned
 lease period
 
-If the reponse is an [error grid](HttpApi#error-grid), then the client must
+If the response is an [error grid](HttpApi#error-grid), then the client must
 assume the watch is no longer valid, and open a new watch.
 
 It is possible that clients may use an id for the subscription that is
@@ -227,13 +227,13 @@ The `watchUnsub` operation is used to close a [watch](HttpApi#watches)
 entirely or remove entities from a watch.
 
 **Request**: a row with the `id` column and Ref values for each
-entity to unsubscribe (if the watch is not be closed).  Grid metadata:
+entity to unsubscribe (if the watch is not to be closed).  Grid metadata:
   - `watchId`: Str watch identifier
   - `close`: Marker tag to close the entire watch
 
 **Response**: empty grid
 
-If the reponse is an [error grid](HttpApi#error-grid), then the client must
+If the response is an [error grid](HttpApi#error-grid), then the client must
 assume the watch is no longer valid, and open a new watch.
 
 Example request to unwatch one record:
@@ -260,15 +260,15 @@ for changes to the subscribed entity records.
   - `watchId`: required Str identifier of the watch
   - `refresh`: Marker tag to request full refresh
 
-**Reponse**: grid where each row correspondes to a watched entity.  The `id`
+**Response**: grid where each row corresponds to a watched entity.  The `id`
 tag of each row identifies the changed entity and correlates to the `id` returned
 by watchSub response. Clients must assume no explicit ordering of the rows.
 If the poll was for changes only, only the changed entities since last poll
 are returned.  If no changes have occurred, then an empty grid is returned.
 If the poll is a full refresh, then a row is returned for each entity
-in the watch (invalid identifiers are not be included).
+in the watch (invalid identifiers are not included).
 
-If the reponse is an [error grid](HttpApi#error-grid), then the client must
+If the response is an [error grid](HttpApi#error-grid), then the client must
 assume the watch is no longer valid, and open a new watch.
 
 Request grid:
@@ -324,9 +324,9 @@ Example response:
     empty
 
 # HisRead
-The `hisRead` op is used to read a time-series data from one or
+The `hisRead` op is used to read time-series data from one or
 more historized points.  This operation supports both a single point read
-and a batch point read.  The mode is determined by the presense of
+and a batch point read.  The mode is determined by the presence of
 the `range` tag in the request grid meta.
 
 ## Single HisRead
@@ -336,7 +336,7 @@ A single point read request:
   - `id`: Ref identifier of historized point
   - `range`: Str encoding of a date-time range
 
-**Response**: rows of the result grid represent timetamp/value pairs
+**Response**: rows of the result grid represent timestamp/value pairs
 with a DateTime `ts` column and a `val` column for each scalar value.
 In addition the grid meta includes:
   - `id`: Ref of the point we read
@@ -385,10 +385,10 @@ Clients can request a batch hisRead using the following request format:
   - `meta.tz`: optional Str timezone name in grid meta
   - `id`: one or more Ref identifiers of historized points
 
-**Response**: rows of the result grid represent timetamp/value pairs
+**Response**: rows of the result grid represent timestamp/value pairs
 with a DateTime `ts` column and one or more value columns named "v0",
 "v1", "v2", etc.  Value column meta must include the point `id` tag.
-Value columns must be ordered according the request grid.
+Value columns must be ordered according to the request grid.
 The grid meta includes the queried span:
   - `id`: Ref of the point we read
   - `hisStart`: DateTime timestamp for inclusive range start
@@ -414,7 +414,7 @@ Example request:
 Example response:
 
     ver:"3.0" hisStart:2012-10-01T00:00:00-04:00 New_York hisEnd:2012-10-02T00:00:00-04:00 New_York
-    ts,                                  v0 id:@hisA,  v1 id:@hisB,  v2 id:@hisB
+    ts,                                  v0 id:@hisA,  v1 id:@hisB,  v2 id:@hisC
     2012-10-01T00:15:00-04:00 New_York,  72.1°F,       10%,          80°F
     2012-10-01T00:30:00-04:00 New_York,  73.0°F,       N,            N
     2012-10-01T00:45:00-04:00 New_York,  N,            20%,          N
@@ -430,7 +430,7 @@ The mode is determined by the presence of an `id` tag in the request grid meta.
 ## Single HisWrite
 The following request format is used to post history data to a single point:
 
-**Request**: a grid metadata must define `id` Ref of the point.
+**Request**: the grid metadata must define `id` Ref of the point.
 The rows define new timestamp/value samples to write with following columns:
   - `ts`: DateTime timestamp of sample in point's timezone
   - `val` value of each timestamp sample
@@ -443,8 +443,6 @@ The timestamp and value kind of the posted data must match the entity's
 configured timezone and kind.  Numeric data posted must either be unitless
 or must match the entity's configured unit.  Timezone, value kind or unit
 conversion is explicitly disallowed.
-
-Example:
 
 Example request:
 
@@ -490,7 +488,7 @@ Example response:
 # Invoke Action
 The `invokeAction` op is used to invoke a user action on a target
 record.  Actions may be used to change setpoints or initiate other
-types of configuration/control actions.  An action is modeled a
+types of configuration/control actions.  An action is modeled as a
 function which takes zero or more parameters.  The arguments for the
 action's parameters are passed in the request.  It is a server local
 matter to decide what actions are available on a given target and

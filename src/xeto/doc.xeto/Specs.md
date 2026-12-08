@@ -13,7 +13,7 @@ There are two fundamental types of specs: *scalars* and *dicts*.
 
 Specs are always defined within a [lib](Libs.md).  User defined spec
 names must obey the following restrictions:
-  - Must contain only ASCII case letters, digits, or underbar
+  - Must contain only ASCII letters, digits, or underbar
   - Must start with an ASCII upper case letter
   - Convention is to use camel case
 
@@ -34,7 +34,7 @@ globally unique.  Examples:
   ph.points::AirTempSensor    // qualified name
 ```
 
-Dict slots are also specs that follow same naming restrictions but must start
+Dict slots are also specs that follow the same naming restrictions but must start
 with a lower case letter.  Slot specs have a qname formed from the parent
 spec qname and a dot:
 
@@ -105,7 +105,7 @@ Dicts or dictionaries are specs that define a compound type.  Dicts
 are equivalent to JSON object types.  Dicts are composed of *slots*.
 Slots are named fields with an explicit value type.
 
-Lets consider the example from above:
+Let's consider the example from above:
 
 ```xeto
 Point: Dict {
@@ -157,7 +157,7 @@ Foo: {
 }
 ```
 
-In Xeto instance data that contains a list uses curly braces (we do
+In Xeto, instance data that contains a list uses curly braces (we do
 not use `[]` like JSON):
 
 ```xeto

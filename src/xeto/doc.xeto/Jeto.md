@@ -37,7 +37,7 @@ used:
 | sys::Scalar | string (all other scalars encode as string) |
 
 The singleton scalars encode as their own string forms: Marker as `"✓"`, None
-as `"∅"` and NA as `"NA"`.  A JSON null never means NA.
+as `"∅"` and NA as `"na"`.  A JSON null never means NA.
 
 ## Type Resolution
 
@@ -152,7 +152,7 @@ Null elements are retained.
 
 Each Jeto grid consists of a JSON object with the following entries:
 
-- A `spec` entry which identifies them as a Grid, or subclass thereof.
+- A `spec` entry which identifies it as a Grid, or subclass thereof.
 - A `meta` entry which contains the metadata for the grid itself.
 - A `cols` entry which contains the name, type and metadata for each column.
 - A `rows` entry which contains each row in Dict format.

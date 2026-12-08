@@ -11,12 +11,12 @@ a given type spec.  Slots are used to declare that a type has an expected
 field.  Globals are used to ensure consistency of a given field across
 different types.  A good example is the 'PhEntity.area' global that
 requires all usage of the 'area' slot to be a Number type with an area
-unit. Not all PhEntity's have an area, but when they do such as 'Site'
+unit. Not all PhEntities have an area, but when they do such as 'Site'
 and 'Space' that tag must be used consistently.
 
 # Names
 
-Globals follow same rules as [slot names](Specs.md#names):
+Globals follow the same rules as [slot names](Specs.md#names):
   - Must contain only ASCII lower case letters, digits, or underbar
   - Must start with an ASCII lower case letter
   - Convention is to use camel case
@@ -126,7 +126,7 @@ automatically inherits from that spec.  In the reflection APIs and AST
 the slot will have a 'base' which references the global.  The dict
 slot will inherit all the global's metadata.  In the example above, both
 'SomePerson.height' and 'AnotherPerson.height' will inherit
-the 'quantity' and 'minVal' metadata tag from the global spec.
+the 'quantity' and 'minVal' metadata tags from the global spec.
 
 A slot declared with only a value also inherits from the global and
 infers its type from it:

@@ -10,7 +10,7 @@ This repository is used to manage the source code for the standard libraries.
 
 # Documentation
 
-You can browse the markdown documentation in GitHub repo:
+You can browse the markdown documentation in the GitHub repo:
   - [Language Docs](src/xeto/doc.xeto/index.md)
   - [Tool Docs](src/xeto/doc.xeto.tools/index.md)
 

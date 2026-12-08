@@ -14,7 +14,7 @@ and its name may collide freely.
 Xetodoc is formally based on [Commonmark](https://commonmark.org/), with
 the following extensions:
   - [Shortcut Links](#shortcut-links): shortcut `[link]` syntax
-  - [Section Links](#section-links): every heading has a anchor id
+  - [Section Links](#section-links): every heading has an anchor id
   - [Tables](#tables): Github table extensions
   - [Videos](#videos): embedded video support for YouTube, Vimeo, and Loom
   - [HTML](#html): nested HTML is explicitly disallowed
@@ -22,7 +22,7 @@ the following extensions:
 # Table of Contents
 
 A library with markdown chapters can define an order and summary of the
-chapters to use as table of content.  The table of contents is defined
+chapters to use as a table of contents.  The table of contents is defined
 in a markdown resource file named "index.md".  It must be formatted using
 only h1 headings and lists of links as follows:
 
@@ -32,7 +32,7 @@ only h1 headings and lists of links as follows:
 - [Foo](Foo.md): summary of Foo
 - [Bar](bar.md): summary of Bar
 
-# Seciton Heading 2
+# Section Heading 2
 
 - [Baz](Baz.md): summary of Baz
 - [Qux](Qux.md): summary of Qux
@@ -41,8 +41,8 @@ only h1 headings and lists of links as follows:
 # Shortcut Links
 
 Markdown links come in several flavors, but the typical format is `[text](uri)`.
-Xetodoc allows this to be shortened to `[uri]`.  Furthermore there is is
-built in support for linking by relative or qualified names:
+Xetodoc allows this to be shortened to `[uri]`.  Furthermore there is
+built-in support for linking by relative or qualified names:
 
 ```
 --- Absolute Links ---
@@ -58,7 +58,7 @@ built in support for linking by relative or qualified names:
 --- Lib Relative Links ---
 [Str]                        Spec type name in lib or its depends
 [Lib.version]                Spec slot dotted name in lib or its depends
-[Readme]                     Markdown chapter section anchor name without .md ext
+[Readme]                     Markdown chapter name without .md ext
 [Readme.md]                  Markdown chapter name with .md ext
 [Readme#section]             Markdown chapter section anchor without .md ext
 [Readme.md#section]          Markdown chapter section anchor with .md ext
@@ -69,7 +69,7 @@ built in support for linking by relative or qualified names:
 
 # Section Links
 
-Every heading is mapped to a anchor id using the same rules as GitHub:
+Every heading is mapped to an anchor id using the same rules as GitHub:
 
 - Letters are converted to lower-case
 
@@ -95,7 +95,7 @@ Examples:
 # Class Path - Runtime     =>  class-path---runtime
 # Explicit (Non-Transparent) Web Proxy  =>  explicit-non-transparent-web-proxy
 # Café Résumé              =>  café-résumé
-# � Building              =>  -building
+# 🚀 Building              =>  -building
 ```
 
 # Tables
@@ -117,14 +117,14 @@ special handling for the "video:" URI scheme.  The following sources
 are supported:
 
 1. **YouTube** The format for the YouTube URL is `video://youtu.be/<id>?si=<si>` or
-`video://youtube/<id>?si=<si>`.  The `id` and `si`can be found by going
+`video://youtube/<id>?si=<si>`.  The `id` and `si` can be found by going
 to the YouTube video, clicking the 'Share' button, and inspecting the link text.
 
 2. **Loom** The format for a Loom URL is `video://loom/<id>?sid=<sid>`.  The `id`
 and `sid` can be found by going to the Loom video, clicking the "link" icon and
 inspecting the link text.
 
-3. **Vimeo**: format is URL is `video://vimeo/<id>` or `video://vimeo/<id>?h=<hash>`
+3. **Vimeo**: the URL format is `video://vimeo/<id>` or `video://vimeo/<id>?h=<hash>`
 
 Complete youtube example:
 

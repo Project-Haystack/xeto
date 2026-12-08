@@ -119,7 +119,7 @@ The arrow operator may also be used if the tag value is a nested Dict.
 # Ref Lists
 Haystack allows a list of refs to be used for relationships where
 a single ref might be used.  When a tag value is configured as a list
-of refs, then a filter will match if any one of the refs in the list match.
+of refs, then a filter will match if any one of the refs in the list matches.
 
 Consider an example with a VAV that has an `airRef` configured as a
 list of two refs:
@@ -142,7 +142,7 @@ This technique should **never** be used for the fundamental
 containment tags `siteRef`, `equipRef`, or `spaceRef`.
 
 # Grammar
-The formal grammar of the filter langauge:
+The formal grammar of the filter language:
 
      <filter>     :=  <condOr>
      <condOr>     :=  <condAnd> ("or" <condAnd>)*

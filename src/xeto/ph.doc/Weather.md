@@ -49,7 +49,7 @@ The following are the standardized weather points that may be defined
 for a given station:
 
   - [air temp](ph::AirTemp): dry bulb temperature in °C or °F
-  - [ph::PhEntity.air] [ph::PhEntity.wetBulb]: web bulb temperature in °C or °F
+  - [ph::PhEntity.air] [ph::PhEntity.wetBulb]: wet bulb temperature in °C or °F
   - [ph::PhEntity.air] [ph::PhEntity.feelsLike]: apparent temperature in °C or °F
   - [ph::PhEntity.air] [ph::PhEntity.dewPoint]: dew point temperature in °C or °F
   - [ph::PhEntity.air] [ph::PhEntity.humidity]: relative humidity in %RH

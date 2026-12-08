@@ -72,7 +72,7 @@ path=/work/project-libs;/work/global-libs
 You can debug your environment setup using the 'xeto version' command:
 
 ```
-/work/acme-lib> xeto version
+/work/acme-libs> xeto version
 
 ...
 

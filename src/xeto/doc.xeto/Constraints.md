@@ -36,24 +36,24 @@ Foo: {
 Str specs can be annotated with the following meta to constrain
 their value space:
 
-  - `minVal`: inclusive minimum length
-  - `maxVal`: inclusive maximum length
+  - `minSize`: inclusive minimum length
+  - `maxSize`: inclusive maximum length
   - `nonEmpty`: marker tag to require string to have non-whitespace characters
   - `pattern`: regex for required string pattern (example further below)
 
 ``` xeto
 Foo: {
   name: Str <nonEmpty>
-  phone: Str <minVal: 7, maxVal:10>
+  phone: Str <minSize:7, maxSize:10>
 }
 
 // Slot 'name': String must be non-empty
 @a: Foo { name:"", phone:"5551234" }
 
-//  Slot 'phoneNum': String size 3 < minSize 7
+// Slot 'phone': String size 3 < minSize 7
 @b: Foo { name:"Bob", phone:"555" }
 
-// Slot 'phoneNum': String size 11 > maxSize 10
+// Slot 'phone': String size 11 > maxSize 10
 @c: Foo { name:"Bob", phone:"21255512345" }
 ```
 
@@ -130,14 +130,14 @@ StandardVav: Equip {
 }
 ```
 
-Query constraints validated by computing the queries extent.  In the
-example above the points contained by the equip.  Then each constraint
+Query constraints are validated by computing the query's extent.  In the
+example above, the extent is the points contained by the equip.  Then each constraint
 must match *exactly one* entity in the extent:
   - zero matches is an error unless the constraint is a maybe type
   - multiple matches is always an error, even for a maybe type,
     because the match is ambiguous
 
-Constraints may be declared as named types or as inline as anonymous tags:
+Constraints may be declared as named types or inline as anonymous tags:
 
 ```xeto
 DTemp: {discharge, temp}
@@ -170,5 +170,5 @@ created from it still match exactly one each.
 Queries make specs suitable as named validation profiles: a
 shareable, versioned spec describing the required shape of an
 installation - for example the required points of an ASHRAE
-Guideline 36 VAVs.
+Guideline 36 VAV.
 

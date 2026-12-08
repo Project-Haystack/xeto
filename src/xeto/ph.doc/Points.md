@@ -42,7 +42,7 @@ Analog points may define a minimum and/or maximum for the point:
   - [ph::PhEntity.maxVal]: maximum point value
 
 When these tags are applied to a [ph::SensorPoint] point, they model the range of
-values the sensor can read and report.  Values outside of these range might
+values the sensor can read and report.  Values outside of this range might
 indicate a fault condition in the sensor.
 
 When these tags are applied to a [ph::CmdPoint] or [ph::SpPoint], they model the range
@@ -52,7 +52,7 @@ of valid user inputs when commanding the point.
 The term *cur* indicates synchronization of a point's current real-time
 value.  By real-time we typically mean freshness within the order of
 a few seconds.  If a point supports a current or live real-time value
-then it should be tagged with [cur](ph::CurPoint) marker.
+then it should be tagged with the [cur](ph::CurPoint) marker.
 
 The following tags are used to model the current value and status:
   - [ph::PhEntity.curVal]: current value of the point as Number, Bool, or Str
@@ -63,7 +63,7 @@ The following tags are used to model the current value and status:
 Writable points model an output or setpoint, which may be commanded.  Writable
 points are tagged with the [writable](ph::WritablePoint) marker.  They are patterned
 using the BACnet 16-level priority array with a relinquish default, which effectively
-acts as level 17. Writable points that may be commanded over the HTTP API
+acts as level 17. Writable points may be commanded over the HTTP API
 via the [pointWrite](Ops#pointwrite) operation.
 
 The following levels have special behavior:
@@ -75,7 +75,7 @@ The following levels have special behavior:
 The priority array provides for contention resolution when many different
 control applications may be vying for control of a given point. Low level
 applications like scheduling typically control levels 14, 15, or 16. Then
-users can override at level 8. But a higher levels like 2 to 7 can be used
+users can override at level 8. But higher levels like 2 to 7 can be used
 to trump a user override (for example a demand response energy routine
 that requires higher priority).
 
@@ -103,7 +103,7 @@ the point's value over time.  Historized points are sometimes called *logged*
 or *trended* points. Historized points should be tagged with the [his](ph::HisPoint)
 marker.
 
-Historized points can have their time-series data read/write over the HTTP
+Historized points can have their time-series data read/written over the HTTP
 API via the [hisRead](Ops#hisread) and [hisWrite](Ops#hiswrite) operations.
 
 If a point implements the [ph::PhEntity.his] tag, then it should also implement these

@@ -74,8 +74,8 @@ Another exporter may support any combination of these profiles and may include
 additional descriptive RDF statements. Those additions must not conflict with
 this mapping or change which instance data passes validation. For behavior
 covered by this specification, output of additional SHACL constraints that reject
-data accepted by Xeto, or omission of constraints that accept data rejected
-by Xeto, do not conform to this specification.
+data accepted by Xeto, or omission of constraints so that data rejected by
+Xeto is accepted, does not conform to this specification.
 
 The same RDF graph can be written as Turtle in several different ways. For
 example, `ph:Equip` and `haystack:Equip` identify the same resource when both
@@ -97,7 +97,7 @@ name, option name, file layout, or named-graph layout is required.
 
 This mapping does not require:
 
-- a separate RDFS or OWL inference step.
+- a separate RDFS or OWL inference step;
 - stored inverse relationship triples;
 - byte-for-byte Turtle compatibility between exporters;
 - copying complete external ontologies into every export; or

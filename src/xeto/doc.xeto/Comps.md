@@ -39,7 +39,7 @@ MyAddBlock : Comp {
 # CompLayout
 
 The [sys.comp::CompLayout] scalar type encodes the coordinates and width of
-component/block into a logical 2D coordinate system.  The height is assumed
+a component/block into a logical 2D coordinate system.  The height is assumed
 to be defined by the component's slots.
 
 ```xeto
@@ -52,7 +52,7 @@ compLayout: "5, 10, 4"
 
 If your component model has the concept of object oriented methods, then
 define a [sys::Func] slot on your component type.  Component functions
-should define exactly one parameter, this makes them suitable for wiring
+should define exactly one parameter; this makes them suitable for wiring
 sensibly into data flow applications via links:
 
 ```xeto
@@ -64,7 +64,7 @@ MyFuncBlock: {
 
 # Links
 
-The [sys.comp::Link] type defines a standardize model for data flow links
+The [sys.comp::Link] type defines a standardized model for data flow links
 between two component slots.  A link requires four identifiers to fully
 identify the relationship:
 
@@ -78,7 +78,7 @@ The way the model captures these four identifiers is as follows:
 - The `Link` dict stores the *fromComp's* id using `fromRef`
 - The `Link` dict stores the *fromSlot* name using `fromName`
 
-Here is example:
+Here is an example:
 
 ```xeto
 // fromComp that outputs data in slot named "out"
@@ -95,7 +95,7 @@ Here is example:
 
 If links are predefined in a spec tree, then use the [sys.comp::Spec.link]
 meta tag.  This tag is placed on the to/input slot and specifies the output/from
-slot using using a dotted slot path.  The dotted slot path is always relative
+slot using a dotted slot path.  The dotted slot path is always relative
 to the root spec:
 
 ```xeto

@@ -290,7 +290,7 @@ ex:tall1 a sys:Entity, ex:TallPerson ;
 
 The same RDF structure with a value above 300 fails the inherited
 `sh:maxInclusive` constraint. Omitting `height` remains valid because the
-global declared it as `maybe`.
+global is implicitly optional.
 
 # Sealed Specs
 

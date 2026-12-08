@@ -10,7 +10,7 @@ copyright:  Copyright (c) 2022, Project-Haystack
 An Electric Vehicle Supply Equipment (EVSE) delivers electricity via EVSE
 ports to charging inlets located on electric vehicles (EVs).  An EVSE may
 also be referred to as a charging station, charge point, or an EV charger.
-The meaning of these names often vary and are subject to interpretation
+The meanings of these names often vary and are subject to interpretation
 within the industry.
 
 There are three commonly referred to [Types of EVSE](#types-of-evse).  However,
@@ -31,7 +31,7 @@ requires a 1-phase, 120V electrical input from a standard wall outlet.
 
 Similar to a Level 1 AC EVSE, a Level 2 AC EVSE delivers AC power to an
 EV's charging inlet.  However, a Level 2 AC EVSE is capable of delivering
-more AC power due to it's support for a higher input voltage or a 3-phase
+more AC power due to its support for a higher input voltage or a 3-phase
 electrical input.  Faster recharging times are possible as a result.
 
 ## Level 3 DC EVSE

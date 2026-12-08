@@ -13,7 +13,7 @@ There are three special singleton types:
   - [NA](#na): singleton value that represents not available, missing, or invalid data
   - [Remove](#remove): singleton value that represents a removal operation
 
-There are eleven scalar atomic types:
+There are ten scalar atomic types:
   - [Bool](#bool): boolean "true" or "false"
   - [Number](#number): floating point number annotated with an optional unit of measurement
   - [Str](#str): string of Unicode characters
@@ -56,7 +56,7 @@ Encodings:
 
 # NA
 NA is a singleton for not available.  It fills a similar role as the `NA`
-constant in the R language as a place holding for missing or invalid data
+constant in the R language as a placeholder for missing or invalid data
 values.  In Haystack it is most often used in historized data to indicate
 that a timestamp sample is in error.
 
@@ -237,7 +237,7 @@ Coord is encoded using positive/negative latitude, longitude in decimal degrees:
     C(37.5458266,-77.4491888)   // Trio, Zinc
 
     // JSON
-    { "_kind": "coord", "lat": 37.548266, "lng": -77.4491888 }
+    { "_kind": "coord", "lat": 37.5458266, "lng": -77.4491888 }
 
 # XStr
 XStr is a tuple of a "type name" and string encoded value.  The type name
@@ -268,10 +268,10 @@ Lists are encoded using square brackets exactly like JSON arrays:
 Dict (or dictionary) is the primary collection data type in Haystack.  Dicts
 are an unordered collection of name/value pairs that we call *tags*.  The
 name keys of a dict are restricted to ASCII letters, digits and underbar
-as discussed in the [names section](#names).  The values may be be any other valid
+as discussed in the [names section](#names).  The values may be any other valid
 Haystack data type.
 
-Dicts are encoded using curly braces similiar to JSON objects:
+Dicts are encoded using curly braces similar to JSON objects:
 
     {x:123, y:456}       // Zinc, Trio (commas optional, trailing comma allowed)
     {"x":123, "y":456}   // JSON object
@@ -300,7 +300,7 @@ Consider three dicts that model buildings:
     area: 62000ft²
     phone: "(804) 555-1234"
 
-Our three entities all have an `id`, `dis`, and `site` tags.  In addition, two
+Our three entities all have `id`, `dis`, and `site` tags.  In addition, two
 have the `area` tag, and one has a `phone` tag.  To combine these three entities
 into a grid we end up with five columns and three rows:
 
@@ -310,7 +310,7 @@ into a grid we end up with five columns and three rows:
     @site-b  "Site B"  ✓
     @site-c  "Site C"  ✓     62000ft²  "(804) 555-1234"
 
-Note the columns are union of all tags shared by the entities.  Because not every
+Note the columns are the union of all tags shared by the entities.  Because not every
 entity shares the same columns, we have sparse or null cells.  We could further
 add grid level or column level meta.
 

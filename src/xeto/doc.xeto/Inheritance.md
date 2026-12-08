@@ -8,8 +8,8 @@ top of any type).
 
 Inheritance is used semantically to define a taxonomy of concepts.  We
 use the terms *supertype* and *subtype* to define the two sides of an
-inheritance relationship.  For example, `ph::Water` is a subtype `ph::Liquid`;
-conversely we say that `ph::Liquid` is the supertype `ph::Water`. From
+inheritance relationship.  For example, `ph::Water` is a subtype of `ph::Liquid`;
+conversely we say that `ph::Liquid` is the supertype of `ph::Water`. From
 a semantic or type theory perspective this means that water is a specific
 type of liquid but that there are other types of liquid that are not water
 (such as `ph::Gasoline`).
@@ -18,7 +18,7 @@ Inheritance is also used structurally to have subtypes inherit metadata
 and slots from supertypes. Inheritance rules ensure the Liskov Substitution
 Principle which guarantees a subtype is substitutable for its supertype.
 To enforce these rules, the Xeto compiler includes many compile time checks
-found in statically typed programming language.
+found in statically typed programming languages.
 
 # Meta
 
