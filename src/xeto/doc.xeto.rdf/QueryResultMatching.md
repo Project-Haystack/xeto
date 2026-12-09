@@ -213,7 +213,20 @@ test for each required marker and an `equal` test for each invariant the sugar
 declares or inherits from another sugar type. If the sugar has no required
 markers or invariants, the structural alternative checks only the anchor's type.
 
-`present(mode)` checks for a stored value, a Marker, or an
+Structural candidates are the types that can match the anchor and still need
+the field check. If the anchor check accepts `sys:Entity`, include every
+lookup record type the nominal branch does not already accept, including
+plain Dict types such as `Address`.
+
+If every candidate requires a Marker whenever the field is present, check
+only `xetoRdf:hasMarker`. Resolve inherited slots, globals,
+overrides, and active mixins. An optional Marker qualifies. An `Obj` slot,
+an undeclared field, or an unresolved declaration needs the general check.
+Use the same structural candidates to identify computed Choices in the general
+check. SHACL sugar fitting
+uses the active namespace, including when the field's shape comes from a dependency.
+
+The general `present(mode)` check accepts a stored value, a Marker, or an
 [explicitly empty MultiRef](References.md#empty-multirefs). Suppose `Equip`
 is the only candidate type that computes a Choice named `mode`.
 
@@ -299,24 +312,15 @@ SELECT DISTINCT ?result WHERE {
     EXISTS { ?result a ?type . VALUES ?type { ex:Sweet } }
     || (
       # type_match(Base)
-      EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Sweet } }
-      && (  # present(hot)
-        EXISTS {
-          ?result tag:hot ?value .
-        }
-        || EXISTS {
-          ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot .
-        }
-      )
+      EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Both } }
+      && EXISTS { ?result xetoRdf:hasMarker tag:hot }
     )
   )
 }
 ```
 
-Because `hot` is a Marker, valid RDF stores it using `xetoRdf:hasMarker`. The
-ordinary-value check also selects records with an invalid value such as
-`hot: "oops"`, matching Xeto's presence check. Result Validation rejects the invalid
-value, as shown below.
+Here `Base` declares `*hot: Marker`. A stored `hot: "oops"` passes native
+presence matching but cannot be exported under that declaration.
 
 **What `sweet` selects and what passes validation**
 
@@ -326,8 +330,8 @@ record with an `id` and the Trio fields shown.
 | Runtime fields | Selected by `sweet`? | Valid against Sweet? |
 | --- | --- | --- |
 | `spec: @example.fitting::Base`; `required`; `hot` | Yes | Yes |
+| `spec: @example.fitting::Both`; `required`; `other`; `hot` | Yes: Both fits Base and stores hot | Yes |
 | `spec: @example.fitting::Base`; `hot` | Yes | No: `required` is missing |
-| `spec: @example.fitting::Base`; `required`; `hot: "oops"` | Yes | No: `hot` is not a Marker |
 | `spec: @example.fitting::Base`; `required`; `hot`; `label: "different"` | Yes | Yes: the default does not require this value to equal `"default"` |
 | `spec: @example.fitting::Base`; `required` | No | No: `hot` is missing |
 | `spec: @example.fitting::Sweet`; `required` | Yes: its declared type matches | No: `hot` is missing |
@@ -349,8 +353,7 @@ the `VALUES ?type` list in `type_match(Sweet)`.
 VALUES ?type { ex:Sweet ex:MoreSweet }
 ```
 
-The anchor check's `VALUES ?anchor` list also includes `ex:MoreSweet` because
-`MoreSweet` is a subtype of `Base`.
+The first branch accepts `MoreSweet`, so omit it from the structural class list.
 
 ## Invariant Values
 
@@ -457,7 +460,7 @@ The two type checks use these abbreviated class lists.
 | Check | Class list |
 | --- | --- |
 | `type_match(NarrowSweet)` | `VALUES ?type { ex:NarrowSweet }` |
-| `type_match(Derived)` | `VALUES ?anchor { ex:Derived ex:NarrowSweet }` |
+| Structural candidates for `Derived` | `VALUES ?anchor { ex:Derived }` |
 
 A record declared as `Derived` with `hot` matches the structural branch.
 `bothRecord` fails the `Derived` check even if `hot` is present.

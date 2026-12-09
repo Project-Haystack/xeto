@@ -245,11 +245,10 @@ structural sugar matching establishes that a record passes field validation:
 
 - *Nominal matching* can accept a record's declared type even when the record
   lacks a required field. *Field validation* reports the missing field.
-- For required markers, *structural sugar matching* requires the tag to be present
-  but accepts any value type. *Field validation* requires a Marker value.
-  For example, in the [nested sugar example](TypeComposition.md#nested-sugar-types),
-  a Target record with `hot: "oops"` structurally matches Hot because the `hot`
-  tag exists, but fails field validation because the value is a string.
+- For required markers, *structural sugar matching* checks stored-field
+  presence. *Field validation* requires a Marker value. If a candidate can
+  store `hot: "manual"` under an `Obj` declaration, the field is present but
+  fails validation against `hot: Marker`.
 
 See also [reference constraints](References.md#sugar-reference-targets) for how
 type matching applies to a Ref target.

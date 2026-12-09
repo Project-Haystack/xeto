@@ -88,6 +88,11 @@ Re-export any snapshot made without them. For example, `via:"next"` needs
 `tag:next`. [Structural sugar matching](QueryResultMatching.md#sugar-matching)
 also needs shared tags, even with an `id` path.
 
+The caller may supply RDF from any producer that follows the instance mapping
+in the same resolved namespace. Compilers may rely on that mapping without
+validating the whole graph. A field encoded outside its declared mapping has
+no guaranteed sugar-fitting result.
+
 # Worked Example
 
 This example shows how the RDF export feeds each stage of Query execution.

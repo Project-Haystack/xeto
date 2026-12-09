@@ -63,8 +63,8 @@ ex:SweetResultConstraints a sh:NodeShape ;
 ```
 
 With `required` and `hot` present as Markers, `candidate` passes both checks.
-It is still selected if `required` is missing or `hot` contains a string, but
-Result Validation fails: `required` must be present, and `hot` must be a Marker.
+If only `hot` is present, the candidate is still selected. Result Validation
+fails because `required` is missing.
 
 These shapes show only the marker checks. A complete validation shape must
 check all required fields, value types, and invariants, including inherited

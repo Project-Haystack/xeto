@@ -187,27 +187,16 @@ ex:Holder-fields a sh:NodeShape ;
       [ sh:class ex:Hot ] # A declared Hot type establishes fitting.
       [ sh:class ex:Owner.results.wanted ] # This member type also fits Hot.
       [ sh:class ex:Target ; # Structural matching first requires Hot's anchor.
-        sh:or ( # Then check whether hot is present, in any stored value form.
-          [ sh:property [
-              # An ordinary value stored under the hot tag.
-              sh:path tag:hot ;
-              sh:minCount 1
-          ] ]
-          [ sh:property [
-              # Count a Marker or an empty MultiRef as evidence of presence.
-              sh:path [ sh:alternativePath ( xetoRdf:hasMarker xetoRdf:emptyMultiRef ) ] ;
-              sh:hasValue tag:hot
-          ] ]
-        )
+        sh:property [ sh:path xetoRdf:hasMarker ; sh:hasValue tag:hot ]
       ]
     )
   ] .
 ```
 
-The presence test uses the same `tag:hot` on every record. It accepts a
-stored property value, a Marker, or an explicitly
-stored [empty MultiRef](#empty-multirefs). A computed Choice selection alone
-does not establish [stored-field presence](QueryResultMatching.md#sugar-matching).
+Every structural candidate here inherits `*hot: Marker`. The Marker-only check
+assumes the target records follow the instance mapping in the same resolved
+namespace used to generate the shape. If another candidate could store a
+different value, use the [general presence check](QueryResultMatching.md#sugar-matching).
 Invariant requirements instead compare the stored value with the required
 value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
 to reference fitting; the output here is a SHACL constraint, not a Query.
