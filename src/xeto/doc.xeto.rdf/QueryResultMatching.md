@@ -213,9 +213,12 @@ test for each required marker and an `equal` test for each invariant the sugar
 declares or inherits from another sugar type. If the sugar has no required
 markers or invariants, the structural alternative checks only the anchor's type.
 
-`present(mode)` checks for a stored value, a Marker, or an
-[explicitly empty MultiRef](References.md#empty-multirefs). Suppose `Equip`
-is the only candidate type that computes a Choice named `mode`.
+`present(hot)` checks whether the record stores `hot`. An ordinary value,
+a Marker, or an [explicitly empty MultiRef](References.md#empty-multirefs)
+counts as present.
+
+The general check below translates `present(mode)`. Suppose `Equip` is the
+only type that reaches the field check and computes a Choice named `mode`.
 
 ```sparql
 (
@@ -239,17 +242,16 @@ Both rows below contain `tag:mode ex:AutoMode`.
 | `Equip` | `autoMode` | False. `mode` is computed. |
 | A record whose type declares no Choice named `mode` | `mode: @example::AutoMode` | True. The record stores a Ref. |
 
-A computed Choice link does not count toward `present(mode)`. If `+Entity`
-contributes `*mode: Mode` but `Asset` declares `mode: Str?`, the concrete
-slot takes precedence. An Asset that stores `mode: "manual"` satisfies
-`present(mode)`.
+If `+Entity` contributes `*mode: Mode` but `Asset` declares `mode: Str?`,
+the concrete slot takes precedence. An Asset that stores `mode: "manual"`
+satisfies `present(mode)`.
 
 For another field, substitute its [shared tag](QueryTraversal.md#resolving-a-field-name)
-and list every candidate type that computes that Choice, including through
-inheritance or a global. If a concrete slot shadows a Choice global and stores
-the field, let records of that slot's owning types pass the Choice-owner check.
-If no candidate type computes the field, omit
-the `FILTER NOT EXISTS` line.
+and list the types that reach the field check and compute that Choice,
+including through inheritance or a global. If a concrete slot shadows a Choice
+global and stores the field, let records of that slot's owning types pass the
+Choice-owner check. If no such type computes the field, omit the
+`FILTER NOT EXISTS` line.
 
 `equal(label, value)` checks for a value on `tag:label` that equals the
 invariant under Xeto's [value-equality rules](#invariant-values).
@@ -280,13 +282,16 @@ a Result Selection requirement.
 
 The `via:"id"` path selects the starting record itself. Its SPARQL translation
 uses `BIND(?subject AS ?result)` rather than following a stored property.
-The result filter has two alternatives.
+The result filter uses two branches.
 
-- The record's declared type fits `Sweet`.
-- The record's declared type fits `Base`, and the record has `hot`.
+- Records of type `Sweet` qualify by type alone.
+- Records of type `Base` or `Both` qualify if they have `hot`.
 
 The `VALUES` lists below show the example types. Resolve the complete class
 lists using the [type-membership rules](#type-membership).
+
+`Base` and `Both` use `hot: Marker`, so this SELECT checks for `hot` with
+`xetoRdf:hasMarker`.
 
 ```sparql
 SELECT DISTINCT ?result WHERE {
@@ -298,25 +303,16 @@ SELECT DISTINCT ?result WHERE {
     # type_match(Sweet)
     EXISTS { ?result a ?type . VALUES ?type { ex:Sweet } }
     || (
-      # type_match(Base)
-      EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Sweet } }
-      && (  # present(hot)
-        EXISTS {
-          ?result tag:hot ?value .
-        }
-        || EXISTS {
-          ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:hot .
-        }
-      )
+      # Remaining types that fit Base
+      EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Both } }
+      && EXISTS { ?result xetoRdf:hasMarker tag:hot }
     )
   )
 }
 ```
 
-Because `hot` is a Marker, valid RDF stores it using `xetoRdf:hasMarker`. The
-ordinary-value check also selects records with an invalid value such as
-`hot: "oops"`, matching Xeto's presence check. Result Validation rejects the invalid
-value, as shown below.
+A stored `hot: "oops"` passes native presence matching. The instance mapping
+rejects that value for a Marker slot.
 
 **What `sweet` selects and what passes validation**
 
@@ -326,8 +322,8 @@ record with an `id` and the Trio fields shown.
 | Runtime fields | Selected by `sweet`? | Valid against Sweet? |
 | --- | --- | --- |
 | `spec: @example.fitting::Base`; `required`; `hot` | Yes | Yes |
+| `spec: @example.fitting::Both`; `required`; `other`; `hot` | Yes: Both fits Base and stores hot | Yes |
 | `spec: @example.fitting::Base`; `hot` | Yes | No: `required` is missing |
-| `spec: @example.fitting::Base`; `required`; `hot: "oops"` | Yes | No: `hot` is not a Marker |
 | `spec: @example.fitting::Base`; `required`; `hot`; `label: "different"` | Yes | Yes: the default does not require this value to equal `"default"` |
 | `spec: @example.fitting::Base`; `required` | No | No: `hot` is missing |
 | `spec: @example.fitting::Sweet`; `required` | Yes: its declared type matches | No: `hot` is missing |
@@ -349,8 +345,7 @@ the `VALUES ?type` list in `type_match(Sweet)`.
 VALUES ?type { ex:Sweet ex:MoreSweet }
 ```
 
-The anchor check's `VALUES ?anchor` list also includes `ex:MoreSweet` because
-`MoreSweet` is a subtype of `Base`.
+The first branch accepts `MoreSweet`, so omit it from the structural class list.
 
 ## Invariant Values
 
@@ -457,7 +452,7 @@ The two type checks use these abbreviated class lists.
 | Check | Class list |
 | --- | --- |
 | `type_match(NarrowSweet)` | `VALUES ?type { ex:NarrowSweet }` |
-| `type_match(Derived)` | `VALUES ?anchor { ex:Derived ex:NarrowSweet }` |
+| Structural candidates for `Derived` | `VALUES ?anchor { ex:Derived }` |
 
 A record declared as `Derived` with `hot` matches the structural branch.
 `bothRecord` fails the `Derived` check even if `hot` is present.

@@ -78,6 +78,11 @@ unsupported Query constructs.
 
 ## Instance Graph
 
+Use an instance graph that follows the [instance mapping](Mappings.md#instance-data)
+for the resolved namespace used to translate the Query. Any producer can
+supply that graph. The translator may rely on the mapping when it generates
+field checks.
+
 Use only the exported instance graph for Input Validation and Result
 Selection. Keep schema triples and triples derived from schema relationships
 out of the selection graph. Result Validation also uses
