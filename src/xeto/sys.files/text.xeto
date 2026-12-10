@@ -19,6 +19,9 @@ CssFile : TextFile <mimeType:"text/css", fileExts:"css">
 // Comma separated values text field
 CsvFile : TextFile <mimeType:"text/csv", fileExts:"csv">
 
+// Diff or patch text file in the unified format
+DiffFile : TextFile <mimeType:"text/x-diff", fileExts:"diff patch">
+
 // HTML text file
 HtmlFile : TextFile <mimeType:"text/html; charset=utf-8", fileExts:"html">
 
@@ -104,7 +107,7 @@ RustFile : TextFile <mimeType:"text/rust", fileExts:"rs">
 SvelteFile: TextFile <mimeType:"text/svelte", fileExts:"svelte">
 
 // TypeScript programming language file
-TypeScriptFile : TextFile <mimeType:"text/typescript", fileExts:"ts">
+TypeScriptFile : TextFile <mimeType:"text/typescript", fileExts:"ts tsx mts">
 
 // Xeto programming language file
 XetoFile : TextFile <mimeType:"text/xeto", fileExts:"xeto xetod">
