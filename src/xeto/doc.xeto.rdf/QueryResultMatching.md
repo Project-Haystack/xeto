@@ -213,22 +213,12 @@ test for each required marker and an `equal` test for each invariant the sugar
 declares or inherits from another sugar type. If the sugar has no required
 markers or invariants, the structural alternative checks only the anchor's type.
 
-Structural candidates are the types that can match the anchor and still need
-the field check. If the anchor check accepts `sys:Entity`, include every
-lookup record type the nominal branch does not already accept, including
-plain Dict types such as `Address`.
+`present(hot)` checks whether the record stores `hot`. An ordinary value,
+a Marker, or an [explicitly empty MultiRef](References.md#empty-multirefs)
+counts as present.
 
-If every candidate requires a Marker whenever the field is present, check
-only `xetoRdf:hasMarker`. Resolve inherited slots, globals,
-overrides, and active mixins. An optional Marker qualifies. An `Obj` slot,
-an undeclared field, or an unresolved declaration needs the general check.
-Use the same structural candidates to identify computed Choices in the general
-check. SHACL sugar fitting
-uses the active namespace, including when the field's shape comes from a dependency.
-
-The general `present(mode)` check accepts a stored value, a Marker, or an
-[explicitly empty MultiRef](References.md#empty-multirefs). Suppose `Equip`
-is the only candidate type that computes a Choice named `mode`.
+The general check below translates `present(mode)`. Suppose `Equip` is the
+only type that reaches the field check and computes a Choice named `mode`.
 
 ```sparql
 (
@@ -252,17 +242,16 @@ Both rows below contain `tag:mode ex:AutoMode`.
 | `Equip` | `autoMode` | False. `mode` is computed. |
 | A record whose type declares no Choice named `mode` | `mode: @example::AutoMode` | True. The record stores a Ref. |
 
-A computed Choice link does not count toward `present(mode)`. If `+Entity`
-contributes `*mode: Mode` but `Asset` declares `mode: Str?`, the concrete
-slot takes precedence. An Asset that stores `mode: "manual"` satisfies
-`present(mode)`.
+If `+Entity` contributes `*mode: Mode` but `Asset` declares `mode: Str?`,
+the concrete slot takes precedence. An Asset that stores `mode: "manual"`
+satisfies `present(mode)`.
 
 For another field, substitute its [shared tag](QueryTraversal.md#resolving-a-field-name)
-and list every candidate type that computes that Choice, including through
-inheritance or a global. If a concrete slot shadows a Choice global and stores
-the field, let records of that slot's owning types pass the Choice-owner check.
-If no candidate type computes the field, omit
-the `FILTER NOT EXISTS` line.
+and list the types that reach the field check and compute that Choice,
+including through inheritance or a global. If a concrete slot shadows a Choice
+global and stores the field, let records of that slot's owning types pass the
+Choice-owner check. If no such type computes the field, omit the
+`FILTER NOT EXISTS` line.
 
 `equal(label, value)` checks for a value on `tag:label` that equals the
 invariant under Xeto's [value-equality rules](#invariant-values).
@@ -293,13 +282,16 @@ a Result Selection requirement.
 
 The `via:"id"` path selects the starting record itself. Its SPARQL translation
 uses `BIND(?subject AS ?result)` rather than following a stored property.
-The result filter has two alternatives.
+The result filter uses two branches.
 
-- The record's declared type fits `Sweet`.
-- The record's declared type fits `Base`, and the record has `hot`.
+- Records of type `Sweet` qualify by type alone.
+- Records of type `Base` or `Both` qualify if they have `hot`.
 
 The `VALUES` lists below show the example types. Resolve the complete class
 lists using the [type-membership rules](#type-membership).
+
+`Base` and `Both` use `hot: Marker`, so this SELECT checks for `hot` with
+`xetoRdf:hasMarker`.
 
 ```sparql
 SELECT DISTINCT ?result WHERE {
@@ -311,7 +303,7 @@ SELECT DISTINCT ?result WHERE {
     # type_match(Sweet)
     EXISTS { ?result a ?type . VALUES ?type { ex:Sweet } }
     || (
-      # type_match(Base)
+      # Remaining types that fit Base
       EXISTS { ?result a ?anchor . VALUES ?anchor { ex:Base ex:Both } }
       && EXISTS { ?result xetoRdf:hasMarker tag:hot }
     )
@@ -319,8 +311,8 @@ SELECT DISTINCT ?result WHERE {
 }
 ```
 
-Here `Base` declares `*hot: Marker`. A stored `hot: "oops"` passes native
-presence matching but cannot be exported under that declaration.
+A stored `hot: "oops"` passes native presence matching. The instance mapping
+rejects that value for a Marker slot.
 
 **What `sweet` selects and what passes validation**
 

@@ -170,9 +170,8 @@ fits Hot = membership in a type that fits Hot
 
 The first alternative includes computed sugar matches such as
 `Owner.results.wanted`. The second checks the referenced record's anchor type
-and the presence of `hot`. Both alternatives belong to the reference's SHACL
-constraint; neither requires executing a Query. The following excerpt shows
-that constraint inside Holder's shape. Unrelated shape declarations are omitted:
+and the presence of `hot`. Both alternatives belong to Holder's SHACL shape
+for `targetRef`.
 
 ```turtle
 ex:Holder-fields a sh:NodeShape ;
@@ -187,16 +186,13 @@ ex:Holder-fields a sh:NodeShape ;
       [ sh:class ex:Hot ] # A declared Hot type establishes fitting.
       [ sh:class ex:Owner.results.wanted ] # This member type also fits Hot.
       [ sh:class ex:Target ; # Structural matching first requires Hot's anchor.
+        # Every target type in this branch uses Target's Marker declaration for hot.
         sh:property [ sh:path xetoRdf:hasMarker ; sh:hasValue tag:hot ]
       ]
     )
   ] .
 ```
 
-Every structural candidate here inherits `*hot: Marker`. The Marker-only check
-assumes the target records follow the instance mapping in the same resolved
-namespace used to generate the shape. If another candidate could store a
-different value, use the [general presence check](QueryResultMatching.md#sugar-matching).
 Invariant requirements instead compare the stored value with the required
 value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
 to reference fitting; the output here is a SHACL constraint, not a Query.
