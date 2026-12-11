@@ -77,7 +77,7 @@ Uri: Scalar <sealed>  ""
 Ref: Scalar <pattern: "[a-zA-Z\\d\\._~:-]*"> "x"
 
 // Reference or list of references.  The `of` meta defines target type.
-// The value may be either a single ref or a list of refs.
+// The value may be either a single ref or a non-empty list of refs.
 MultiRef: Obj
 
 // Version string formatted as decimal digits separated by a dot: `5.0.3`
