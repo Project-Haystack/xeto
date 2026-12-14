@@ -279,42 +279,32 @@ ex:employee1 a sys:Entity, ex:Employee ;
   tag:address ex:address1 .
 ```
 
-## Empty MultiRefs
+## MultiRef Cardinality
 
-When a declared MultiRef is present and empty, use `xetoRdf:emptyMultiRef`
-to identify the shared tag.
+A required MultiRef needs at least one link. An optional MultiRef may be omitted.
 
 ```xeto
+Person: Dict {}
 Group: Dict { members: MultiRef }
-@group1: Group { members: MultiRef {} }
+@ada: Person {}
+@group1: Group { members: MultiRef { @ada } }
 ```
 
 ```turtle
 ex:group1 a sys:Entity, ex:Group ;
   sys:spec ex:Group ;
-  xetoRdf:emptyMultiRef tag:members .
+  tag:members ex:ada .
+
+ex:Group-fields sh:property [
+  sh:path tag:members ;
+  sh:minCount 1 ;
+  sh:nodeKind sh:IRI ;
+  sh:class sys:Entity
+] .
 ```
 
-| Stored field | RDF on the group | Validation of required `members` |
-| --- | --- | --- |
-| `members: [@ada]` | `tag:members ex:ada` | Passes if `ex:ada` identifies a lookup record. |
-| `members: []` | `xetoRdf:emptyMultiRef tag:members` | Passes. The field is present. |
-| Field omitted | No triple for the field. | Fails. The field is required. |
-
-For an optional MultiRef, both empty and omitted values pass. A Query with
-`via:"members"` follows `tag:members`, so both yield zero targets.
-
-For `members: MultiRef`, the field shape checks presence on the group:
-
-```turtle
-ex:Group-fields sh:node [ sh:or (
-  [ sh:property [ sh:path tag:members ; sh:minCount 1 ] ]
-  [ sh:property [
-      sh:path xetoRdf:emptyMultiRef ;
-      sh:hasValue tag:members
-  ] ]
-) ] .
-```
-
-The ordinary Ref constraints still apply to every `tag:members` value.
+Xeto rejects `members: []` even for `MultiRef?`. If an exporter receives an
+empty MultiRef, it emits no link. SHACL sees an omitted field, so the required
+check fails and the optional check passes. A Query with `via:"members"`
+finds no targets.
 

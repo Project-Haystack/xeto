@@ -213,9 +213,7 @@ test for each required marker and an `equal` test for each invariant the sugar
 declares or inherits from another sugar type. If the sugar has no required
 markers or invariants, the structural alternative checks only the anchor's type.
 
-`present(hot)` checks whether the record stores `hot`. An ordinary value,
-a Marker, or an [explicitly empty MultiRef](References.md#empty-multirefs)
-counts as present.
+`present(hot)` checks for a stored value or Marker named `hot`.
 
 The general check below translates `present(mode)`. Suppose `Equip` is the
 only type that reaches the field check and computes a Choice named `mode`.
@@ -226,10 +224,7 @@ only type that reaches the field check and computes a Choice named `mode`.
     ?result tag:mode ?value .
     FILTER NOT EXISTS { ?result a ?type . VALUES ?type { ex:Equip } }
   }
-  || EXISTS {
-    # A Marker or empty MultiRef names the field.
-    ?result (xetoRdf:hasMarker|xetoRdf:emptyMultiRef) tag:mode .
-  }
+  || EXISTS { ?result xetoRdf:hasMarker tag:mode . }
 )
 ```
 

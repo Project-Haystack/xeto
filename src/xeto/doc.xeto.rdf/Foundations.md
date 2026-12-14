@@ -217,8 +217,7 @@ this specification:
 
 The `sys.rdf` library includes an optional
 [Turtle vocabulary](https://github.com/Project-Haystack/xeto/blob/master/src/xeto/sys.rdf/vocabulary.ttl)
-with definitions for `xetoRdf:hasMarker`, `xetoRdf:markerValue`, and
-`xetoRdf:emptyMultiRef`.
+with definitions for `xetoRdf:hasMarker` and `xetoRdf:markerValue`.
 
 The class for lookup records, `sys:Entity`, comes from the selected version
 of the Xeto `sys` library. See [Instance Data](Mappings.md#instance-data).

@@ -9,7 +9,3 @@ xetoRdf:hasMarker a rdf:Property ;
 xetoRdf:markerValue a rdfs:Resource ;
     rdfs:label "Marker value"@en ;
     rdfs:comment "Represents the Xeto Marker value M when it occurs as a list item."@en .
-
-xetoRdf:emptyMultiRef a rdf:Property ;
-    rdfs:label "Empty MultiRef"@en ;
-    rdfs:comment "Links a record to the property for a declared MultiRef field that is present and contains no Refs."@en .

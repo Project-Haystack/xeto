@@ -112,7 +112,7 @@ Ordinary Xeto slots use these cardinalities:
 | --- | --- |
 | required, single-valued | `sh:minCount 1`; `sh:maxCount 1` |
 | `maybe`, single-valued | no minimum; `sh:maxCount 1` |
-| required `MultiRef` | At least one link or an [explicitly empty field](References.md#empty-multirefs). No maximum. |
+| required `MultiRef` | [At least one link](References.md#multiref-cardinality). No maximum. |
 | `maybe MultiRef` | no minimum or maximum |
 
 The type and value constraints still apply when a `maybe` slot is present.
