@@ -79,7 +79,7 @@ supplied only in the input records.
 
 ## Query Body Member Types
 
-A record declared as a [Query body member](QueryBodyValidation.md) can satisfy
+A record declared as a [Query body member](QuerySlots.md#vocabulary) can satisfy
 a typed reference through inheritance. For example:
 
 ```xeto
@@ -113,7 +113,6 @@ sh:class ex:Target
 
 An unchanged inherited member retains the declaring member's identity. An
 override has its own member identity and exports its effective nominal base.
-See [Checking Xeto Query Constraints](QueryBodyValidation.md) for match counts.
 
 ## Sugar Reference Targets
 
@@ -193,13 +192,26 @@ ex:Holder-fields a sh:NodeShape ;
   ] .
 ```
 
-Invariant requirements instead compare the stored value with the required
-value. The [invariant comparison rules](QueryResultMatching.md#sugar-matching) also apply
-to reference fitting; the output here is a SHACL constraint, not a Query.
+Use the Marker check alone only when every possible structural match has a
+known Marker declaration for the field. This assumes the target records follow
+the instance mapping in the same resolved namespace as the shape. Include
+inherited slots, globals, overrides and active mixins. Skip types already
+accepted by the first alternative. If the anchor accepts `sys:Entity`, even
+a named plain Dict can reach the field check.
 
-Apply these fitting rules to every `MultiRef` target and to reusable result
-constraints. Keep fitting predicates local to the reference shape; do not add
-computed subclass relationships or apply the target's full validation shape.
+For an undeclared, `Obj` or unresolved field, check both `xetoRdf:hasMarker`
+and stored values under the shared tag. A computed Choice link does not
+count. If a concrete slot shadows a Choice global, its stored value counts.
+
+Check all required markers and invariants along the sugar's base chain.
+For example, a `1kW` invariant requires the same magnitude and unit on one
+value node. Neither `1000W` nor unitless `1` fits. Use the
+[Xeto unit name](UnitsAndQuantities.md#shacl-validation) when units share a
+QUDT IRI. An enum invariant for `Color "red"` also matches the string
+`"red"` during fitting. Only the typed enum passes Color field validation.
+
+Apply the same fitting rules to each `MultiRef` target and to reusable field
+shapes. Keep the checks local to the reference shape.
 
 # Instance Data
 
@@ -305,6 +317,5 @@ ex:Group-fields sh:property [
 
 Xeto rejects `members: []` even for `MultiRef?`. If an exporter receives an
 empty MultiRef, it emits no link. SHACL sees an omitted field, so the required
-check fails and the optional check passes. A Query with `via:"members"`
-finds no targets.
+check fails and the optional check passes.
 

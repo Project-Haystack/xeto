@@ -5,8 +5,8 @@ title:      RDF
 # Overview
 
 Xeto maps specs and instances to RDF for interoperability with RDF-based systems.
-The mapping uses RDFS for type relationships, SHACL for validation, and SPARQL
-for executable Queries.
+The mapping uses RDFS for type relationships, SHACL for validation, and shared
+field names for querying the exported graph.
 
 This chapter introduces the main transformations. The detailed specification
 lives in [doc.xeto.rdf::Overview].
@@ -58,8 +58,8 @@ ex:ada a sys:Entity, ex:Person ;
 
 Each RDF statement has a subject, a property, and a value. For example,
 `ex:ada tag:name "Ada"` says that Ada's name is the string "Ada".
-`tag:name` lets a Query read the stored field by name on any record. Here
-`tag:` abbreviates `http://xeto.dev/rdf/tag#`.
+`tag:name` lets a SPARQL query read the stored field by name on any record.
+Here `tag:` abbreviates `http://xeto.dev/rdf/tag#`.
 The Turtle shorthand `a` means `rdf:type`: Ada is a Person and an identified
 record. The instance ID becomes the subject IRI, `ex:ada`.
 
@@ -73,7 +73,6 @@ name: "Ada"
 ```
 
 The Ref `@example::Person` becomes the link `ex:ada sys:spec ex:Person`.
-A Query following `spec` uses that stored ID for record lookup.
 See [The spec Field](doc.xeto.rdf::Mappings#the-spec-field).
 
 # Constraints Become SHACL Shapes
@@ -108,7 +107,7 @@ export puts all three in one Turtle file. See
 [RDF Graphs](doc.xeto.rdf::Foundations#rdf-graphs) for how consumers use them,
 and [Mapping Rules](doc.xeto.rdf::index) for each Xeto construct's constraints.
 
-# Queries Become SPARQL
+# Query Slots
 
 Using Person and Ada above, a directory can refer to Ada and declare a Query
 that follows the reference:
@@ -121,32 +120,11 @@ Directory: Dict {
 @directory1: Directory { personRef: @ada }
 ```
 
-Starting `Directory.people` at `directory1` returns `ada`. The stored link is
-`ex:directory1 tag:personRef ex:ada`. The corresponding SELECT is:
-
-```sparql
-SELECT DISTINCT ?result WHERE {
-  VALUES ?subject { ex:directory1 }
-  ?subject tag:personRef ?result .
-  ?result a sys:Entity .
-  FILTER(isIRI(?result))
-  FILTER EXISTS {
-    ?result a ?type . VALUES ?type { ex:Person }
-  }
-}
-```
-
-The SELECT follows `tag:personRef` and returns `ex:ada`.
-
-Execution checks the starting record and followed references before running
-selection. When result validation is requested, SHACL then checks the returned
-records. A record that fails result validation remains in the results, with its
-validation failure reported alongside it.
-
-See [Query Execution](doc.xeto.rdf::QueryExecution) for the complete workflow,
-including input shapes, inverse paths, repeated traversal, and Result Validation.
-For match counts, see
-[Checking Xeto Query Constraints](doc.xeto.rdf::QueryBodyValidation).
+The vocabulary declares `ex:Directory.people` as an RDF property. The
+instance graph contains the stored link `ex:directory1 tag:personRef ex:ada`.
+The exporter adds no computed `people` link or SHACL constraint for it.
+To follow stored links by hand, see the
+[SPARQL Querying Guide](doc.xeto.rdf::Sparql#follow-equipment-links).
 
 # Detailed Specification
 
@@ -155,5 +133,6 @@ For match counts, see
 - [Metadata](doc.xeto.rdf::Metadata): metadata and links to external vocabularies.
 - [Mappings](doc.xeto.rdf::index): rules and examples for individual Xeto constructs,
   including units and quantities mapped to QUDT.
-- [Queries](doc.xeto.rdf::QueryExecution): executable Query translation and validation.
+- [Query Slot Mapping](doc.xeto.rdf::QuerySlots): computed slots and their members.
+- [SPARQL Querying Guide](doc.xeto.rdf::Sparql): query the exported graph by hand.
 - [Deferred Mappings](doc.xeto.rdf::Deferred): forms without a supported mapping.

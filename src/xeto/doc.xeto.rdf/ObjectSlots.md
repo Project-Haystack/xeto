@@ -290,5 +290,4 @@ city: "There"
 
 Reading the inline address yields `"Here"`. Following `targetRef` yields the
 lookup record with city `"There"`. Removing the second record leaves the inline
-address intact. The Query path `via:"targetRef"` then returns no record, and
-field validation reports a dangling Ref.
+address intact. Field validation then reports a dangling Ref.

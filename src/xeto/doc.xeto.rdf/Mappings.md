@@ -225,8 +225,8 @@ ex:SpecialAddress-fields a sh:NodeShape ;
   ] .
 ```
 
-For every spec with field constraints, append `-fields` to the spec's IRI
-to name its field shape. The class shape or containing slot chooses the
+For field shapes included in a library export, append `-fields` to the
+spec's IRI. The class shape or containing slot chooses the
 value to check. The field shape supplies only the checks, applied with
 `sh:node`. See
 [Nested Object Slots](ObjectSlots.md#nested-object-slots) for the RDF
@@ -325,8 +325,8 @@ inherited, overridden, and undeclared fields.
 ex:equip1 tag:siteRef ex:site1 .
 ```
 
-Xeto Queries follow fields by name, so `via:"siteRef"` follows `tag:siteRef`
-across record types. See the [worked traversal example](QueryTraversal.md#worked-example).
+The same `tag:siteRef` predicate links records of different types to their sites.
+See [Follow equipment links](Sparql.md#follow-equipment-links).
 The vocabulary names the slot `ex:Equip.siteRef`, and Equip's shape applies that
 slot's constraints to `tag:siteRef`.
 
@@ -389,9 +389,7 @@ id: @example::equip1
 spec: @example::Equip
 ```
 
-Export the Ref in `spec` as a `sys:spec` link so a Query with `via:"spec"`
-can follow it. In the example below, `sys:spec` points from `equip1` to
-`ex:Equip`.
+Export the Ref in `spec` as a `sys:spec` link to the declared type.
 
 ```turtle
 ex:equip1 a sys:Entity, ex:Equip ;
@@ -404,10 +402,7 @@ requirement without referring to the parent: the requirement asks for a type
 reference, not a reference to one particular type. Additional type memberships
 must not create additional `sys:spec` values.
 
-Following `sys:spec` looks for a runtime record with the referenced ID; the
-schema definition alone is not a Query result. See
-[Spec-Reference Traversal](QueryTraversal.md#spec-reference-traversal) for the selection rules
-and examples.
+A schema definition alone does not supply a lookup record.
 
 Trio can also represent records without a `spec` field. If a record has no
 stored `spec` field, the exporter must not add `sys:spec`, even when it assigns
