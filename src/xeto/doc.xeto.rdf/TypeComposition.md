@@ -198,8 +198,8 @@ The `sh:in` list includes Contact and types that inherit from it, such as
 `LocatedContact: Contact & Located`. It excludes the union alternatives Email
 and Phone.
 
-**Query Result Validation with `of:Contact`** checks Contact's `label`
-requirement on every selected record. It omits the `sys:spec` condition.
+**Explicit validation against Contact** checks the `label` requirement
+and omits the `sys:spec` condition.
 
 # Globals and Covariant Overrides
 
@@ -322,9 +322,9 @@ independent library declares these types:
 | `Valve: Entity {}` | Passes | Passes the global's string check | Fails |
 | `Switch: Entity { serial: Bool? }` | Passes | Fails | Passes the slot's Bool check |
 
-[Query Result Validation](QueryResultValidation.md) uses the Query's `of`
-type. A `Switch` with `serial: true` passes validation as `Switch` but fails
-Result Validation for `of:Entity`, where `serial` must be a string.
+Explicit validation uses the requested type. A Switch with `serial: true`
+passes validation against Switch but fails against Entity, where `serial`
+must be a string.
 
 `base.people` defines:
 

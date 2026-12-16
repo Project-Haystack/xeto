@@ -221,8 +221,9 @@ Every value, including each value of a multi-choice slot, must appear in the
 Native Xeto accepts `air co2` in a single gas Choice. RDF validation rejects
 that pair. See [Air with Another Gas in a Single Choice](Deferred.md#air-with-another-gas-in-a-single-choice).
 
-[Query Result Validation](QueryResultValidation.md#validating-sugar-results)
-checks which members the returned record's stored fields select for the requested type.
+For explicit validation against a requested type, compute its Choices from
+the record's stored fields. If the requested type requires `mode: Mode`,
+a stored Ref `mode: @example::AutoMode` alone cannot select `AutoMode`.
 
 ## Instance Data
 

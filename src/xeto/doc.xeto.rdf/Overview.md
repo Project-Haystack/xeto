@@ -14,10 +14,9 @@ statements from all three profiles, or an exporter may write each profile to a
 separate file. The profiles do not need to be separated into named graphs
 inside an RDF dataset.
 
-This specification also defines how to execute Xeto Queries over exported RDF
-using SPARQL, with SHACL checks for query inputs and returned records. See
-[Query Execution](QueryExecution.md). Query execution is
-specified separately from the three export profiles.
+The profiles describe [Query slots](QuerySlots.md). They do not translate
+or run Xeto Queries. The [SPARQL Querying Guide](Sparql.md) shows how to
+query the exported graph directly.
 
 **Profile applicability.** Each construct in the mapping chapters includes only
 the profile subsections that apply to it. If a construct has no `Vocabulary`,
@@ -41,12 +40,11 @@ fit Person.
 Explicit validation against Person checks its field requirements without adding
 a separate nominal type-membership check.
 
-In this specification, ordinary validation uses the record's declared spec.
-Optional Query Result Validation uses the Query's `of` spec after selection has
-established fitting, including structural sugar matching. In both workflows,
-SHACL checks the applicable field requirements. A record that matches during
-Result Selection can still have missing or invalid fields. Field validation
-is a separate step. See
+For explicit validation, load only the requested spec's
+[reusable field shape](Mappings.md#reusable-field-shapes) and any shapes it
+references. Add a shape with `sh:targetNode` to select the records and
+`sh:node` to apply the field shape. Keep the full instance graph and supporting
+vocabulary available so the validator can follow references. See
 [Type Matching and Field Validation](Mappings.md#type-matching-and-field-validation).
 
 # Conformance

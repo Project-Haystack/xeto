@@ -2,21 +2,12 @@
 title:      Query Slot Mapping
 -->
 
-A Xeto `Query` is computed navigation, not a stored required field. It selects
-records by following references from a starting record. This chapter calls a
-SPARQL query that performs that selection over exported RDF data a
-**SPARQL selection query**. The term Query refers to the Xeto definition;
-SPARQL selection query refers to its SPARQL translation.
-
-Query traversal follows the [links in the instance graph](References.md#reference-values).
+A Xeto `Query` declares how to find related records. The RDF mapping
+describes the slot without translating or running the Query.
 
 # Vocabulary
 
-Export each Query slot as an RDF property in the vocabulary. A computed Query
-adds no property shape to ordinary field validation, whether its body is empty
-or declares named requirements.
-
-## Supported Query Paths
+Declare the Query slot as an RDF property and each named body member as a class.
 
 ```xeto
 Equip : Dict {
@@ -43,23 +34,31 @@ ex:Point.equips.primary a rdfs:Class ; rdfs:subClassOf ex:Equip .
 ex:Point.equipRef a rdf:Property ; rdfs:label "equipRef"@en .
 ```
 
-The ordinary Point shape checks the required stored `equipRef`. To check the
-`primary` requirement of `Point.equips` for a particular Point, run
-[Query-body validation](QueryBodyValidation.md). Zero matches fail that check,
-one passes, and two fail.
+# SHACL Validation
 
-[Query execution](QueryExecution.md) compiles the traversal and its input checks
-from the Xeto definition in the resolved namespace.
+The Point shape checks the required `equipRef`. It adds no property shape
+for `equips` and does not count matches for `primary`. A record typed as
+`Point.equips.primary` retains its [member type](References.md#query-body-member-types)
+and the field requirements it inherits from Equip.
+
+# Instance Data
+
+Write the stored Ref. Do not add links for the computed Query results.
+
+```turtle
+ex:point1 tag:equipRef ex:equip1 .
+```
+
+See [Follow equipment links](Sparql.md#follow-equipment-links) for forward
+and inverse paths over those triples.
+
+# Path Metadata
 
 Schema export accepts an unqualified slot name, `Spec.slot`, or
 `lib::Spec.slot` for `via`, optionally followed by `+` or `*`. An `inverse`
 reference uses the same name forms without a suffix. Empty paths, malformed
 names, repeated suffixes, and a Query declaring both `via` and `inverse` are
 export errors.
-
-Query execution accepts a single field name for `via`, optionally followed by
-`+`. For example, `via:"next"` follows one link and `via:"next+"` follows one
-or more. A qualified name or a `*` suffix is rejected at execution.
 
 ## Rejected Query Metadata
 
@@ -104,8 +103,7 @@ The exporter reports an invalid Query path for
 
 During schema export, resolve an inverse name relative to the library that
 declares the Query. The name can identify a Query with a `via` path or name
-a field directly. [Executable inverse traversal](QueryTraversal.md#inverse-traversal)
-requires a fully qualified Query reference.
+a field directly.
 
 ```xeto
 Equip : Dict {
@@ -161,5 +159,4 @@ The `app.equips` library contributes the following slots.
 The vocabulary includes `app:Equip.pointsVia`, `app:Equip.pointsViaBase`,
 and `app:Equip.pointsInverse`. The stored `pointRef` and `equipRef`
 contributions add ordinary field constraints. Schema export accepts both
-`via` declarations. To run `pointsViaBase`, use `via:"basePointRef"`, which
-follows `tag:basePointRef`.
+`via` declarations.

@@ -16,15 +16,9 @@
 - [Units and Quantities](UnitsAndQuantities.md): QUDT correspondence and value mappings
 - [Type Composition](TypeComposition.md): intersections, unions, globals, sealed specs, and mixins
 
-# Queries
+# Guide
 
-- [Query Execution](QueryExecution.md): execution stages and an end-to-end example
-- [Query Input Validation](QueryInputValidation.md): starting-record and reference checks
-- [Query Result Selection](QueryResultSelection.md): assembling the SPARQL SELECT
-- [Query Traversal](QueryTraversal.md): translating Query paths
-- [Query Result Matching](QueryResultMatching.md): matching reached records against `of`
-- [Query Result Validation](QueryResultValidation.md): selected-record constraints and validation graphs
-- [Checking Xeto Query Constraints](QueryBodyValidation.md) · Count matching records for each named constraint.
+- [SPARQL Querying Guide](Sparql.md): find points, follow links and check records
 
 # Scope Limits
 
