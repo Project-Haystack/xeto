@@ -313,7 +313,7 @@ QUDT quantity kinds, of which there may be several. For example, Xeto's
 `energy` category maps to `quantitykind:Energy`, `quantitykind:MomentOfForce`, and `quantitykind:Torque`.
 These links do not assert equivalence: the link to `quantitykind:Torque` does
 not mean that every instance with quantity `energy` measures torque. A quantity without
-a QUDT match, such as `powerByVolumetricFlow`, has its own resource and label,
+a QUDT match, such as `powerPerVolumetricFlow`, has its own resource and label,
 but no QUDT links.
 
 All standalone `UnitQuantity` slots reference a shared

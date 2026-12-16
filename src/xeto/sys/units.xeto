@@ -1,7 +1,7 @@
 //
 // Copyright (c) 2011-2026, Project-Haystack
 // Licensed under the Academic Free License version 3.0
-// Auto-generated 08-Dec-2026
+// Auto-generated 16-Dec-2026
 //
 
 // Unit symbols for standardized database
@@ -278,22 +278,22 @@ Unit: Enum {
   kilovolt_ampere_reactive_hour <key:"kVARh", quantity:"reactiveEnergy">
   megavolt_ampere_reactive_hour <key:"MVARh", quantity:"reactiveEnergy">
 
-  joules_per_square_meter <key:"J/m²", quantity:"energyByArea">
-  watt_hours_per_square_meter <key:"Wh/m²", quantity:"energyByArea">
-  watt_hours_per_square_foot <key:"Wh/ft²", quantity:"energyByArea">
-  kilowatt_hours_per_square_meter <key:"kWh/m²", quantity:"energyByArea">
-  kilowatt_hours_per_square_foot <key:"kWh/ft²", quantity:"energyByArea">
-  megawatt_hours_per_square_meter <key:"MWh/m²", quantity:"energyByArea">
-  megawatt_hours_per_square_foot <key:"MWh/ft²", quantity:"energyByArea">
-  megajoules_per_square_meter <key:"MJ/m²", quantity:"energyByArea">
-  megajoules_per_square_foot <key:"MJ/ft²", quantity:"energyByArea">
-  btu_per_square_foot <key:"BTU/ft²", quantity:"energyByArea">
-  kilobtu_per_square_foot <key:"kBTU/ft²", quantity:"energyByArea">
-  megabtu_per_square_foot <key:"MBTU/ft²", quantity:"energyByArea">
+  joules_per_square_meter <key:"J/m²", quantity:"energyPerArea">
+  watt_hours_per_square_meter <key:"Wh/m²", quantity:"energyPerArea">
+  watt_hours_per_square_foot <key:"Wh/ft²", quantity:"energyPerArea">
+  kilowatt_hours_per_square_meter <key:"kWh/m²", quantity:"energyPerArea">
+  kilowatt_hours_per_square_foot <key:"kWh/ft²", quantity:"energyPerArea">
+  megawatt_hours_per_square_meter <key:"MWh/m²", quantity:"energyPerArea">
+  megawatt_hours_per_square_foot <key:"MWh/ft²", quantity:"energyPerArea">
+  megajoules_per_square_meter <key:"MJ/m²", quantity:"energyPerArea">
+  megajoules_per_square_foot <key:"MJ/ft²", quantity:"energyPerArea">
+  btu_per_square_foot <key:"BTU/ft²", quantity:"energyPerArea">
+  kilobtu_per_square_foot <key:"kBTU/ft²", quantity:"energyPerArea">
+  megabtu_per_square_foot <key:"MBTU/ft²", quantity:"energyPerArea">
 
-  joules_per_cubic_meter <key:"J/m³", quantity:"energyByVolume">
-  gigajoules_per_cubic_meter <key:"GJ/m³", quantity:"energyByVolume">
-  kilowatt_hours_per_cubic_meter <key:"kWh/m³", quantity:"energyByVolume">
+  joules_per_cubic_meter <key:"J/m³", quantity:"energyPerVolume">
+  gigajoules_per_cubic_meter <key:"GJ/m³", quantity:"energyPerVolume">
+  kilowatt_hours_per_cubic_meter <key:"kWh/m³", quantity:"energyPerVolume">
 
   joules_per_gram <key:"J/g", quantity:"specificEnthalpy">
   joules_per_kilogram <key:"J/kg", quantity:"specificEnthalpy">
@@ -341,9 +341,6 @@ Unit: Enum {
   phot <key:"phot", quantity:"illuminance">
 
   henry <key:"H", quantity:"inductance">
-
-  watts_per_square_meter_irradiance <key:"W/m²_irr", quantity:"irradiance">
-  watts_per_square_foot_irradiance <key:"W/ft²_irr", quantity:"irradiance">
 
   meter <key:"m", quantity:"length">
   micrometer <key:"µm", quantity:"length">
@@ -407,16 +404,16 @@ Unit: Enum {
   megajoules_per_hour <key:"MJ/h", quantity:"power">
   gigajoules_per_hour <key:"GJ/h", quantity:"power">
 
-  watts_per_square_meter <key:"W/m²", quantity:"powerByArea">
-  watts_per_square_foot <key:"W/ft²", quantity:"powerByArea">
-  kilowatts_per_square_meter <key:"kW/m²", quantity:"powerByArea">
-  kilowatts_per_square_foot <key:"kW/ft²", quantity:"powerByArea">
-  kilobtus_per_hour_per_square_foot <key:"kBTU/h/ft²", quantity:"powerByArea">
+  watts_per_square_meter <key:"W/m²", quantity:"powerPerArea">
+  watts_per_square_foot <key:"W/ft²", quantity:"powerPerArea">
+  kilowatts_per_square_meter <key:"kW/m²", quantity:"powerPerArea">
+  kilowatts_per_square_foot <key:"kW/ft²", quantity:"powerPerArea">
+  kilobtus_per_hour_per_square_foot <key:"kBTU/h/ft²", quantity:"powerPerArea">
 
-  watts_per_cubic_meters_per_second <key:"W/m³/s", quantity:"powerByVolumetricFlow">
-  watts_per_cubic_feet_per_minute <key:"W/cfm", quantity:"powerByVolumetricFlow">
-  kilowatts_per_kilocubic_feet_per_minute <key:"kW/kcfm", quantity:"powerByVolumetricFlow">
-  kilowatts_per_gallons_per_minute <key:"kW/gal/min", quantity:"powerByVolumetricFlow">
+  watts_per_cubic_meters_per_second <key:"W/m³/s", quantity:"powerPerVolumetricFlow">
+  watts_per_cubic_feet_per_minute <key:"W/cfm", quantity:"powerPerVolumetricFlow">
+  kilowatts_per_kilocubic_feet_per_minute <key:"kW/kcfm", quantity:"powerPerVolumetricFlow">
+  kilowatts_per_gallons_per_minute <key:"kW/gal/min", quantity:"powerPerVolumetricFlow">
 
   volt_ampere <key:"VA", quantity:"apparentPower">
   kilovolt_ampere <key:"kVA", quantity:"apparentPower">
@@ -552,8 +549,8 @@ UnitQuantity: Enum {
   energy
   apparentEnergy
   reactiveEnergy
-  energyByArea
-  energyByVolume
+  energyPerArea
+  energyPerVolume
   specificEnthalpy
   entropy
   force
@@ -562,7 +559,6 @@ UnitQuantity: Enum {
   heatingRate
   illuminance
   inductance
-  irradiance
   length
   luminance
   luminousFlux
@@ -574,8 +570,8 @@ UnitQuantity: Enum {
   massFlow
   momentum
   power
-  powerByArea
-  powerByVolumetricFlow
+  powerPerArea
+  powerPerVolumetricFlow
   apparentPower
   reactivePower
   pressure
