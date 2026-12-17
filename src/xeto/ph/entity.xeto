@@ -1572,8 +1572,8 @@ PhEntity: Entity <abstract> {
   // or a harmonic.
   *waveform: Marker
 
-  // Associated with atmospheric air or phenomenon.
-  // See [ph.doc::Weather] chapter.
+  // Point is an observation from a weather station.
+  // See [ph.doc::Weather#points] chapter.
   *weather: Marker
 
   // Enumeration of weather conditions

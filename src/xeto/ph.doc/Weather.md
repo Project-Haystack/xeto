@@ -42,6 +42,10 @@ All weather observation points must define the following tags:
   - [ph::PhEntity.weatherStationRef]: parent weather station associated with the point
   - [ph::PhEntity.sensor]: all observation points are considered sensor points
 
+The [ph::PhEntity.weather] marker identifies where a reading comes from, not
+what it measures.  A weather point's [ph::Point.pointSubject] is the phenomenon
+it measures, such as [ph::Air], [ph::Wind], or [ph::Solar].
+
 Additionally the standard point tags must be defined including [ph::PhEntity.point],
 [ph::PhEntity.kind], [ph::PhEntity.unit], and [ph::PhEntity.enum].
 
