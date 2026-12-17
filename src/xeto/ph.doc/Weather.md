@@ -63,7 +63,7 @@ for a given station:
   - [ph::PhEntity.cloudage]: cloudiness as percentage
   - [ph::PhEntity.daytime]: boolean point that is true between sunrise and sunset
   - [ph::PhEntity.precipitation]: fallen atmospheric water vapor in mm or in
-  - [solar irradiance](ph::SolarIrradiance): energy received from sun in W/m²
+  - [solar irradiance](ph::SolarIrradiance): power received from sun per unit area
   - [ph::PhEntity.weatherCond]: enumeration for clear, cloudy, rain, snow, etc
   - [wind speed](ph::WindSpeed): wind speed in km/h or mph
   - [wind direction](ph::WindDirection): direction that wind originates in degrees

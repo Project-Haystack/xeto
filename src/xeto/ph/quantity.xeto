@@ -156,10 +156,10 @@ Humidity: Quantity { humidity }
 // Also see [ies.org](https://www.ies.org/definitions/illuminance/)
 Illuminance: Quantity { illuminance }
 
-// Energy received at a surface by area
+// Power received at a surface per unit area
 Irradiance: Quantity { irradiance }
 
-// Energy received on surface of the earth from the sun
+// Power received on surface of the earth from the sun, per unit area
 SolarIrradiance: Irradiance { solar }
 
 // Range from 0% to 100%.  When paired with a fluid this implies a fill
