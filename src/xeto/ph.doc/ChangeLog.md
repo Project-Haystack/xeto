@@ -11,6 +11,7 @@ license:    Licensed under the Academic Free License version 3.0
 - Convert documentation to markdown
 - Timezone database update to 2025c
 - Remove op and filetype instances
+- Remove Weather from Phenomenon; weather points use the phenomenon they measure
 
 **Version 4.0.0 (7 Jul 2024)**
 - Final 4.0 defs based release

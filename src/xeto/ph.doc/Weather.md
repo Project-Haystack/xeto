@@ -42,6 +42,10 @@ All weather observation points must define the following tags:
   - [ph::PhEntity.weatherStationRef]: parent weather station associated with the point
   - [ph::PhEntity.sensor]: all observation points are considered sensor points
 
+The [ph::PhEntity.weather] marker identifies where a reading comes from, not
+what it measures.  A weather point's [ph::Point.pointSubject] is the phenomenon
+it measures, such as [ph::Air], [ph::Wind], or [ph::Solar].
+
 Additionally the standard point tags must be defined including [ph::PhEntity.point],
 [ph::PhEntity.kind], [ph::PhEntity.unit], and [ph::PhEntity.enum].
 
@@ -59,7 +63,7 @@ for a given station:
   - [ph::PhEntity.cloudage]: cloudiness as percentage
   - [ph::PhEntity.daytime]: boolean point that is true between sunrise and sunset
   - [ph::PhEntity.precipitation]: fallen atmospheric water vapor in mm or in
-  - [solar irradiance](ph::SolarIrradiance): energy received from sun in W/m²
+  - [solar irradiance](ph::SolarIrradiance): power received from sun per unit area
   - [ph::PhEntity.weatherCond]: enumeration for clear, cloudy, rain, snow, etc
   - [wind speed](ph::WindSpeed): wind speed in km/h or mph
   - [wind direction](ph::WindDirection): direction that wind originates in degrees

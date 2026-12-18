@@ -4,7 +4,10 @@
 // Auto-generated 27-Jun-2024
 //
 
-// Aspect of scientific interest with measurable quantities
+// Physical substance, form of energy, or flow that a point measures
+// or controls, such as air, water, or electricity.  Together with the
+// point's [ph::Quantity], it says exactly what is measured, for example
+// air temp, water flow, or elec power.
 Phenomenon: Choice
 
 // Associated with electricity or with electrical force, power, or energy.
@@ -165,10 +168,6 @@ Pm10: Solid { pm10 }
 
 // Particulate matter 2.5; atmospheric pollutant of fine particles with an aerodynamic diameter of 2.5 micrometers or less
 Pm25: Solid { pm25 }
-
-// Associated with atmospheric air or phenomenon.
-// See [ph.doc::Weather] chapter.
-Weather: Phenomenon { weather }
 
 // Flow of air on surface of the Earth
 Wind: Phenomenon { wind }
