@@ -25,11 +25,11 @@ like this:
 ```
 
 You can add metadata to the Person slots as follows (note you
-do not repeat the slot type):
+do not use a colon or repeat the slot type):
 
 ```xeto
 +Person {
-  age: <icon:"calendar">
+  age <icon:"calendar">
 }
 ```
 
@@ -46,7 +46,7 @@ new slots:
 
 ```xeto
 +Person <icon:"user"> {
-  age: <icon:"calendar">
+  age <icon:"calendar">
   orgRef: Ref <of:Org>
 }
 ```
