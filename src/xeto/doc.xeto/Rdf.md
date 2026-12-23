@@ -30,6 +30,7 @@ ex:Person a sys:Class, rdfs:Class ;
   rdfs:label "Person"@en .
 
 ex:Person.name a rdf:Property ;
+  rdfs:subPropertyOf tag:name ;
   rdfs:label "name"@en .
 ```
 
@@ -52,13 +53,14 @@ The same `@ada` instance becomes:
 
 ```turtle
 ex:ada a sys:Entity, ex:Person ;
-  tag:name "Ada" ;
+  ex:Person.name "Ada" ;
   sys:spec ex:Person .
 ```
 
 Each RDF statement has a subject, a property, and a value. For example,
-`ex:ada tag:name "Ada"` says that Ada's name is the string "Ada".
-`tag:name` lets a SPARQL query read the stored field by name on any record.
+`ex:ada ex:Person.name "Ada"` says that Ada's name is the string "Ada".
+With [property inference](doc.xeto.rdf::Overview#property-inference),
+`tag:name` lets a SPARQL query read the field by name on any record.
 Here `tag:` abbreviates `http://xeto.dev/rdf/tag#`.
 The Turtle shorthand `a` means `rdf:type`: Ada is a Person and an identified
 record. The instance ID becomes the subject IRI, `ex:ada`.
@@ -91,7 +93,7 @@ ex:Person a sh:NodeShape ;
 
 ex:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:name ;
+    sh:path ex:Person.name ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -121,7 +123,7 @@ Directory: Dict {
 ```
 
 The vocabulary declares `ex:Directory.people` as an RDF property. The
-instance graph contains the stored link `ex:directory1 tag:personRef ex:ada`.
+instance graph contains the stored link `ex:directory1 ex:Directory.personRef ex:ada`.
 The exporter adds no computed `people` link or SHACL constraint for it.
 To follow stored links by hand, see the
 [SPARQL Querying Guide](doc.xeto.rdf::Sparql#follow-equipment-links).

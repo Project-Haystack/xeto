@@ -52,8 +52,11 @@ choice, or list. A marker uses `xetoRdf:hasMarker`. The vocabulary declares
 computed Query slots as RDF properties. Ordinary field validation adds no
 shape for them. See [Query Slot Mapping](QuerySlots.md#vocabulary).
 
-The vocabulary gives each value-bearing slot its own property IRI, such as
-`ex:Equip.siteRef`. The instance uses `tag:siteRef` for the stored value.
+Give each value-bearing slot a qualified property IRI. Link it with
+`rdfs:subPropertyOf` to the [slot it overrides](TypeComposition.md#globals-and-covariant-overrides).
+If a slot overrides no other slot and stores its values under the qualified
+property, link that property directly to the shared tag for its name.
+The `id` and `spec` fields follow their own [instance mappings](#instance-data).
 
 ```xeto
 Site : Dict {
@@ -80,22 +83,45 @@ ex:Equip a sys:Class, rdfs:Class ;
   rdfs:label "Equip"@en .
 
 ex:Equip.dis a rdf:Property ;
+  rdfs:subPropertyOf tag:dis ;
   rdfs:label "dis"@en ;
   rdfs:comment "Display name"@en .
 
 ex:Equip.siteRef a rdf:Property ;
+  rdfs:subPropertyOf tag:siteRef ;
   rdfs:label "siteRef"@en .
 ```
 
 The output preserves both classes and both slot properties. Property
-declarations do not add an RDF domain or range: the
-[SHACL Ref mapping](References.md) states that an Equip's `tag:siteRef`
+declarations omit `rdfs:domain` and `rdfs:range`. The
+[SHACL Ref mapping](References.md) states that an Equip's `ex:Equip.siteRef`
 must point to an `ex:Site`, while the class declarations identify `Equip` and
 `Site` themselves.
 
 ## SHACL Validation
 
 A spec with instance constraints has a SHACL shape that targets its RDF class.
+The shape checks declared fields through their qualified properties.
+Checks that look up a field by name use shared tags, as in
+[Nested Sugar Types](TypeComposition.md#nested-sugar-types).
+The `id` and `spec` fields keep their own checks.
+
+`Employee` inherits `dis` unchanged from `Person`, so `Manager.dis` is a
+subproperty of `Person.dis`.
+
+```xeto
+Manager : Employee { dis: Str }
+@ada: Manager { dis: "Ada" }
+```
+
+```turtle
+ex:Manager.dis rdfs:subPropertyOf ex:Person.dis .
+ex:Person.dis rdfs:subPropertyOf tag:dis .
+ex:ada ex:Manager.dis "Ada"^^xsd:string .
+```
+
+[Property inference](Overview.md#property-inference) lets the `Person` and
+`Employee` shapes read Ada's name through `ex:Person.dis`.
 
 Vocabulary relationships determine which shapes apply. For example, a subtype
 inherits its supertypes' constraints, an intersection is a subtype of every
@@ -105,6 +131,11 @@ member, and mixin properties are attached directly to the target shape. The corr
 Entity field constraints apply to every lookup record. For example,
 `+Entity { serial: Str }` requires `serial` on both a named `Asset: Entity`
 and a named `Address: Dict` in RDF. Native Xeto allows the Address to omit it.
+
+If `Address: Dict { serial: Str }` declares its own slot, the exporter writes
+`ex:home ex:Address.serial "ABC"` once. The Address shape checks
+`ex:Address.serial`. The Entity shape checks the stored field by name
+through the inferred `tag:serial`.
 
 Ordinary Xeto slots use these cardinalities:
 
@@ -174,7 +205,7 @@ ex:Address a sys:Class, rdfs:Class, sh:NodeShape ;
 
 ex:Address-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:city ;
+    sh:path ex:Address.city ;
     sh:datatype xsd:string ;
     sh:minCount 1 ; sh:maxCount 1
   ] .
@@ -191,7 +222,7 @@ ex:Person a sys:Class, rdfs:Class, sh:NodeShape ;
 ex:Person-fields a sh:NodeShape ;
   sh:property [
     # Read the address stored on the Person record.
-    sh:path tag:address ;
+    sh:path ex:Person.address ;
     sh:nodeKind sh:BlankNode ;
     sh:or (
       [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
@@ -214,12 +245,12 @@ ex:SpecialAddress a sys:Class, rdfs:Class, sh:NodeShape ;
 
 ex:SpecialAddress-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:city ;
+    sh:path ex:Address.city ;
     sh:datatype xsd:string ;
     sh:minCount 1 ; sh:maxCount 1
   ] ;
   sh:property [
-    sh:path tag:note ;
+    sh:path ex:SpecialAddress.note ;
     sh:datatype xsd:string ;
     sh:minCount 1 ; sh:maxCount 1
   ] .
@@ -253,7 +284,6 @@ structural sugar matching establishes that a record passes field validation:
 See also [reference constraints](References.md#sugar-reference-targets) for how
 type matching applies to a Ref target.
 
-
 ### Abstract Specs
 
 Translate abstract specs using the same class and field-constraint mappings as
@@ -267,7 +297,7 @@ translates to:
 ```turtle
 ex:Abstract-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:label ;
+    sh:path ex:Abstract.label ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -306,34 +336,34 @@ for the instance mapping.
 
 ## Instance Data
 
-Each ordinary stored value becomes one RDF triple. Use the lookup record's
-IRI or the inline Dict's blank node as the subject. Use
-[`tag:`](Foundations.md#namespaces-and-iris) plus the URI-encoded field name as
-the property and the exported value as the object. The same rule applies to
-inherited, overridden, and undeclared fields.
-
-**Xeto**
+Write each declared field value once, using the qualified property. For
+example, an `Equip` record stores `siteRef` under `ex:Equip.siteRef`.
 
 ```xeto
 @site1: Site { site }
 @equip1: Equip { dis: "AHU-1", siteRef: @site1 }
 ```
 
-**RDF for `siteRef`**
-
 ```turtle
-ex:equip1 tag:siteRef ex:site1 .
+ex:equip1 ex:Equip.siteRef ex:site1 .
 ```
 
-The same `tag:siteRef` predicate links records of different types to their sites.
-See [Follow equipment links](Sparql.md#follow-equipment-links).
-The vocabulary names the slot `ex:Equip.siteRef`, and Equip's shape applies that
-slot's constraints to `tag:siteRef`.
+The subject is the record's IRI. An inline Dict uses a blank node as its
+subject.
 
-The mappings for [MultiRefs](References.md#instance-data),
-[Markers](MarkersAndChoices.md#instance-data), and
-[Choice selections](MarkersAndChoices.md#choices) show how those fields use
-shared tags.
+The example uses a slot declared on `Equip`. Use the record's
+[effective spec](Foundations.md#complete-spec-definition) to choose the
+property in the other cases below.
+
+| Field on the effective spec | Property to write |
+| --- | --- |
+| Declared on `Equip` | `ex:Equip.siteRef` |
+| Inherited unchanged from `Equip` | `ex:Equip.siteRef` |
+| Overridden by `Pump` | `ex:Pump.siteRef` |
+| No concrete slot, one applicable global | The global's IRI, e.g. `ph:PhEntity.siteRef` |
+| Introduced by a [mixin](TypeComposition.md#mixins) | The slot IRI in the contributing library, e.g. `app:Person.badge` |
+| [Undeclared](#undeclared-fields) | `tag:` plus the URI-encoded field name, e.g. `tag:nickname` |
+| Ambiguous declaration or missing library needed to resolve the field | Report an export error |
 
 Give each lookup record both `sys:Entity` and its effective RDF type.
 For `@home: Address {}` where `Address: Dict {}`:
@@ -368,8 +398,8 @@ ex:site1 a sys:Entity, ex:Site ;
 
 ex:equip1 a sys:Entity, ex:Equip ;
   sys:spec ex:Equip ;
-  tag:dis "AHU-1"^^xsd:string ;
-  tag:siteRef ex:site1 .
+  ex:Equip.dis "AHU-1"^^xsd:string ;
+  ex:Equip.siteRef ex:site1 .
 ```
 
 A required `id: Ref`, including `id: Ref<of:Person>`, accepts an IRI subject
@@ -445,7 +475,7 @@ statement:
 
 ```turtle
 ex:defaults1 a sys:Entity, ex:Defaults ;
-  tag:label "ready"^^xsd:string ;
+  ex:Defaults.label "ready"^^xsd:string ;
   xetoRdf:hasMarker tag:implied .
 ```
 
@@ -476,13 +506,14 @@ string-valued entry, and `imported` is an undeclared marker entry:
 
 ```turtle
 ex:person1 a sys:Entity, ex:Person ;
-  tag:dis "Ann"^^xsd:string ;
+  ex:Person.dis "Ann"^^xsd:string ;
   tag:nickname "Annie"^^xsd:string ;
   xetoRdf:hasMarker tag:imported .
 ```
 
-An undeclared field uses the same tag as a declared field with that name.
-These extra fields are allowed by the open SHACL shape.
+The open shape allows the extra `nickname` field and `imported` marker. If
+`Person` declares `nickname`, the exporter writes `ex:Person.nickname`
+and inference supplies `tag:nickname`.
 
 If a top-level or nested data record stores `of`, the RDF exporter must report
 an error unless the record's effective type declares `of`, including through

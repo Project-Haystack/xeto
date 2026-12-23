@@ -36,7 +36,7 @@ Equip : Dict {
 ```turtle
 ex:Equip-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:siteRef ;
+    sh:path ex:Equip.siteRef ;
     sh:nodeKind sh:IRI ;
     sh:class sys:Entity ;
     sh:class ex:Site ;
@@ -44,13 +44,13 @@ ex:Equip-fields a sh:NodeShape ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path tag:related ;
+    sh:path ex:Equip.related ;
     sh:nodeKind sh:IRI ;
     sh:class sys:Entity ;
     sh:class ex:Equip ;
   ] ;
   sh:property [
-    sh:path tag:auxRef ;
+    sh:path ex:Equip.auxRef ;
     sh:nodeKind sh:IRI ;
     sh:class sys:Entity ;
     sh:maxCount 1 ;
@@ -69,7 +69,7 @@ Suppose `Holder` declares `typeRef: Ref`, and the `holder` record stores
 `typeRef: @example::Person`. The export contains the `Person` definition.
 
 - **Xeto.** The Ref passes because the `Person` definition exists.
-- **SHACL.** The RDF link is `ex:holder tag:typeRef ex:Person`. The
+- **SHACL.** The RDF link is `ex:holder ex:Holder.typeRef ex:Person`. The
   ordinary Ref shape rejects the link because `ex:Person` has no lookup record.
 
 The [`spec` field](Mappings.md#constraints-on-the-spec-field) uses a separate
@@ -176,7 +176,7 @@ for `targetRef`.
 ex:Holder-fields a sh:NodeShape ;
   # Other shape declarations omitted.
   sh:property [
-    sh:path tag:targetRef ; # The targetRef slot declared above.
+    sh:path ex:Holder.targetRef ; # The targetRef slot declared above.
     sh:nodeKind sh:IRI ;         # A Ref is represented by an IRI.
     sh:class sys:Entity ;    # The target is available for lookup.
     sh:minCount 1 ;              # targetRef is required.
@@ -215,8 +215,9 @@ shapes. Keep the checks local to the reference shape.
 
 # Instance Data
 
-A `Ref` becomes one object IRI. A `MultiRef` becomes one triple per distinct
-target IRI using the same property.
+A `Ref` becomes one triple with the target IRI as its object. A `MultiRef`
+becomes one triple per distinct target IRI. Both use the
+[resolved field property](Mappings.md#instance-data).
 
 ```xeto
 Site : Dict
@@ -243,14 +244,14 @@ Equip : Dict {
 ex:site1 a sys:Entity, ex:Site .
 
 ex:equip2 a sys:Entity, ex:Equip ;
-  tag:siteRef ex:site1 .
+  ex:Equip.siteRef ex:site1 .
 
 ex:equip3 a sys:Entity, ex:Equip ;
-  tag:siteRef ex:site1 .
+  ex:Equip.siteRef ex:site1 .
 
 ex:equip1 a sys:Entity, ex:Equip ;
-  tag:siteRef ex:site1 ;
-  tag:related ex:equip2, ex:equip3 .
+  ex:Equip.siteRef ex:site1 ;
+  ex:Equip.related ex:equip2, ex:equip3 .
 ```
 
 On `ex:equip1`, `siteRef` produces one link and `related` produces two links. Referenced Xeto
@@ -268,14 +269,15 @@ Person: Dict { address: Ref }
 
 ```turtle
 ex:person1 a sys:Entity, ex:Person ;
-  tag:address ex:missingAddress .
+  ex:Person.address ex:missingAddress .
 # No record for ex:missingAddress is present in this graph.
 ```
 
 Record validation can report the dangling address because `ex:missingAddress`
 has no `sys:Entity` declaration.
 
-When an override narrows an inherited reference slot, the field still uses `tag:address`. Employee's shape checks that its target fits Address:
+An override uses its own property. Employee's shape checks that the
+`ex:Employee.address` target fits Address.
 
 ```xeto
 Address: Dict {}
@@ -288,8 +290,11 @@ Employee: Person { address: Ref<of:Address> }
 ```turtle
 ex:address1 a sys:Entity, ex:Address .
 ex:employee1 a sys:Entity, ex:Employee ;
-  tag:address ex:address1 .
+  ex:Employee.address ex:address1 .
 ```
+
+The [property hierarchy](Overview.md#property-inference) also makes the link
+available through `ex:Person.address` and `tag:address`.
 
 ## MultiRef Cardinality
 
@@ -305,10 +310,10 @@ Group: Dict { members: MultiRef }
 ```turtle
 ex:group1 a sys:Entity, ex:Group ;
   sys:spec ex:Group ;
-  tag:members ex:ada .
+  ex:Group.members ex:ada .
 
 ex:Group-fields sh:property [
-  sh:path tag:members ;
+  sh:path ex:Group.members ;
   sh:minCount 1 ;
   sh:nodeKind sh:IRI ;
   sh:class sys:Entity

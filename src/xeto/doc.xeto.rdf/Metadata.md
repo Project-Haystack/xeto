@@ -27,6 +27,7 @@ and use the slot name as its English `rdfs:label`.
 
 ```turtle
 lib:Equip.siteRef a rdf:Property ;
+  rdfs:subPropertyOf tag:siteRef ;
   rdfs:label "siteRef"@en .
 ```
 
@@ -58,6 +59,7 @@ lib:Person a sys:Class, rdfs:Class ;
   rdfs:label "Person"@en .
 
 lib:Person.dis a rdf:Property ;
+  rdfs:subPropertyOf tag:dis ;
   rdfs:label "dis"@en .
 ```
 
@@ -86,7 +88,7 @@ temperature quantity kind:
 ```turtle
 lib:Sensor a sh:NodeShape ;
   sh:property [
-    sh:path tag:unit ;
+    sh:path lib:Sensor.unit ;
     sh:class qudt:Unit ;
     sh:node [
       sh:property [

@@ -163,7 +163,7 @@ The lookup-record branch for `Point.pointFunction` permits all three marker-bear
 ```turtle
 [] sh:nodeKind sh:IRI ;
   sh:property [
-    sh:path tag:pointFunction ;
+    sh:path ex:Point.pointFunction ;
     sh:in (
       ex:ComputedSyntheticPointFunction
       ex:SensorPointFunction
@@ -184,9 +184,8 @@ under that branch. Members of sibling branches are not included in its
 
 ## SHACL Validation
 
-A lookup record's shape checks the selected members on the Choice field's
-shared tag. An [inline Dict](ObjectSlots.md#nested-object-slots) checks the
-selecting fields against the type requested by its containing slot.
+By default, SHACL checks the Choice selections the exporter wrote for a
+lookup record. For example, `Equip` declares a required `heatingProcess` Choice.
 
 ```xeto
 Equip : Dict {
@@ -194,17 +193,28 @@ Equip : Dict {
 }
 ```
 
-The lookup-record branch for `Equip` is:
+For an `Equip` lookup record, SHACL reads `ex:Equip.heatingProcess` and
+requires exactly one selection from the `sh:in` list.
 
 ```turtle
 [] sh:nodeKind sh:IRI ;
   sh:property [
-    sh:path tag:heatingProcess ;
+    sh:path ex:Equip.heatingProcess ;
     sh:in (ex:HotWaterHeating ex:SteamHeating) ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
 ```
+
+For an [inline Dict](ObjectSlots.md#nested-object-slots), the containing
+slot's type determines which selecting fields SHACL checks. Given a slot
+declared as `equipment: Equip`, this inline value selects `HotWaterHeating`.
+
+```trio
+equipment: {hotWaterHeating}
+```
+
+A sugar shape checks the selecting fields for the sugar type.
 
 Choice cardinality follows the call-site metadata:
 
@@ -221,15 +231,12 @@ Every value, including each value of a multi-choice slot, must appear in the
 Native Xeto accepts `air co2` in a single gas Choice. RDF validation rejects
 that pair. See [Air with Another Gas in a Single Choice](Deferred.md#air-with-another-gas-in-a-single-choice).
 
-For explicit validation against a requested type, compute its Choices from
-the record's stored fields. If the requested type requires `mode: Mode`,
-a stored Ref `mode: @example::AutoMode` alone cannot select `AutoMode`.
-
 ## Instance Data
 
-Write one link under the Choice field's shared tag for each selected member.
-An optional Choice with no selection adds no link. The RDF excerpts below show
-the Choice links and the fields that select them.
+Assert one triple for each selected member using the
+[resolved Choice slot's property](Mappings.md#instance-data). Inference
+supplies the triple under the shared tag. An optional Choice with no
+selection adds no triple.
 
 A Choice member matches when the record has all marker fields declared on the
 member or inherited from its base types. If a mixin adds `enabled` to
@@ -252,7 +259,7 @@ On the `Equip` defined above, `hotWaterHeating` selects `HotWaterHeating`.
 ```turtle
 ex:equip1
   # Computed Choice selection.
-  tag:heatingProcess ex:HotWaterHeating ;
+  ex:Equip.heatingProcess ex:HotWaterHeating ;
   # Stored marker that selects the member.
   xetoRdf:hasMarker tag:hotWaterHeating .
 ```
@@ -264,7 +271,7 @@ requires `xetoRdf:hasMarker tag:hotWaterHeating`.
 ### Selecting Multiple Members
 
 The `multiChoice` slot on `MultiFuelEquip` exports both selected members under
-`tag:heatingProcesses`.
+`ex:MultiFuelEquip.heatingProcesses`.
 
 ```xeto
 MultiFuelEquip : Dict {
@@ -279,7 +286,7 @@ MultiFuelEquip : Dict {
 
 ```turtle
 ex:multiFuel1
-  tag:heatingProcesses ex:HotWaterHeating, ex:SteamHeating ;
+  ex:MultiFuelEquip.heatingProcesses ex:HotWaterHeating, ex:SteamHeating ;
   xetoRdf:hasMarker tag:hotWaterHeating, tag:steamHeating .
 ```
 
@@ -305,8 +312,8 @@ Boiler: Dict {}
 
 ```turtle
 ex:equipWithRef1
-  tag:heatingProcess ex:HotWaterHeating ;
-  tag:hotWaterHeating ex:boiler1 .
+  ex:EquipWithRef.heatingProcess ex:HotWaterHeating ;
+  ex:EquipWithRef.hotWaterHeating ex:boiler1 .
 ```
 
 ### Stored Fields With the Choice Slot's Name
@@ -329,17 +336,36 @@ value under `heatingProcess`.
 
 Use Xeto reflection to determine whether a slot computes a selection.
 This includes globals. For `Holder: Dict { *mode: Mode }`, an `autoMode`
-marker that selects `AutoMode` produces `tag:mode ex:AutoMode`. Storing
+marker that selects `AutoMode` produces `ex:Holder.mode ex:AutoMode`. Storing
 a field named `mode` on that Holder raises the same export error.
 The same rules apply when an active mixin contributes the global.
 
-For every lookup record, also compute Choices contributed to `sys:Entity`,
-even when the record’s Xeto type extends `Dict` directly.
-A concrete slot on the record's type takes precedence over an Entity global
-with the same name. When both the record and Entity declare concrete Choices
-with that name, compute each selection. Emit their shared selection once.
-Report an export error if the selections differ or the exporter lacks the
-library model needed to determine them.
+Compute Choices contributed to `sys:Entity` for every lookup record, including
+records whose types extend `Dict` directly. When two independent concrete
+Choice slots share a name and agree on the selection, write it under both
+qualified properties.
+
+Suppose `ext` adds `mode: Mode` to `Entity` and `app` independently declares
+`Holder: Dict { mode: Mode }`. Both slots use the same `Mode` type. For
+`@holder1: Holder { autoMode }`, both select `AutoMode`.
+
+```turtle
+# Vocabulary
+ext:Entity.mode rdfs:subPropertyOf tag:mode .
+app:Holder.mode rdfs:subPropertyOf tag:mode .
+
+# Exported Choice triples
+app:holder1 ext:Entity.mode ex:AutoMode ;
+            app:Holder.mode ex:AutoMode .
+
+# One inferred triple
+app:holder1 tag:mode ex:AutoMode .
+```
+
+If one slot overrides the other, write the selection under the overriding
+property. A concrete slot takes precedence over a same-name Entity global.
+Report an export error if the selections disagree or a library model needed to
+compute them is missing.
 
 If a subtype narrows an ordinary `Obj` slot to a Choice, reflection still
 treats it as an ordinary field. Its selection markers alone produce no
@@ -361,7 +387,7 @@ Holder: Dict { mode: Mode }
 ```
 
 ```turtle
-ex:holder1 tag:mode ex:Identified .
+ex:holder1 ex:Holder.mode ex:Identified .
 ```
 
 For a lookup record, the subject IRI supplies the ID. On an inline `Holder`,

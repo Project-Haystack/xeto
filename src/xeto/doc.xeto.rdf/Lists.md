@@ -23,7 +23,7 @@ The `Batch` record shape applies `ex:Batch-fields` through `sh:node`. See
 ```turtle
 ex:Batch-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:names ;
+    sh:path ex:Batch.names ;
     # The required names slot holds one list.
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -174,14 +174,14 @@ stored in an ordinary slot. See [Object Slots](ObjectSlots.md#instance-data).
 
 ```turtle
 ex:batch1 a sys:Entity, ex:Batch ;
-  tag:names ("alpha"^^xsd:string "beta"^^xsd:string) .
+  ex:Batch.names ("alpha"^^xsd:string "beta"^^xsd:string) .
 ```
 
 The parenthesized Turtle syntax is shorthand for an `rdf:first`/`rdf:rest`
 chain. The same collection can be written out as:
 
 ```turtle
-ex:batch1 tag:names _:names1 .
+ex:batch1 ex:Batch.names _:names1 .
 
 _:names1 rdf:first "alpha"^^xsd:string ;
   rdf:rest _:names2 .
@@ -200,13 +200,14 @@ An overridden list keeps one field name and one collection. For example, if Regi
 items: [{spec:@example::Special city:"Here" note:"ok"}]
 ```
 
-produces one list under `tag:items`:
+produces one list under `ex:Register.items`:
 
 ```turtle
-ex:register tag:items _:items .
+ex:register ex:Register.items _:items .
 _:items rdf:first [ a ex:Special ; sys:spec ex:Special ;
-                    tag:city "Here"^^xsd:string ; tag:note "ok"^^xsd:string ] ;
+                    ex:Addr.city "Here"^^xsd:string ; ex:Special.note "ok"^^xsd:string ] ;
         rdf:rest rdf:nil .
 ```
 
-An empty list uses `tag:items rdf:nil`.
+Inference exposes the same list head through `ex:Directory.items` and `tag:items`.
+An empty list uses `ex:Register.items rdf:nil`.
