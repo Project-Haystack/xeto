@@ -25,26 +25,39 @@ RDF statements for the construct. The omission is intentional; it does not mean
 that the mapping is unfinished. Mappings that are not yet supported are listed
 explicitly under [Deferred Mappings](Deferred.md).
 
+# Property Inference
+
+The exporter asserts one triple per `siteRef` value, using the slot's
+qualified property.
+
+```turtle
+# Vocabulary
+ph:Equip.siteRef rdfs:subPropertyOf ph:PhEntity.siteRef .
+ph:PhEntity.siteRef rdfs:subPropertyOf tag:siteRef .
+
+# Instance
+ex:vav ph:Equip.siteRef ex:hq .
+```
+
+| SPARQL pattern | Instances alone | With property inference |
+| --- | --- | --- |
+| `ex:vav ph:Equip.siteRef ?site` | `ex:hq` | `ex:hq` |
+| `ex:vav ph:PhEntity.siteRef ?site` | No match | `ex:hq` |
+| `ex:vav tag:siteRef ?site` | No match | `ex:hq` |
+
+An exact match on the [exported property](Mappings.md#instance-data) needs
+only the instances. For SHACL validation and for queries that use broader
+properties, load the vocabulary for the same resolved namespace, including
+dependencies and active mixins. SPARQL and SHACL need the triples implied by
+`rdfs:subPropertyOf`, including those inferred through intermediate
+properties. The engine can infer these triples, or you can add them to the
+graph it reads before use.
+
 # Validation and Type Matching
 
-Xeto supports two ways to choose a validation spec:
-
-| Request | Validation spec |
-| --- | --- |
-| Validate this record. | The type named by its `spec` field. |
-| Validate this record against Person. | The explicitly requested Person spec. |
-
-SHACL reproduces Xeto's validation requirements, including type
-matching where required. For example, `Ref<of:Person>` requires its target to
-fit Person.
-Explicit validation against Person checks its field requirements without adding
-a separate nominal type-membership check.
-
-For explicit validation, load only the requested spec's
-[reusable field shape](Mappings.md#reusable-field-shapes) and any shapes it
-references. Add a shape with `sh:targetNode` to select the records and
-`sh:node` to apply the field shape. Keep the full instance graph and supporting
-vocabulary available so the validator can follow references. See
+The exported SHACL shapes use a record's declared type to select its field
+checks. A field can also require a value to fit a type. For example,
+`Ref<of:Person>` requires its target to fit Person. See
 [Type Matching and Field Validation](Mappings.md#type-matching-and-field-validation).
 
 # Conformance
@@ -80,9 +93,10 @@ example, `ph:Equip` and `haystack:Equip` identify the same resource when both
 prefixes expand to the same full IRI. Triple order, whitespace, and the local
 labels assigned to blank nodes also do not change the graph's meaning. For this
 reason, exporters are compared using the parsed RDF graph and SHACL validation
-results rather than their Turtle text. Likewise, RDF-consuming applications
-should therefore parse the RDF graph instead of comparing Turtle files line
-by line.
+results rather than their Turtle text. Compare the parsed graphs before
+inference, and make the triples implied by `rdfs:subPropertyOf` available for
+SHACL validation. Likewise, RDF-consuming applications should therefore parse
+the RDF graph instead of comparing Turtle files line by line.
 
 This specification defines what RDF an exporter produces, but it does not prescribe
 how a user asks for that output. One tool might write vocabulary, SHACL shapes,
@@ -95,11 +109,11 @@ name, option name, file layout, or named-graph layout is required.
 
 This mapping does not require:
 
-- a separate RDFS or OWL inference step;
+- OWL inference;
 - stored inverse relationship triples;
 - byte-for-byte Turtle compatibility between exporters;
 - copying complete external ontologies into every export; or
 - a production dependency between Haxall and any independent conformance tool.
 
-Optional relationship materialization is outside the scope of this mapping.
+Materializing other relationships is outside the scope of this mapping.
 

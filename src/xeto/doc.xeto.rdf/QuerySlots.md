@@ -31,7 +31,8 @@ The vocabulary names the Query, its body member, and the stored field it follows
 ```turtle
 ex:Point.equips a rdf:Property ; rdfs:label "equips"@en .
 ex:Point.equips.primary a rdfs:Class ; rdfs:subClassOf ex:Equip .
-ex:Point.equipRef a rdf:Property ; rdfs:label "equipRef"@en .
+ex:Point.equipRef a rdf:Property ;
+  rdfs:subPropertyOf tag:equipRef ; rdfs:label "equipRef"@en .
 ```
 
 # SHACL Validation
@@ -46,7 +47,7 @@ and the field requirements it inherits from Equip.
 Write the stored Ref. Do not add links for the computed Query results.
 
 ```turtle
-ex:point1 tag:equipRef ex:equip1 .
+ex:point1 ex:Point.equipRef ex:equip1 .
 ```
 
 See [Follow equipment links](Sparql.md#follow-equipment-links) for forward

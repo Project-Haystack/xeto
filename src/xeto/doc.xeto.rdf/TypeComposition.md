@@ -19,12 +19,14 @@ ex:Named a sys:Class, rdfs:Class ;
   rdfs:subClassOf sys:Dict .
 
 ex:Named.dis a rdf:Property ;
+  rdfs:subPropertyOf tag:dis ;
   rdfs:label "dis"@en .
 
 ex:Located a sys:Class, rdfs:Class ;
   rdfs:subClassOf sys:Dict .
 
 ex:Located.geoCity a rdf:Property ;
+  rdfs:subPropertyOf tag:geoCity ;
   rdfs:label "geoCity"@en .
 
 ex:NamedLocation a sys:Class, rdfs:Class ;
@@ -45,7 +47,7 @@ field shape. These are the two field shapes:
 ```turtle
 ex:Named-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:dis ;
+    sh:path ex:Named.dis ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -53,7 +55,7 @@ ex:Named-fields a sh:NodeShape ;
 
 ex:Located-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:geoCity ;
+    sh:path ex:Located.geoCity ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -154,7 +156,7 @@ Phone: Dict { phone: Str }
 Contact: Email | Phone { label: Str }
 ```
 
-Direct validation against Contact requires `label`, but does not require
+Validating a record declared as `Contact` requires `label`, but does not require
 `email` or `phone`. For example, the first runtime record passes validation
 against Contact; the second fails because `label` is missing:
 
@@ -186,7 +188,7 @@ ex:Contact a sh:NodeShape ;
 
 ex:Contact-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:label ;
+    sh:path ex:Contact.label ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1
@@ -197,9 +199,6 @@ The `sh:in` list includes Contact and types that inherit from it, such as
 `SpecialContact: Contact`, including intersections such as
 `LocatedContact: Contact & Located`. It excludes the union alternatives Email
 and Phone.
-
-**Explicit validation against Contact** checks the `label` requirement
-and omits the `sys:spec` condition.
 
 # Globals and Covariant Overrides
 
@@ -239,6 +238,7 @@ global slot property:
 
 ```turtle
 ex:Person.height a rdf:Property ;
+  rdfs:subPropertyOf tag:height ;
   rdfs:label "height"@en .
 
 ex:TallPerson.height a rdf:Property ;
@@ -246,8 +246,12 @@ ex:TallPerson.height a rdf:Property ;
   rdfs:subPropertyOf ex:Person.height .
 ```
 
-The subproperty statement records where the concrete slot contract came from.
-It does not by itself enforce the inherited datatype or numeric bounds.
+Inference follows the chain toward the shared tag.
+
+| Record type | Asserted property | Additional properties inferred |
+| --- | --- | --- |
+| `Person` | `ex:Person.height` | `tag:height` |
+| `TallPerson` | `ex:TallPerson.height` | `ex:Person.height`, `tag:height` |
 
 ## SHACL Validation
 
@@ -257,7 +261,7 @@ global metadata:
 ```turtle
 ex:TallPerson-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:height ;
+    sh:path ex:TallPerson.height ;
     sh:datatype xsd:integer ;
     sh:minInclusive 100 ;
     sh:maxInclusive 300 ;
@@ -275,7 +279,7 @@ override only narrows the slot it overrides.
 
 ## Instance Data
 
-The narrowed slot validates the shared field on the instance:
+Write the value under the overriding slot's property.
 
 ```xeto
 @tall1: TallPerson {
@@ -285,7 +289,7 @@ The narrowed slot validates the shared field on the instance:
 
 ```turtle
 ex:tall1 a sys:Entity, ex:TallPerson ;
-  tag:height "175"^^xsd:integer .
+  ex:TallPerson.height "175"^^xsd:integer .
 ```
 
 The same RDF structure with a value above 300 fails the inherited
@@ -310,21 +314,53 @@ subtype of `Command`; it does not emit a weaker graph for that invalid schema.
 
 A mixin adds slots to an existing spec in the active namespace. It does not
 become a second RDF class. The target spec receives the mixin constraints, while
-each contributed slot keeps the IRI of the library that contributed it.
+each new slot keeps the IRI of the library that introduced it.
 
-When validating a record against its own type, a mixin global checks a stored
-field only if that type neither declares nor inherits a concrete slot for the
-field. Suppose one library declares `+Entity { *serial: Str }` and an
-independent library declares these types:
+A mixin that refines a slot's metadata keeps the slot's property. Suppose
+`base` declares `Machine: Entity { serial: Str }`, `ext` adds
+`+Machine { serial <minSize:2> }`, and `app` declares
+`Pump: Machine { serial: Str <pattern:"[A-Z]+"> }`.
+
+```turtle
+app:Pump.serial rdfs:subPropertyOf base:Machine.serial .
+ex:machine base:Machine.serial "ABC"^^xsd:string .
+ex:pump sys:spec app:Pump ;
+  app:Pump.serial "ABC"^^xsd:string .
+
+# Inferred triple
+ex:pump base:Machine.serial "ABC"^^xsd:string .
+```
+
+The `Machine` shape checks `base:Machine.serial`, and the `Pump` shape checks
+`app:Pump.serial`. SHACL reads `sys:spec app:Pump` and uses Pump's `serial`
+rules for the mixin check. The inferred base triple is available to queries
+and shapes that use `base:Machine.serial`.
+
+A Pump with `serial: "A"` passes its pattern check and fails the `minSize:2`
+supplied by the mixin. If `Pump.serial` declares `minSize:1`, `"A"` passes
+both checks. The mixin fills in metadata keys that the effective slot leaves
+unset.
+
+When validating a record against its own type, a declared or inherited
+concrete slot takes precedence over a global from an independent mixin.
+Suppose `ext` contributes `+Entity { *serial: Str }` and `app` defines the two
+types below without depending on `ext`.
+
+```turtle
+ext:Entity.serial rdfs:subPropertyOf tag:serial .
+app:Switch.serial rdfs:subPropertyOf tag:serial .
+
+ex:valve ext:Entity.serial "ABC" .
+ex:switch app:Switch.serial true .
+```
+
+Both properties imply `tag:serial`. Since `Switch.serial` does not override
+the global, `app:Switch.serial` does not imply `ext:Entity.serial`.
 
 | Record type | No `serial` | `serial: "ABC"` | `serial: true` |
 | --- | --- | --- | --- |
 | `Valve: Entity {}` | Passes | Passes the global's string check | Fails |
 | `Switch: Entity { serial: Bool? }` | Passes | Fails | Passes the slot's Bool check |
-
-Explicit validation uses the requested type. A Switch with `serial: true`
-passes validation against Switch but fails against Entity, where `serial`
-must be a string.
 
 `base.people` defines:
 
@@ -354,6 +390,7 @@ app:Org a sys:Class, rdfs:Class ;
   rdfs:label "Org"@en .
 
 app:Person.badge a rdf:Property ;
+  rdfs:subPropertyOf tag:badge ;
   rdfs:label "badge"@en .
 
 app:Person.staff a sys:Marker ;
@@ -362,6 +399,7 @@ app:Person.staff a sys:Marker ;
 base:Person xetoRdf:hasMarker app:Person.staff .
 
 app:Person.orgRef a rdf:Property ;
+  rdfs:subPropertyOf tag:orgRef ;
   rdfs:label "orgRef"@en .
 ```
 
@@ -377,13 +415,13 @@ the effective target shape:
 ```turtle
 base:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:dis ;
+    sh:path base:Person.dis ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path tag:badge ;
+    sh:path app:Person.badge ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
@@ -392,7 +430,7 @@ base:Person-fields a sh:NodeShape ;
     sh:hasValue tag:staff ;
   ] ;
   sh:property [
-    sh:path tag:orgRef ;
+    sh:path app:Person.orgRef ;
     sh:class sys:Entity ;
     sh:class app:Org ;
     sh:nodeKind sh:IRI ;
@@ -410,8 +448,8 @@ Mixin query-path ownership is defined under
 
 ## Instance Data
 
-The instance has type `base:Person`. Its mixin fields use the shared tags
-`tag:badge`, `tag:staff`, and `tag:orgRef`.
+The instance uses `base:Person.dis` for its own slot and `app:` properties
+for the mixin's values. The `staff` marker remains a tag.
 
 ```xeto
 @o1: Org {}
@@ -428,10 +466,10 @@ The instance has type `base:Person`. Its mixin fields use the shared tags
 app:o1 a sys:Entity, app:Org .
 
 app:p1 a sys:Entity, base:Person ;
-  tag:dis "Ann"^^xsd:string ;
-  tag:badge "A-17"^^xsd:string ;
+  base:Person.dis "Ann"^^xsd:string ;
+  app:Person.badge "A-17"^^xsd:string ;
   xetoRdf:hasMarker tag:staff ;
-  tag:orgRef app:o1 .
+  app:Person.orgRef app:o1 .
 ```
 
 # Nested Sugar Types
@@ -461,7 +499,7 @@ also checks that the value is an inline Dict that fits Hot.
 
 ```turtle
 ex:Envelope-fields sh:property [
-  sh:path tag:value ;
+  sh:path ex:Envelope.value ;
   sh:node ex:Hot-fields ;
   sh:minCount 1 ;
   sh:maxCount 1
@@ -480,5 +518,7 @@ ex:Hot-fields
   ] .
 ```
 
-If the RDF omits `tag:label`, the inline value still fits `Hot` because
-`hot` is present. Field validation fails because `Hot` requires `label`.
+The inline value declares `Target`, so it stores `label` under
+`ex:Target.label`. Inference supplies `tag:label` for the check by name.
+Without `label`, the value still fits `Hot` through `hot` but fails field
+validation.

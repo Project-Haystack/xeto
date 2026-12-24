@@ -28,7 +28,7 @@ ex:Envelope a sys:Class, rdfs:Class ;
 
 ex:Envelope-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:failure ;
+    sh:path ex:Envelope.failure ;
     # RDF represents the inline Failure dictionary as a blank node.
     sh:nodeKind sh:BlankNode ;
     # Allow an omitted spec or a declared type that fits Failure.
@@ -78,7 +78,7 @@ Envelope : Dict {
 ```turtle
 ex:Envelope-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:value ;
+    sh:path ex:Envelope.value ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
   ] .
@@ -111,7 +111,7 @@ Person : Dict {
 ```turtle
 ex:Person-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:address ;
+    sh:path ex:Person.address ;
     sh:nodeKind sh:BlankNode ;
     sh:or ( [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
             [ sh:class ex:Address ] ) ;
@@ -120,7 +120,7 @@ ex:Person-fields a sh:NodeShape ;
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path tag:postalAddress ;
+    sh:path ex:Person.postalAddress ;
     sh:nodeKind sh:BlankNode ;
     sh:or ( [ sh:property [ sh:path sys:spec ; sh:maxCount 0 ] ]
             [ sh:class ex:PostalAddress ] ) ;
@@ -154,16 +154,16 @@ The relevant RDF is:
 ```turtle
 ex:person a sys:Entity, ex:Person ;
   sys:spec ex:Person ;
-  tag:address [
+  ex:Person.address [
     a ex:SpecialAddress ;
     tag:id ex:home ;
     sys:spec ex:SpecialAddress ;
-    tag:city "Here"^^xsd:string
+    ex:Address.city "Here"^^xsd:string
   ] .
 
 ex:home a sys:Entity, ex:SpecialAddress ;
   sys:spec ex:SpecialAddress ;
-  tag:city "Here"^^xsd:string .
+  ex:Address.city "Here"^^xsd:string .
 ```
 
 The inline blank node keeps its stored ID as `tag:id`. That ID
@@ -174,8 +174,9 @@ and fails for missing `note`.
 
 ## Instance Data
 
-Each nested dictionary becomes a blank node. A typed Xeto declaration supplies
-a stored `spec` Ref for each address:
+Each nested dictionary becomes a blank node. Use the type named by a stored
+`spec` to resolve the dictionary's fields. Here the typed Xeto declarations
+supply a `spec` Ref for each address.
 
 ```xeto
 @person1: Person {
@@ -191,29 +192,30 @@ a stored `spec` Ref for each address:
 ```turtle
 ex:person1 a sys:Entity, ex:Person ;
   sys:spec ex:Person ;
-  tag:address [
+  ex:Person.address [
     a ex:Address ;
     sys:spec ex:Address ;
-    tag:city "Richmond"^^xsd:string
+    ex:Address.city "Richmond"^^xsd:string
   ] ;
-  tag:postalAddress [
+  ex:Person.postalAddress [
     a ex:PostalAddress ;
     sys:spec ex:PostalAddress ;
-    tag:city "Richmond"^^xsd:string
+    ex:Address.city "Richmond"^^xsd:string
   ] .
 ```
 
-The inline address below omits `spec`. The `address: Address` slot above
-supplies the RDF class `ex:Address`.
+When an inline Dict omits `spec`, use the type of the containing slot to resolve
+its fields. Here `address: Address` supplies the RDF class `ex:Address` and the
+property `ex:Address.city`.
 
 ```trio
 address: {city:"Richmond"}
 ```
 
 ```turtle
-ex:person1 tag:address [
+ex:person1 ex:Person.address [
   a ex:Address ;
-  tag:city "Richmond"^^xsd:string
+  ex:Address.city "Richmond"^^xsd:string
 ] .
 ```
 
@@ -228,9 +230,9 @@ address: {id:42 city:"Here"}
 ```
 
 ```turtle
-ex:person1 tag:address [
+ex:person1 ex:Person.address [
   a ex:Address ; tag:id "4.2E1"^^xsd:double ;
-  tag:city "Here"^^xsd:string
+  ex:Address.city "Here"^^xsd:string
 ] .
 ```
 
@@ -262,16 +264,16 @@ collection, so the exporter also describes the lookup record once at its IRI.
 ```
 
 ```turtle
-ex:person1 tag:address [
+ex:person1 ex:Person.address [
   a ex:Address ;
   sys:spec ex:Address ;
   tag:id ex:address1 ;
-  tag:city "Richmond"^^xsd:string
+  ex:Address.city "Richmond"^^xsd:string
 ] .
 
 ex:address1 a sys:Entity, ex:Address ;
   sys:spec ex:Address ;
-  tag:city "Richmond"^^xsd:string .
+  ex:Address.city "Richmond"^^xsd:string .
 ```
 
 Runtime input can supply different values under the same id. For example,

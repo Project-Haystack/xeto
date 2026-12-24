@@ -88,7 +88,7 @@ Sensor : Dict {
 ```turtle
 ex:Sensor-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:unit ;
+    sh:path ex:Sensor.unit ;
     sh:class qudt:Unit ;
     sh:node [
       sh:property [
@@ -195,7 +195,7 @@ The `percent` shape is:
 ```turtle
 ex:Meter-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:percent ;
+    sh:path ex:Meter.percent ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
     sh:node [
@@ -227,7 +227,7 @@ QUDT quantity kind reaches `quantitykind:Power` along the path described above.
 A `Unit` value becomes its canonical QUDT unit IRI:
 
 ```turtle
-ex:sensor1 tag:unit unit:DEG_F .
+ex:sensor1 ex:Sensor.unit unit:DEG_F .
 ```
 
 A unit-bearing number becomes a `qudt:QuantityValue` node:
@@ -241,12 +241,12 @@ A unit-bearing number becomes a `qudt:QuantityValue` node:
 
 ```turtle
 ex:meter1 a sys:Entity, ex:Meter ;
-  tag:percent [
+  ex:Meter.percent [
     a qudt:QuantityValue ;
     qudt:numericValue "50.0"^^xsd:double ;
     qudt:unit unit:PERCENT
   ] ;
-  tag:power [
+  ex:Meter.power [
     a qudt:QuantityValue ;
     qudt:numericValue "1.0"^^xsd:double ;
     qudt:unit unit:KiloW
@@ -266,7 +266,7 @@ Invoice : Dict {
 ```
 
 ```turtle
-ex:invoice1 tag:price [
+ex:invoice1 ex:Invoice.price [
   a qudt:QuantityValue ;
   qudt:numericValue "19.99"^^xsd:double ;
   qudt:unit currency:USD
@@ -300,7 +300,7 @@ Reading : Dict {
 
 ```turtle
 ex:reading1 a sys:Entity, ex:Reading ;
-  tag:quantity sys:UnitQuantity.energy .
+  ex:Reading.quantity sys:UnitQuantity.energy .
 
 sys:UnitQuantity.energy a sys:UnitQuantity ;
   rdfs:label "energy"@en ;
@@ -316,21 +316,22 @@ not mean that every instance with quantity `energy` measures torque. A quantity 
 a QUDT match, such as `powerPerVolumetricFlow`, has its own resource and label,
 but no QUDT links.
 
-All standalone `UnitQuantity` slots reference a shared
-`sys:UnitQuantityShape`:
+`sys:UnitQuantityShape` checks that a standalone `UnitQuantity` value is an
+IRI from the `sys::UnitQuantity` catalog. Its list includes every entry
+available in the export's namespace, using IRIs from the selected `sys`
+version.
+
+Each schema export with `UnitQuantity` slots contributes one `sh:node` to the
+shared shape. SHACL allows at most one `sh:in` list per shape, so each list
+gets its own anonymous shape. This example merges two exports from the same
+resolved namespace and abbreviates both lists.
 
 ```turtle
 sys:UnitQuantityShape a sh:NodeShape ;
   sh:nodeKind sh:IRI ;
-  sh:in (sys:UnitQuantity.energy sys:UnitQuantity.temperature # ...
-  ) .
+  sh:node [ sh:in (sys:UnitQuantity.energy sys:UnitQuantity.temperature) ] ;
+  sh:node [ sh:in (sys:UnitQuantity.energy sys:UnitQuantity.temperature) ] .
 ```
-
-Each exported schema graph containing a `UnitQuantity` slot includes this
-shape once. It requires the value to be an IRI from the quantity catalog.
-The `sh:in` list contains a resource for every effective `sys::UnitQuantity`
-enum entry, using the versioned `sys` namespace. The example above abbreviates
-that list.
 
 The property shape for each standalone `UnitQuantity` slot references the
 shared shape and defines that slot's cardinality and invariant constraints.
@@ -340,7 +341,7 @@ requires exactly one quantity value:
 ```turtle
 ex:Reading-fields a sh:NodeShape ;
   sh:property [
-    sh:path tag:quantity ;
+    sh:path ex:Reading.quantity ;
     sh:node sys:UnitQuantityShape ;
     sh:minCount 1 ;
     sh:maxCount 1

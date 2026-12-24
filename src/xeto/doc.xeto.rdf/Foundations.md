@@ -100,7 +100,9 @@ Export requires exactly one version for every referenced library. For example:
 
 Each Turtle output document represents one RDF graph. An exporter may write
 selected items to separate files or place their RDF statements together in one
-file. Combining them does not change their IRIs or mapping rules.
+file. Combining them does not change their IRIs or mapping rules. For validation,
+load the [property hierarchy](Overview.md#property-inference) from the same
+resolved namespace as the instances.
 
 A spec's RDF class and its class-targeted SHACL shape share the same IRI.
 
@@ -125,7 +127,7 @@ validation, which accepts entries in an instance dictionary that are not
 declared as slots while continuing to validate every recognized slot. This is
 general dictionary behavior, not a special case for mixins or marker tags.
 
-For example, a `Person` shape can require `tag:dis` and still accept an
+For example, a `Person` shape can require `base:Person.dis` and still accept an
 undeclared `nickname` entry. It continues to reject the instance if the required
 `dis` entry is missing or has the wrong type. The exporter therefore does not
 add `sh:closed true` unless a construct's mapping rule explicitly requires it.
@@ -211,7 +213,8 @@ this specification:
 ```
 
 - `tag:next` is the shared RDF property for the Xeto field `next` on any record type.
-  - In instance data, `tag:` properties link instances to their field values.
+  - Inference supplies `tag:next` for declared slots. The exporter writes
+    `tag:next` directly for an undeclared `next` field.
     See [Instance Data](Mappings.md#instance-data) for the export rules.
 - `ex:Holder.next` identifies the `next` slot declared by `Holder`.
 
@@ -304,7 +307,7 @@ on the next line"""> {
 ex:Record a sh:NodeShape ;
   rdfs:comment "A \"quoted\" state\non the next line"@en ;
   sh:property [
-    sh:path tag:state ;
+    sh:path ex:Record.state ;
     sh:in ("line\n\"quoted\"\\slash Ω"^^xsd:string) ;
   ] .
 ```
@@ -343,9 +346,10 @@ Reading : Dict {
 
 ```turtle
 ex:reading1 a sys:Entity, ex:Reading ;
-  tag:value "0.1"^^xsd:double ;
-  tag:ratio "1.0E-7"^^xsd:double ;
-  tag:count "5"^^xsd:integer .
+  sys:spec ex:Reading ;
+  ex:Reading.value "0.1"^^xsd:double ;
+  ex:Reading.ratio "1.0E-7"^^xsd:double ;
+  ex:Reading.count "5"^^xsd:integer .
 ```
 
 The source spelling `0.10000000000000001` resolves to the same binary value as
